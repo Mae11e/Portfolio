@@ -1,10 +1,10 @@
 ---
 // Slow scrolling band of the tools actually used in the projects and internships.
-import { projectSections } from '../data/projects';
+import { projects } from '../data/projects';
 import { experience } from '../data/experience';
 
 const all = [
-  ...projectSections.flatMap((s) => s.projects.flatMap((p) => [...p.stack, ...(p.parts ?? []).flatMap((part) => part.stack)])),
+  ...projects.flatMap((p) => [...p.stack, ...(p.parts ?? []).flatMap((part) => part.stack)]),
   ...experience.flatMap((e) => e.stack ?? []),
 ];
 const items = [...new Set(all)];

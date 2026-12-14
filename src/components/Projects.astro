@@ -1,92 +1,133 @@
 ---
 import { asset } from '../lib/asset';
-import { projectSections, aiNote } from '../data/projects';
+import { projects, categories, aiNote, type Category } from '../data/projects';
 import { ui, tr, type Lang } from '../i18n/ui';
 import Media from './Media.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const MAX_TAGS = 4;
+const allLabel = { en: 'All', fr: 'Tout' };
+const filterLabel = { en: 'Filter projects by domain', fr: 'Filtrer les projets par domaine' };
+const usedCategories = (Object.keys(categories) as Category[]).filter((c) => projects.some((p) => p.categories.includes(c)));
+const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).length;
 ---
 <section id="projects" class="projects">
   <h2 class="section-title reveal">{tr(ui.nav.projects, lang)}</h2>
   <p class="ai-note reveal"><span class="ai-badge">{tr(ui.aiAssisted, lang)}</span> {tr(aiNote, lang)}</p>
 
-  {projectSections.map((section) => (
-    <div class="project-group" id={section.id}>
-      <h3 class="group-title reveal">{tr(section.title, lang)}</h3>
-      <div class="cards">
-        {section.projects.map((project, i) => {
-          const shown = project.featured ? project.stack : project.stack.slice(0, MAX_TAGS);
-          const hidden = project.stack.length - shown.length;
-          const title = tr(project.title, lang);
-          return (
-            <article class:list={['card', 'reveal', { featured: project.featured, 'has-logo': project.featured && project.logo }]} style={`--i:${i % 2}`}>
-              <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
-              <div class="card-main">
-                <div class="card-body">
-                  <div class="card-meta">
-                    {!project.featured && project.logo && (
-                      <img class="mini-logo" src={asset(project.logo.file)} alt={project.logo.alt} />
-                    )}
-                    <span class="tag">{tr(project.context, lang)}</span>
-                    {project.aiAssisted && <span class="ai-badge">{tr(ui.aiAssisted, lang)}</span>}
-                  </div>
-                  <h4>{title}</h4>
-                  <p class="hook">{tr(project.hook, lang)}</p>
-                  {shown.length > 0 && (
-                    <div class="tech-tags">
-                      {shown.map((tech) => <span>{tech}</span>)}
-                      {hidden > 0 && <span class="more-tags">+{hidden}</span>}
-                    </div>
-                  )}
-                  {project.summary && (
-                    <details>
-                      <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
-                      <p>{tr(project.summary, lang)}</p>
-                      {project.skills && <p class="skills">{project.skills.map((sk) => tr(sk, lang)).join(' · ')}</p>}
-                      {hidden > 0 && <p class="skills">{project.stack.join(' · ')}</p>}
-                    </details>
-                  )}
-                  {project.link && (
-                    <a class="project-link" href={project.link.url} target="_blank" rel="noopener">{project.link.label} ↗</a>
-                  )}
-                </div>
-                {project.featured && project.logo && (
-                  <div class="card-logo">
-                    <img src={asset(project.logo.file)} alt={project.logo.alt} />
-                  </div>
-                )}
-              </div>
+  <div class="filters reveal" role="group" aria-label={tr(filterLabel, lang)}>
+    <button type="button" class="filter active" data-filter="all" aria-pressed="true">{tr(allLabel, lang)} <span>{projects.length}</span></button>
+    {usedCategories.map((c) => (
+      <button type="button" class="filter" data-filter={c} aria-pressed="false">{tr(categories[c], lang)} <span>{count(c)}</span></button>
+    ))}
+  </div>
 
-              {project.parts && (
-                <div class="parts">
-                  {project.parts.map((part, j) => (
-                    <div class="part" style={`--j:${j}`}>
-                      <span class="part-index">0{j + 1}</span>
-                      <h5>
-                        {tr(part.title, lang)}
-                        {part.aiAssisted && <span class="ai-badge">{tr(ui.aiAssisted, lang)}</span>}
-                      </h5>
-                      <p class="part-hook">{tr(part.hook, lang)}</p>
-                      <div class="tech-tags">
-                        {part.stack.map((tech) => <span>{tech}</span>)}
-                      </div>
-                      <details>
-                        <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
-                        <p>{tr(part.summary, lang)}</p>
-                      </details>
-                    </div>
-                  ))}
+  <div class="cards">
+    {projects.map((project, i) => {
+      const shown = project.featured ? project.stack : project.stack.slice(0, MAX_TAGS);
+      const hidden = project.stack.length - shown.length;
+      const title = tr(project.title, lang);
+      return (
+        <article
+          class:list={['card', 'reveal', { featured: project.featured, 'has-logo': project.featured && project.logo }]}
+          style={`--i:${i % 2}`}
+          data-categories={project.categories.join(' ')}
+        >
+          <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
+          <div class="card-main">
+            <div class="card-body">
+              <div class="card-meta">
+                {!project.featured && project.logo && (
+                  <img class="mini-logo" src={asset(project.logo.file)} alt={project.logo.alt} />
+                )}
+                <span class="tag">{tr(project.context, lang)}</span>
+                {project.aiAssisted && <span class="ai-badge">{tr(ui.aiAssisted, lang)}</span>}
+              </div>
+              <h4>{title}</h4>
+              <ul class="domains">
+                {project.categories.map((c) => <li>{tr(categories[c], lang)}</li>)}
+              </ul>
+              <p class="hook">{tr(project.hook, lang)}</p>
+              {shown.length > 0 && (
+                <div class="tech-tags">
+                  {shown.map((tech) => <span>{tech}</span>)}
+                  {hidden > 0 && <span class="more-tags">+{hidden}</span>}
                 </div>
               )}
-            </article>
-          );
-        })}
-      </div>
-    </div>
-  ))}
+              {project.summary && (
+                <details>
+                  <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                  <p>{tr(project.summary, lang)}</p>
+                  {project.skills && <p class="skills">{project.skills.map((sk) => tr(sk, lang)).join(' · ')}</p>}
+                  {hidden > 0 && <p class="skills">{project.stack.join(' · ')}</p>}
+                </details>
+              )}
+              {project.link && (
+                <a class="project-link" href={project.link.url} target="_blank" rel="noopener">{project.link.label} ↗</a>
+              )}
+            </div>
+            {project.featured && project.logo && (
+              <div class="card-logo">
+                <img src={asset(project.logo.file)} alt={project.logo.alt} />
+              </div>
+            )}
+          </div>
+
+          {project.parts && (
+            <div class:list={['parts', { 'parts-2': project.parts.length === 2 }]}>
+              {project.parts.map((part, j) => (
+                <div class="part" style={`--j:${j}`}>
+                  <span class="part-index">0{j + 1}</span>
+                  <h5>
+                    {tr(part.title, lang)}
+                    {part.aiAssisted && <span class="ai-badge">{tr(ui.aiAssisted, lang)}</span>}
+                  </h5>
+                  <p class="part-hook">{tr(part.hook, lang)}</p>
+                  <div class="tech-tags">
+                    {part.stack.map((tech) => <span>{tech}</span>)}
+                  </div>
+                  <details>
+                    <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                    <p>{tr(part.summary, lang)}</p>
+                  </details>
+                </div>
+              ))}
+            </div>
+          )}
+        </article>
+      );
+    })}
+  </div>
 </section>
+
+<script>
+  // Domain filters: hide cards that don't match, with a short fade.
+  const section = document.getElementById('projects');
+  const buttons = section?.querySelectorAll<HTMLButtonElement>('.filter');
+  const cards = section?.querySelectorAll<HTMLElement>('.card');
+  buttons?.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter ?? 'all';
+      buttons.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      cards?.forEach((card) => {
+        const match = f === 'all' || (card.dataset.categories ?? '').split(' ').includes(f);
+        card.classList.add('is-visible');
+        if (match) {
+          card.hidden = false;
+          requestAnimationFrame(() => card.classList.remove('filtered-out'));
+        } else {
+          card.classList.add('filtered-out');
+          card.hidden = true;
+        }
+      });
+    })
+  );
+</script>
 
 <style>
   .projects {
@@ -116,33 +157,58 @@ const MAX_TAGS = 4;
     padding: 1px 8px;
     white-space: nowrap;
   }
-  .project-group {
-    margin-bottom: 3rem;
-  }
-  .group-title {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    margin-bottom: 1rem;
+
+  /* Domain filters */
+  .filters {
     display: flex;
-    align-items: center;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
   }
-  /* Line that draws itself after the section label */
-  .group-title::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--line);
-    transform-origin: 0 50%;
-    transform: scaleX(0);
-    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+  .filter {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
   }
-  .group-title.is-visible::after,
-  :global(html:not(.js)) .group-title::after {
-    transform: scaleX(1);
+  .filter span {
+    color: var(--muted);
+    margin-left: 0.2rem;
+    transition: color 0.2s ease;
+  }
+  .filter:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .filter.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .filter.active span {
+    color: var(--accent-light);
+  }
+
+  /* Domain labels on each card */
+  .domains {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: -0.15rem 0 0.7rem;
+  }
+  .domains li {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    border: 1px solid var(--accent-light);
+    border-radius: 999px;
+    padding: 1px 8px;
   }
 
   /* Cards */
@@ -202,6 +268,13 @@ const MAX_TAGS = 4;
   @keyframes float {
     0%, 100% { transform: translateY(0) rotate(0deg); }
     50% { transform: translateY(-6px) rotate(-1.5deg); }
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .card.filtered-out {
+    opacity: 0;
+    transform: scale(0.97);
   }
   .card.featured {
     grid-column: 1 / -1;
@@ -340,6 +413,9 @@ const MAX_TAGS = 4;
     margin-top: 1.5rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--line);
+  }
+  .parts-2 {
+    grid-template-columns: repeat(2, 1fr);
   }
   .part {
     background: var(--bg);
