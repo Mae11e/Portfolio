@@ -19,7 +19,7 @@ export interface ExperienceItem {
 export interface EducationItem {
   start: string;
   period: L;
-  school: string;
+  school: L;
   programme: L;
   // true = shown as a bar under the whole timeline (long programme)
   spansTimeline?: boolean;
@@ -96,13 +96,13 @@ export const education: EducationItem[] = [
   {
     start: '2026-09',
     period: { en: 'Sep 2026 – Jun 2027', fr: 'sept. 2026 – juin 2027' },
-    school: 'HoGent · Ghent',
+    school: { en: 'HoGent · Ghent, Belgium', fr: 'HoGent · Gand, Belgique' },
     programme: { en: 'Applied Information Technology (Exchange Year)', fr: 'Applied Information Technology (année d’échange)' },
   },
   {
     start: '2023-10',
     period: { en: 'Oct 2023 – Jul 2028', fr: 'oct. 2023 – juil. 2028' },
-    school: 'EPITECH · Nancy',
+    school: { en: 'EPITECH · Nancy – Paris', fr: 'EPITECH · Nancy – Paris' },
     programme: { en: 'Programme Grande École', fr: 'Programme Grande École' },
     spansTimeline: true,
   },

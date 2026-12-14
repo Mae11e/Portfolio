@@ -13,7 +13,7 @@ type Stop =
 // One horizontal timeline, oldest on the left, "what's next" at the end.
 const stops: Stop[] = [
   ...experience.map((e) => ({ kind: 'work' as const, start: e.start, period: tr(e.period, lang), title: tr(e.role, lang), org: e.organisation, hook: tr(e.hook, lang), summary: tr(e.summary, lang), stack: e.stack })),
-  ...education.filter((e) => !e.spansTimeline).map((e) => ({ kind: 'education' as const, start: e.start, period: tr(e.period, lang), title: tr(e.programme, lang), org: e.school })),
+  ...education.filter((e) => !e.spansTimeline).map((e) => ({ kind: 'education' as const, start: e.start, period: tr(e.period, lang), title: tr(e.programme, lang), org: tr(e.school, lang) })),
   { kind: 'next' as const, start: nextStep.start, period: tr(nextStep.period, lang), title: tr(nextStep.title, lang), text: tr(nextStep.text, lang) },
 ].sort((a, b) => a.start.localeCompare(b.start));
 
@@ -81,7 +81,7 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
           <span class="band-dot" aria-hidden="true"></span>
           <span class="band-kind">{kindLabel.education}</span>
           <span class="band-title">{tr(band.programme, lang)}</span>
-          <span class="band-org">{band.school}</span>
+          <span class="band-org">{tr(band.school, lang)}</span>
         </span>
         <span class="band-period">{tr(band.period, lang)}</span>
       </div>
