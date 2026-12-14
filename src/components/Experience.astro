@@ -1,51 +1,177 @@
 ---
-import { experience, education, confidentialityNote } from '../data/experience';
+import { experience, education, nextStep, confidentialityNote } from '../data/experience';
+
+type Stop =
+  | { kind: 'work'; start: string; period: string; title: string; org: string; hook: string; summary: string; stack?: string[] }
+  | { kind: 'education'; start: string; period: string; title: string; org: string }
+  | { kind: 'next'; start: string; period: string; title: string; text: string };
+
+// One horizontal timeline, oldest on the left, "what's next" at the end.
+const stops: Stop[] = [
+  ...experience.map((e) => ({ kind: 'work' as const, start: e.start, period: e.period, title: e.role, org: e.organisation, hook: e.hook, summary: e.summary, stack: e.stack })),
+  ...education.map((e) => ({ kind: 'education' as const, start: e.start, period: e.period, title: e.programme, org: e.school })),
+  { kind: 'next' as const, ...nextStep },
+].sort((a, b) => a.start.localeCompare(b.start));
+
+const kindLabel = { work: 'Experience', education: 'Education', next: 'Next' };
 ---
 <section id="experience" class="experience">
-  <h2 class="section-title reveal">Experience</h2>
-  <p class="confidential-note reveal">🔒 {confidentialityNote}</p>
-
-  <div class="timeline">
-    {experience.map((item) => (
-      <article class="timeline-item reveal">
-        <div class="timeline-date">{item.period}</div>
-        <div class="timeline-content">
-          <h3>{item.role}</h3>
-          <span class="org">{item.organisation}</span>
-          <p class="hook">{item.hook}</p>
-          {item.stack && (
-            <div class="tech-tags">
-              {item.stack.map((tech) => <span>{tech}</span>)}
-            </div>
-          )}
-          <details>
-            <summary><span class="open-label">Read more</span><span class="close-label">Show less</span></summary>
-            <p>{item.summary}</p>
-          </details>
-        </div>
-      </article>
-    ))}
+  <div class="head">
+    <div>
+      <h2 class="section-title reveal">Experience</h2>
+      <p class="confidential-note reveal">🔒 {confidentialityNote}</p>
+    </div>
+    <div class="controls reveal" aria-label="Scroll the timeline">
+      <button type="button" class="ctrl" data-dir="-1" aria-label="Previous">←</button>
+      <button type="button" class="ctrl" data-dir="1" aria-label="Next">→</button>
+    </div>
   </div>
 
-  <h3 class="group-title reveal">Education</h3>
-  <div class="timeline">
-    {education.map((item) => (
-      <article class="timeline-item reveal">
-        <div class="timeline-date">{item.period}</div>
-        <div class="timeline-content">
-          <h3>{item.programme}</h3>
-          <span class="org">{item.school}</span>
-        </div>
-      </article>
-    ))}
+  <div class="legend reveal">
+    <span><i class="dot work"></i>Experience</span>
+    <span><i class="dot education"></i>Education</span>
+    <span><i class="dot next"></i>Next</span>
   </div>
+
+  <div class="viewport" tabindex="0" role="region" aria-label="Experience timeline, scroll horizontally">
+    <ol class="track">
+      {stops.map((stop, i) => (
+        <li class:list={['stop', `kind-${stop.kind}`]} style={`--i:${i}`}>
+          <div class="stop-date">{stop.period}</div>
+          <div class="stop-dot" aria-hidden="true"></div>
+          <article class="stop-card">
+            <span class="kind">{kindLabel[stop.kind]}</span>
+            <h3>{stop.title}</h3>
+            {stop.kind !== 'next' && <span class="org">{stop.org}</span>}
+            {stop.kind === 'work' && (
+              <>
+                <p class="hook">{stop.hook}</p>
+                {stop.stack && (
+                  <div class="tech-tags">
+                    {stop.stack.map((tech) => <span>{tech}</span>)}
+                  </div>
+                )}
+                <details>
+                  <summary><span class="open-label">Read more</span><span class="close-label">Show less</span></summary>
+                  <p>{stop.summary}</p>
+                </details>
+              </>
+            )}
+            {stop.kind === 'next' && (
+              <>
+                <p class="hook">{stop.text}</p>
+                <a class="next-link" href="#contact">Let’s talk →</a>
+              </>
+            )}
+          </article>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="progress" aria-hidden="true"><span></span></div>
 </section>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const section = document.getElementById('experience');
+  const viewport = section?.querySelector<HTMLElement>('.viewport');
+  const bar = section?.querySelector<HTMLElement>('.progress span');
+  const buttons = section?.querySelectorAll<HTMLButtonElement>('.ctrl');
+
+  if (section && viewport) {
+    const step = () => (viewport.querySelector<HTMLElement>('.stop')?.offsetWidth ?? 300) + 16;
+    const max = () => viewport.scrollWidth - viewport.clientWidth;
+
+    const update = () => {
+      const m = max();
+      const p = m > 0 ? viewport.scrollLeft / m : 1;
+      bar?.style.setProperty('--p', String(p));
+      buttons?.forEach((b) => {
+        const dir = Number(b.dataset.dir);
+        b.disabled = dir < 0 ? viewport.scrollLeft <= 2 : viewport.scrollLeft >= m - 2;
+      });
+    };
+    viewport.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+
+    let touched = false;
+    buttons?.forEach((b) =>
+      b.addEventListener('click', () => {
+        touched = true;
+        viewport.scrollBy({ left: Number(b.dataset.dir) * step(), behavior: reduce ? 'auto' : 'smooth' });
+      })
+    );
+
+    // Drag to scroll with a mouse (touch already scrolls natively).
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startLeft = 0;
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || (e.target as HTMLElement).closest('summary, a, button')) return;
+      dragging = true;
+      moved = false;
+      touched = true;
+      startX = e.clientX;
+      startLeft = viewport.scrollLeft;
+      viewport.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 3) moved = true;
+      viewport.scrollLeft = startLeft - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      viewport.classList.remove('dragging');
+    });
+    viewport.addEventListener('click', (e) => {
+      if (moved) {
+        e.preventDefault();
+        moved = false;
+      }
+    }, true);
+    viewport.addEventListener('wheel', () => (touched = true), { passive: true });
+    viewport.addEventListener('touchstart', () => (touched = true), { passive: true });
+
+    // When the timeline first comes into view: draw it, then glide to the most recent stops.
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0].isIntersecting) return;
+        section.classList.add('in-view');
+        io.disconnect();
+        if (!reduce && window.innerWidth > 640) {
+          setTimeout(() => {
+            if (touched) return;
+            // Show the last three stops in full (most recent experience + what's next).
+            const all = viewport.querySelectorAll<HTMLElement>('.stop');
+            const target = all[Math.max(0, all.length - 3)];
+            const left = target ? target.offsetLeft - 24 : max();
+            viewport.scrollTo({ left: Math.min(left, max()), behavior: 'smooth' });
+          }, 1400);
+        }
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(viewport);
+  }
+</script>
 
 <style>
   .experience {
-    max-width: 900px;
+    max-width: 960px;
     margin: 0 auto;
     padding: 4rem 1.5rem;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
   }
   .section-title {
     font-family: 'DM Serif Display', serif;
@@ -58,122 +184,302 @@ import { experience, education, confidentialityNote } from '../data/experience';
     font-size: 0.85rem;
     color: var(--muted);
     line-height: 1.6;
-    margin: -1rem 0 2rem;
+    margin: -1rem 0 1.25rem;
+    max-width: 560px;
   }
-  .group-title {
+
+  /* Arrows */
+  .controls {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    flex-shrink: 0;
+  }
+  .ctrl {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
     font-family: 'DM Mono', monospace;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  }
+  .ctrl:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: scale(1.06);
+  }
+  .ctrl:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
     color: var(--muted);
-    margin: 3rem 0 0.5rem;
+    margin-bottom: 0.5rem;
   }
-  .timeline-item {
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.work { background: var(--accent); }
+  .dot.education { border: 2px solid var(--accent); background: var(--bg); }
+  .dot.next { border: 2px dashed var(--accent); }
+
+  /* Horizontal track */
+  .viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.5rem;
+    scrollbar-width: none;
+    margin: 0 -1.5rem;
+    padding: 0 1.5rem 0.5rem;
+    mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+    cursor: grab;
+    outline: none;
+  }
+  .viewport::-webkit-scrollbar { display: none; }
+  .viewport.dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+  .viewport:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--accent);
+    border-radius: 14px;
+  }
+  .track {
+    --line-y: calc(2.9rem + 7px);
+    position: relative;
+    list-style: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    width: max-content;
+    padding: 0.75rem 3rem 0.5rem 0;
+  }
+  /* The line that links every stop, drawn when the section comes into view */
+  .track::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--line-y);
+    height: 1px;
+    background: linear-gradient(to right, var(--line), var(--accent) 70%, var(--line));
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :global(html:not(.js)) .track::before,
+  .in-view .track::before {
+    transform: scaleX(1);
+  }
+
+  .stop {
+    width: 300px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
     display: grid;
-    grid-template-columns: 130px 1fr;
-    gap: 1.5rem;
-    padding: 1.5rem 0;
-    border-top: 1px solid var(--line);
+    grid-template-rows: 1.4rem 1.3rem auto;
+    row-gap: 0.6rem;
   }
-  .timeline-item:last-child {
-    border-bottom: 1px solid var(--line);
+  .stop-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
   }
-  .timeline-item {
-    transition: background 0.3s ease;
+  .stop-dot {
+    position: relative;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+    margin-top: 0.15rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 5px var(--bg);
   }
-  .timeline-item:hover .timeline-date {
+  .kind-education .stop-dot {
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+  .kind-next .stop-dot {
+    background: var(--bg);
+    border: 2px dashed var(--accent);
+  }
+  .kind-next .stop-dot::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes ping {
+    0% { transform: scale(1); opacity: 0.6; }
+    80%, 100% { transform: scale(2.6); opacity: 0; }
+  }
+
+  /* Stops appear one after another, left to right */
+  :global(html.js) .stop {
+    opacity: 0;
+    transform: translateX(28px);
+    transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 120ms + 200ms);
+  }
+  :global(html.js) .in-view .stop {
+    opacity: 1;
+    transform: none;
+  }
+  :global(html.js) .stop .stop-dot {
+    transform: scale(0);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-delay: calc(var(--i, 0) * 120ms + 450ms);
+  }
+  :global(html.js) .in-view .stop .stop-dot {
+    transform: scale(1);
+  }
+
+  .stop-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.25rem 1.25rem 1.1rem;
+    transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  }
+  .stop:hover .stop-card {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px -18px rgba(26, 24, 20, 0.25);
+  }
+  .stop:hover .stop-date {
     color: var(--accent);
   }
-  .timeline-item:hover h3 {
-    transform: translateX(4px);
+  .kind-education .stop-card {
+    background: transparent;
   }
-  .timeline-content h3 {
-    transition: transform 0.3s ease;
+  .kind-next .stop-card {
+    background: var(--accent-light);
+    border: 1px dashed var(--accent);
   }
-  .timeline-date {
-    transition: color 0.3s ease;
+  .kind {
     font-family: 'DM Mono', monospace;
-    font-size: 0.8rem;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--muted);
-    padding-top: 0.15rem;
   }
-  .timeline-content h3 {
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 600;
-    font-size: 1.05rem;
+  .stop-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: 1.2rem;
+    line-height: 1.25;
     color: var(--ink);
-    margin: 0;
+    margin: 0.35rem 0 0.2rem;
   }
   .org {
     display: block;
     font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--accent);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    margin: 0.2rem 0 0.5rem;
   }
-  .timeline-content p {
+  .hook {
     font-family: 'DM Sans', sans-serif;
-    font-size: 0.92rem;
-    color: var(--muted);
-    line-height: 1.6;
-    margin: 0 0 0.7rem;
-  }
-  .timeline-content p.hook {
+    font-size: 0.9rem;
     color: var(--ink);
-    font-size: 0.95rem;
+    line-height: 1.55;
+    margin: 0.7rem 0 0.8rem;
   }
+  .tech-tags {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .tech-tags span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    background: var(--accent-light);
+    color: var(--ink);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .next-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent);
+  }
+  .next-link:hover {
+    letter-spacing: 0.02em;
+  }
+
   details {
-    margin-top: 0.8rem;
+    margin-top: 0.9rem;
   }
   summary {
     cursor: pointer;
     list-style: none;
     display: inline-block;
     font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--muted);
     border-bottom: 1px solid var(--line);
   }
-  summary::-webkit-details-marker {
-    display: none;
-  }
+  summary::-webkit-details-marker { display: none; }
   summary:hover {
     color: var(--accent);
     border-bottom-color: var(--accent);
   }
   .close-label,
-  details[open] .open-label {
-    display: none;
-  }
-  details[open] .close-label {
-    display: inline;
-  }
+  details[open] .open-label { display: none; }
+  details[open] .close-label { display: inline; }
   details p {
-    margin-top: 0.6rem !important;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 0.6rem;
   }
-  .timeline-item {
-    padding: 1.25rem 0 !important;
+
+  /* Slider progress */
+  .progress {
+    height: 2px;
+    background: var(--line);
+    border-radius: 2px;
+    margin-top: 1.25rem;
+    overflow: hidden;
   }
-  .tech-tags {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-  }
-  .tech-tags span {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    background: var(--accent-light);
-    color: var(--ink);
-    padding: 3px 9px;
-    border-radius: 6px;
+  .progress span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(calc(0.15 + var(--p, 0) * 0.85));
+    transition: transform 0.15s linear;
   }
 
   @media (max-width: 640px) {
-    .timeline-item {
-      grid-template-columns: 1fr;
-      gap: 0.5rem;
-    }
+    .controls { display: none; }
+    .stop { width: 82vw; }
   }
 </style>

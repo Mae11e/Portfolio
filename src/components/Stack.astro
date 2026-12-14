@@ -1,34 +1,55 @@
 ---
-import { stack } from '../data/stack';
+import { stack, usedGroups } from '../data/stack';
 ---
 <section id="stack" class="stack">
   <h2 class="section-title reveal">Stack</h2>
 
-  <div class="tier reveal">
-    <h3>Mastered</h3>
-    <div class="tags">
-      {stack.mastered.map((tech, i) => <span style={`--i:${i}`}>{tech}</span>)}
+  <div class="bento">
+    <div class="tile mastered reveal" style="--i:0">
+      <div class="tile-head">
+        <h3>Mastered</h3>
+        <span class="level" aria-label="Level 3 of 3"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+      </div>
+      <ul class="big">
+        {stack.mastered.map((tech, i) => <li style={`--j:${i}`}>{tech}</li>)}
+      </ul>
     </div>
-  </div>
 
-  <div class="tier reveal">
-    <h3>Used in projects</h3>
-    <div class="tags">
-      {stack.used.map((tech, i) => <span style={`--i:${i}`}>{tech}</span>)}
+    <div class="tile used reveal" style="--i:1">
+      <div class="tile-head">
+        <h3>Used in projects</h3>
+        <span class="level" aria-label="Level 2 of 3"><i class="on"></i><i class="on"></i><i></i></span>
+      </div>
+      {usedGroups.map((group) => (
+        <div class="group">
+          <span class="group-label">{group.label}</span>
+          <div class="tags">
+            {group.items.map((tech, j) => <span style={`--j:${j}`}>{tech}</span>)}
+          </div>
+        </div>
+      ))}
     </div>
-  </div>
 
-  <div class="tier reveal">
-    <h3>Learning</h3>
-    <div class="tags">
-      {stack.learning.map((tech, i) => <span style={`--i:${i}`}>{tech}</span>)}
+    <div class="tile learning reveal" style="--i:2">
+      <div class="tile-head">
+        <h3>Learning</h3>
+        <span class="level" aria-label="Level 1 of 3"><i class="on"></i><i></i><i></i></span>
+      </div>
+      <ul class="learning-list">
+        {stack.learning.map((tech, j) => (
+          <li style={`--j:${j}`}>
+            <span>{tech}</span>
+            <span class="loading" aria-hidden="true"></span>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
 
 <style>
   .stack {
-    max-width: 720px;
+    max-width: 960px;
     margin: 0 auto;
     padding: 4rem 1.5rem;
   }
@@ -38,21 +59,89 @@ import { stack } from '../data/stack';
     color: var(--ink);
     margin-bottom: 2rem;
   }
-  .tier {
-    margin-bottom: 2rem;
+
+  /* Bento layout: Mastered tall on the left, the two others on the right */
+  .bento {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    grid-template-rows: auto auto;
+    gap: 1rem;
   }
-  .tier h3 {
+  .mastered { grid-row: 1 / span 2; }
+
+  .tile {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.5rem;
+    overflow: hidden;
+    transition: border-color 0.25s ease;
+  }
+  .tile:hover { border-color: var(--accent); }
+  .tile-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.1rem;
+  }
+  .tile h3 {
     font-family: 'DM Mono', monospace;
-    font-size: 0.8rem;
+    font-weight: 400;
+    font-size: 0.78rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--muted);
-    margin-bottom: 0.75rem;
+  }
+  .level { display: inline-flex; gap: 4px; }
+  .level i {
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .level i.on { background: var(--accent); }
+
+  /* Mastered: big serif words on a green tile */
+  .mastered {
+    background: var(--accent);
+    border-color: var(--accent);
+    display: flex;
+    flex-direction: column;
+  }
+  .mastered h3 { color: var(--accent-light); }
+  .mastered .level i { background: rgba(255, 255, 255, 0.25); }
+  .mastered .level i.on { background: var(--accent-light); }
+  .big {
+    list-style: none;
+    margin-top: auto;
+  }
+  .big li {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.4rem, 5vw, 3.4rem);
+    line-height: 1.1;
+    color: var(--bg);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+  }
+  .big li:hover {
+    transform: translateX(8px);
+    color: var(--accent-light);
+  }
+
+  /* Used in projects */
+  .group + .group { margin-top: 1rem; }
+  .group-label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    margin-bottom: 0.5rem;
   }
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
   .tags span {
     font-family: 'DM Sans', sans-serif;
@@ -68,19 +157,71 @@ import { stack } from '../data/stack';
     background: var(--accent);
     color: var(--bg);
   }
-  /* Tags pop in one after the other when the tier scrolls into view */
-  :global(html.js) .tier .tags span {
-    opacity: 0;
-    transform: scale(0.85);
-    transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.2s ease;
-    transition-delay: calc(var(--i, 0) * 40ms);
+
+  /* Learning: each item with a small "in progress" bar */
+  .learning-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.7rem 1.5rem;
   }
-  :global(html.js) .tier.is-visible .tags span {
+  .learning-list li {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .loading {
+    position: relative;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent-light);
+    overflow: hidden;
+  }
+  .loading::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 35%;
+    border-radius: 2px;
+    background: var(--accent);
+    animation: learning 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--j, 0) * -0.6s);
+  }
+  @keyframes learning {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+  }
+
+  /* Items appear one after another once the tile is visible */
+  :global(html.js) .tile .big li,
+  :global(html.js) .tile .tags span,
+  :global(html.js) .tile .learning-list li {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease;
+    transition-delay: calc(var(--j, 0) * 45ms + 250ms);
+  }
+  :global(html.js) .tile.is-visible .big li,
+  :global(html.js) .tile.is-visible .tags span,
+  :global(html.js) .tile.is-visible .learning-list li {
     opacity: 1;
     transform: none;
   }
-  :global(html.js) .tier.is-visible .tags span:hover {
+  :global(html.js) .tile.is-visible .big li:hover {
+    transform: translateX(8px);
+    transition-delay: 0s;
+  }
+  :global(html.js) .tile.is-visible .tags span:hover {
     transform: translateY(-2px);
     transition-delay: 0s;
+  }
+
+  @media (max-width: 720px) {
+    .bento { grid-template-columns: 1fr; }
+    .mastered { grid-row: auto; }
+    .big { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: 0; }
   }
 </style>
