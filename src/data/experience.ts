@@ -114,7 +114,7 @@ export const nextStep = {
   period: { en: 'Sep 2027 – Feb 2028', fr: 'sept. 2027 – févr. 2028' } as L,
   title: { en: 'Part-time internship', fr: 'Stage à temps partiel' } as L,
   text: {
-    en: 'Looking for a part-time internship in Data, BI or Business IT, ideally in Luxembourg.',
-    fr: 'Je cherche un stage à temps partiel en Data, BI ou Business IT, idéalement au Luxembourg.',
+    en: 'Looking for a part-time internship in data & BI, business analysis or marketing, ideally in Luxembourg.',
+    fr: 'Je cherche un stage à temps partiel en data & BI, analyse business ou marketing, idéalement au Luxembourg.',
   } as L,
 };

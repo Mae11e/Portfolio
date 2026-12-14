@@ -17,8 +17,8 @@ export const homeUrl = (lang: Lang): string => asset(lang === 'en' ? '' : 'fr/')
 export const ui = {
   metaTitle: { en: 'Maëlle Mohr — Portfolio', fr: 'Maëlle Mohr — Portfolio' },
   metaDescription: {
-    en: 'Computer science student curious about data, business and marketing analysis.',
-    fr: 'Étudiante en informatique, curieuse de data, de business et d’analyse marketing.',
+    en: 'Computer science student, curious about data, people and what’s behind the numbers.',
+    fr: 'Étudiante en informatique, curieuse de data, des gens et de ce qu’il y a derrière les chiffres.',
   },
   nav: {
     home: { en: 'Home', fr: 'Accueil' },
