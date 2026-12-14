@@ -253,33 +253,127 @@ export const projects: Project[] = [
   {
     slug: 'itba-service-desk',
     categories: ['business'],
+    featured: true,
     title: { en: 'IT-Business Alignment: IT Service Desk Diagnosis', fr: 'Alignement IT-Business : diagnostic d’un service desk' },
     context: { en: 'HoGent · Individual assignment · Oct – Dec 2026', fr: 'HoGent · Devoir individuel · oct. – déc. 2026' },
     hook: {
-      en: 'Diagnosis of a real IT service desk, and an ITIL-based support model management could actually use.',
-      fr: 'Le diagnostic d’un vrai service desk IT, et un modèle de support basé sur ITIL que la direction peut vraiment utiliser.',
+      en: 'I analysed a real IT service desk where complex incidents relied on a single person, and proposed a support model management could actually use, not just a school report.',
+      fr: 'J’ai analysé un vrai service desk IT où les incidents complexes reposaient sur une seule personne, et proposé un modèle de support vraiment utilisable par la direction, pas seulement un rapport d’école.',
     },
-    summary: {
-      en: 'I analysed a real IT service desk where complex incidents relied on a single person. Based on a stakeholder interview, I mapped the current process in BPMN, identified the bottlenecks and proposed an ITIL-based support model with SLAs, a phased roadmap and a risk log. The goal was a recommendation management could actually use, not just a school report.',
-      fr: 'J’ai analysé un vrai service desk IT où les incidents complexes reposaient sur une seule personne. À partir d’un entretien avec une partie prenante, j’ai modélisé le processus actuel en BPMN, identifié les points de blocage et proposé un modèle de support basé sur ITIL, avec des SLA, une feuille de route par étapes et un registre des risques. L’objectif : une recommandation vraiment utilisable par la direction, pas seulement un rapport d’école.',
-    },
-    stack: ['BPMN', 'ITIL', 'Business Model Canvas', 'WBS', 'Gantt', 'Risk log'],
+    stack: [],
     aiAssisted: true,
+    parts: [
+      {
+        title: { en: 'Stakeholder interview', fr: 'Entretien avec le terrain' },
+        hook: {
+          en: 'Everything started from a real conversation with the people running the service desk.',
+          fr: 'Tout est parti d’une vraie discussion avec les personnes qui font tourner le service desk.',
+        },
+        summary: {
+          en: 'I prepared and conducted an interview with a stakeholder of the company (kept anonymous) to understand how incidents were really handled day to day, where time was lost and who depended on whom.',
+          fr: 'J’ai préparé et mené un entretien avec une partie prenante de l’entreprise (restée anonyme) pour comprendre comment les incidents étaient vraiment traités au quotidien, où le temps se perdait et qui dépendait de qui.',
+        },
+        stack: ['Interview', 'Stakeholder analysis'],
+      },
+      {
+        title: { en: 'Process mapping', fr: 'Cartographie des processus' },
+        hook: {
+          en: 'The current process in BPMN, to make the bottlenecks visible.',
+          fr: 'Le processus actuel en BPMN, pour rendre les points de blocage visibles.',
+        },
+        summary: {
+          en: 'I mapped the current incident process in BPMN (As-Is), then the target process (To-Be), and used a Business Model Canvas to link the IT problems to what the business actually needs.',
+          fr: 'J’ai modélisé le processus actuel de gestion des incidents en BPMN (As-Is), puis le processus cible (To-Be), et utilisé un Business Model Canvas pour relier les problèmes IT aux vrais besoins de l’entreprise.',
+        },
+        stack: ['BPMN (As-Is / To-Be)', 'Business Model Canvas'],
+      },
+      {
+        title: { en: 'Recommendation', fr: 'Recommandation' },
+        hook: {
+          en: 'An ITIL-based support model, starting by training the service desk.',
+          fr: 'Un modèle de support basé sur ITIL, en commençant par former le service desk.',
+        },
+        summary: {
+          en: 'I proposed an ITIL-based support model (incident categories, priorities and SLAs) and chose to start by training the service desk, so that knowledge no longer depended on a single person, followed by a phased rollout.',
+          fr: 'J’ai proposé un modèle de support basé sur ITIL (catégories d’incidents, priorités et SLA) et choisi de commencer par former le service desk, pour que les connaissances ne dépendent plus d’une seule personne, puis de déployer le reste par étapes.',
+        },
+        stack: ['ITIL', 'SLA', 'Incident management'],
+      },
+      {
+        title: { en: 'Roadmap & deliverables', fr: 'Feuille de route et livrables' },
+        hook: {
+          en: 'A plan management can follow, and a short brief they can actually read.',
+          fr: 'Un plan que la direction peut suivre, et une note courte qu’elle peut vraiment lire.',
+        },
+        summary: {
+          en: 'I planned the rollout with a WBS, a Gantt chart and a risk log, and delivered a full report plus a two-to-three-page brief for management. I redid the visuals and rewrote the report with my own views.',
+          fr: 'J’ai planifié le déploiement avec un WBS, un diagramme de Gantt et un registre des risques, et livré un rapport complet ainsi qu’une note de deux à trois pages pour la direction. J’ai refait les visuels et réécrit le rapport avec mes propres avis.',
+        },
+        stack: ['WBS', 'Gantt', 'Risk log'],
+      },
+    ],
   },
   {
     slug: 'zalando-materiality',
     categories: ['business'],
+    featured: true,
     title: { en: 'Double Materiality Analysis: Zalando', fr: 'Analyse de double matérialité : Zalando' },
     context: { en: 'HoGent · Group of 4 · Nov – Dec 2026', fr: 'HoGent · Groupe de 4 · nov. – déc. 2026' },
     hook: {
-      en: 'A double materiality assessment of Zalando, turning stakeholder views into comparable ESG data.',
-      fr: 'Une analyse de double matérialité de Zalando, qui transforme l’avis des parties prenantes en données ESG comparables.',
+      en: 'In an international team of four, I worked on a double materiality assessment of Zalando following CSRD logic. It taught me how ESG reporting turns stakeholder views into structured, comparable data.',
+      fr: 'Dans une équipe internationale de quatre, j’ai travaillé sur une analyse de double matérialité de Zalando selon la logique de la CSRD. J’y ai appris comment le reporting ESG transforme l’avis des parties prenantes en données structurées et comparables.',
     },
-    summary: {
-      en: 'In an international team of four, I worked on a double materiality assessment of Zalando following CSRD logic. I represented employees and value-chain workers, scored their sustainability topics and presented the final results. It taught me how ESG reporting turns stakeholder views into structured, comparable data.',
-      fr: 'Dans une équipe internationale de quatre, j’ai travaillé sur une analyse de double matérialité de Zalando selon la logique de la CSRD. J’ai représenté les salariés et les travailleurs de la chaîne de valeur, noté leurs enjeux de durabilité et présenté les résultats finaux. J’y ai appris comment le reporting ESG transforme l’avis des parties prenantes en données structurées et comparables.',
-    },
-    stack: ['Double materiality', 'CSRD', 'SDGs', 'Scoring', 'Competitive analysis'],
+    stack: [],
+    parts: [
+      {
+        title: { en: 'Speaking for employees', fr: 'La voix des salariés' },
+        hook: {
+          en: 'I represented employees and value-chain workers.',
+          fr: 'J’ai représenté les salariés et les travailleurs de la chaîne de valeur.',
+        },
+        summary: {
+          en: 'Each member of the team represented one stakeholder group. Mine was employees and value-chain workers: what matters to them, and how Zalando’s activity affects them.',
+          fr: 'Chaque membre de l’équipe représentait un groupe de parties prenantes. Le mien : les salariés et les travailleurs de la chaîne de valeur, ce qui compte pour eux et comment l’activité de Zalando les touche.',
+        },
+        stack: ['Stakeholder analysis', 'CSRD'],
+      },
+      {
+        title: { en: 'Scoring the topics', fr: 'Noter les enjeux' },
+        hook: {
+          en: 'Impact and financial materiality, scored topic by topic.',
+          fr: 'Matérialité d’impact et matérialité financière, notées enjeu par enjeu.',
+        },
+        summary: {
+          en: 'I scored my stakeholders’ sustainability topics on both sides of double materiality, impact and financial, and suggested adding SDG 6 (clean water) to the topics we tracked.',
+          fr: 'J’ai noté les enjeux de durabilité de mes parties prenantes des deux côtés de la double matérialité, impact et financier, et proposé d’ajouter l’ODD 6 (eau propre) aux enjeux suivis.',
+        },
+        stack: ['Double materiality', 'Scoring', 'SDGs'],
+      },
+      {
+        title: { en: 'Benchmark', fr: 'Benchmark' },
+        hook: {
+          en: 'How Zalando compares with ASOS, Vinted and Boozt.',
+          fr: 'Comment Zalando se situe face à ASOS, Vinted et Boozt.',
+        },
+        summary: {
+          en: 'We compared Zalando’s approach with other online fashion players (ASOS, Vinted, Boozt) to see where it leads and where it lags.',
+          fr: 'Nous avons comparé l’approche de Zalando à celle d’autres acteurs de la mode en ligne (ASOS, Vinted, Boozt) pour voir où il est en avance et où il est en retard.',
+        },
+        stack: ['Competitive analysis'],
+      },
+      {
+        title: { en: 'Presenting the results', fr: 'Présenter les résultats' },
+        hook: {
+          en: 'I presented the team’s final results.',
+          fr: 'J’ai présenté les résultats finaux de l’équipe.',
+        },
+        summary: {
+          en: 'I presented the final materiality results of the team orally, turning a matrix full of scores into a story the audience could follow.',
+          fr: 'J’ai présenté à l’oral les résultats finaux de l’équipe, en transformant une matrice pleine de notes en une histoire que le public pouvait suivre.',
+        },
+        stack: ['Presentation'],
+      },
+    ],
   },
   {
     slug: 'revision-tools',
