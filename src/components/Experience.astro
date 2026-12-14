@@ -13,9 +13,12 @@ type Stop =
 // One horizontal timeline, oldest on the left, "what's next" at the end.
 const stops: Stop[] = [
   ...experience.map((e) => ({ kind: 'work' as const, start: e.start, period: tr(e.period, lang), title: tr(e.role, lang), org: e.organisation, hook: tr(e.hook, lang), summary: tr(e.summary, lang), stack: e.stack })),
-  ...education.map((e) => ({ kind: 'education' as const, start: e.start, period: tr(e.period, lang), title: tr(e.programme, lang), org: e.school })),
+  ...education.filter((e) => !e.spansTimeline).map((e) => ({ kind: 'education' as const, start: e.start, period: tr(e.period, lang), title: tr(e.programme, lang), org: e.school })),
   { kind: 'next' as const, start: nextStep.start, period: tr(nextStep.period, lang), title: tr(nextStep.title, lang), text: tr(nextStep.text, lang) },
 ].sort((a, b) => a.start.localeCompare(b.start));
+
+// Long programmes run under the whole timeline instead of being a single stop.
+const bands = education.filter((e) => e.spansTimeline);
 
 const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.experience.kinds.education, lang), next: tr(ui.experience.kinds.next, lang) };
 ---
@@ -38,6 +41,7 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
   </div>
 
   <div class="viewport" tabindex="0" role="region" aria-label={tr(ui.experience.region, lang)}>
+    <div class="rail">
     <ol class="track">
       {stops.map((stop, i) => (
         <li class:list={['stop', `kind-${stop.kind}`]} style={`--i:${i}`}>
@@ -71,6 +75,18 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
         </li>
       ))}
     </ol>
+    {bands.map((band) => (
+      <div class="band">
+        <span class="band-label">
+          <span class="band-dot" aria-hidden="true"></span>
+          <span class="band-kind">{kindLabel.education}</span>
+          <span class="band-title">{tr(band.programme, lang)}</span>
+          <span class="band-org">{band.school}</span>
+        </span>
+        <span class="band-period">{tr(band.period, lang)}</span>
+      </div>
+    ))}
+    </div>
   </div>
 
   <div class="progress" aria-hidden="true"><span></span></div>
@@ -276,7 +292,96 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
     align-items: flex-start;
     gap: 1rem;
     width: max-content;
-    padding: 0.75rem 3rem 0.5rem 0;
+    padding: 0.75rem 0 0.5rem;
+  }
+  .rail {
+    width: max-content;
+    padding-right: 3rem;
+  }
+
+  /* Long programme (EPITECH) running under the whole timeline */
+  .band {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: nowrap;
+    margin-top: 1rem;
+    padding: 0.8rem 1.25rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent-light);
+    white-space: nowrap;
+    transform-origin: 0 50%;
+  }
+  :global(html.js) .band {
+    transform: scaleX(0.02);
+    opacity: 0;
+    transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s, opacity 0.4s ease 0.3s;
+  }
+  :global(html.js) .in-view .band {
+    transform: none;
+    opacity: 1;
+  }
+  /* Label and dates stay visible while the timeline scrolls */
+  .band-label {
+    position: sticky;
+    left: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .band-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .band-kind {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .band-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+  .band-org {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .band-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-left: auto;
+    padding-left: 2rem;
+    position: sticky;
+    right: 2.25rem;
+  }
+  @media (max-width: 640px) {
+    .band-kind,
+    .band-org { display: none; }
+    .band {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+      border-radius: 14px;
+    }
+    .band-title { font-size: 0.95rem; }
+    .band-period {
+      margin-left: 0;
+      padding-left: 0;
+      left: 2.25rem;
+      right: auto;
+    }
   }
   /* The line that links every stop, drawn when the section comes into view */
   .track::before {

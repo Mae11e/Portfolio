@@ -21,6 +21,8 @@ export interface EducationItem {
   period: L;
   school: string;
   programme: L;
+  // true = shown as a bar under the whole timeline (long programme)
+  spansTimeline?: boolean;
 }
 
 export const confidentialityNote: L = {
@@ -102,6 +104,7 @@ export const education: EducationItem[] = [
     period: { en: 'Oct 2023 – Jul 2028', fr: 'oct. 2023 – juil. 2028' },
     school: 'EPITECH · Nancy',
     programme: { en: 'Programme Grande École', fr: 'Programme Grande École' },
+    spansTimeline: true,
   },
 ];
 
