@@ -75,7 +75,7 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
           </div>
 
           {project.parts && (
-            <div class:list={['parts', { 'parts-2': project.parts.length === 2 }]}>
+            <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
               {project.parts.map((part, j) => (
                 <div class="part" style={`--j:${j}`}>
                   <span class="part-index">0{j + 1}</span>

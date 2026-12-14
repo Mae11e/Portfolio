@@ -186,6 +186,71 @@ export const projects: Project[] = [
     logo: { file: 'logo_bidle.png', alt: 'Bidle logo' },
   },
   {
+    slug: 'rise',
+    categories: ['software', 'product', 'business'],
+    featured: true,
+    title: { en: 'RISE: Booking Platform for a Real Client', fr: 'RISE : plateforme de réservation pour un vrai client' },
+    context: { en: 'HoGent · Team project · Oct – Dec 2026', fr: 'HoGent · Projet d’équipe · oct. – déc. 2026' },
+    hook: {
+      en: 'A booking platform and admin back-office for a boutique guesthouse, built and released to production by a team of six developers, with ops and a business analyst. I worked on the code and led one sprint.',
+      fr: 'Une plateforme de réservation et un back-office pour une maison d’hôtes, développés et mis en production par une équipe de six développeurs, avec des ops et une business analyst. J’ai travaillé sur le code et mené un sprint.',
+    },
+    stack: [],
+    parts: [
+      {
+        title: { en: 'Pricing & rooms', fr: 'Tarifs et chambres' },
+        hook: {
+          en: 'Admin rules for prices and rooms, with a schema migration that keeps existing data.',
+          fr: 'Les règles de prix et de chambres côté admin, avec une migration du schéma qui conserve les données.',
+        },
+        summary: {
+          en: 'On the admin side, I built the pricing rules (minimum nights, an editable cancellation policy, price per night) and the management of room types and physical rooms, including a schema migration that preserved the existing data.',
+          fr: 'Côté admin, j’ai développé les règles tarifaires (nombre minimum de nuits, politique d’annulation modifiable, prix par nuit) et la gestion des types de chambre et des chambres physiques, avec une migration du schéma qui conserve les données existantes.',
+        },
+        stack: ['C# / .NET', 'ASP.NET Core', 'EF Core', 'PostgreSQL', 'FluentValidation'],
+        aiAssisted: true,
+      },
+      {
+        title: { en: 'Guest experience', fr: 'Côté client' },
+        hook: {
+          en: 'The booking calendar, the home page and invoice copies for guests.',
+          fr: 'Le calendrier de réservation, la page d’accueil et les duplicatas de facture.',
+        },
+        summary: {
+          en: 'On the guest side, I worked on the booking calendar and the home page in Blazor, and added the option to get a copy of an invoice.',
+          fr: 'Côté client, j’ai travaillé sur le calendrier de réservation et la page d’accueil en Blazor, et ajouté la possibilité d’obtenir un duplicata de facture.',
+        },
+        stack: ['Blazor WASM', 'C# / .NET'],
+        aiAssisted: true,
+      },
+      {
+        title: { en: 'Quality & releases', fr: 'Qualité et mises en production' },
+        hook: {
+          en: 'Structured logs, integration tests that caught a real bug, code reviews and production releases.',
+          fr: 'Logs structurés, tests d’intégration qui ont révélé un vrai bug, revues de code et mises en production.',
+        },
+        summary: {
+          en: 'I set up structured logging (Serilog to Loki) and wrote integration tests with Testcontainers, which revealed a real bug that we then fixed. I also did code reviews and handled production releases.',
+          fr: 'J’ai mis en place des logs structurés (Serilog vers Loki) et écrit des tests d’intégration avec Testcontainers, qui ont révélé un vrai bug que nous avons corrigé. J’ai aussi fait des revues de code et géré des mises en production.',
+        },
+        stack: ['Serilog', 'Loki', 'xUnit', 'Testcontainers', 'GitHub Actions'],
+        aiAssisted: true,
+      },
+      {
+        title: { en: 'Sprint Project Lead', fr: 'Project Lead d’un sprint' },
+        hook: {
+          en: 'Led one sprint, from backlog review to the client demo.',
+          fr: 'J’ai mené un sprint, de la revue du backlog à la démo client.',
+        },
+        summary: {
+          en: 'Served as Project Lead for one sprint in a six-developer Scrum team: I reviewed the backlog against the actual codebase, prioritised by client value and split the work by domain to reduce conflicts. I also prepared and presented the end-of-sprint review to the client with a live demo.',
+          fr: 'Project Lead pendant un sprint dans une équipe Scrum de six développeurs : j’ai confronté le backlog au code réel, priorisé selon la valeur pour le client et découpé le travail par domaine pour limiter les conflits. J’ai aussi préparé et présenté la review de fin de sprint au client, avec une démo en direct.',
+        },
+        stack: ['Scrum', 'Jira', 'Confluence'],
+      },
+    ],
+  },
+  {
     slug: 'itba-service-desk',
     categories: ['business'],
     title: { en: 'IT-Business Alignment: IT Service Desk Diagnosis', fr: 'Alignement IT-Business : diagnostic d’un service desk' },
@@ -215,37 +280,6 @@ export const projects: Project[] = [
       fr: 'Dans une équipe internationale de quatre, j’ai travaillé sur une analyse de double matérialité de Zalando selon la logique de la CSRD. J’ai représenté les salariés et les travailleurs de la chaîne de valeur, noté leurs enjeux de durabilité et présenté les résultats finaux. J’y ai appris comment le reporting ESG transforme l’avis des parties prenantes en données structurées et comparables.',
     },
     stack: ['Double materiality', 'CSRD', 'SDGs', 'Scoring', 'Competitive analysis'],
-  },
-  {
-    slug: 'rise-project-lead',
-    categories: ['business', 'product'],
-    title: { en: 'RISE: Sprint Project Lead', fr: 'RISE : Project Lead d’un sprint' },
-    context: { en: 'HoGent · Team project · Nov 2026', fr: 'HoGent · Projet d’équipe · nov. 2026' },
-    hook: {
-      en: 'Led one sprint of a six-developer Scrum team, from backlog review to the client demo.',
-      fr: 'J’ai mené un sprint d’une équipe Scrum de six développeurs, de la revue du backlog à la démo client.',
-    },
-    summary: {
-      en: 'Served as Project Lead for one sprint in a six-developer Scrum team: I reviewed the backlog against the actual codebase, prioritised by client value and split the work by domain to reduce conflicts. I also prepared and presented the end-of-sprint review to the client with a live demo.',
-      fr: 'Project Lead pendant un sprint dans une équipe Scrum de six développeurs : j’ai confronté le backlog au code réel, priorisé selon la valeur pour le client et découpé le travail par domaine pour limiter les conflits. J’ai aussi préparé et présenté la review de fin de sprint au client, avec une démo en direct.',
-    },
-    stack: ['Scrum', 'Jira', 'Confluence'],
-  },
-  {
-    slug: 'rise',
-    categories: ['software'],
-    title: { en: 'RISE: Booking Platform for a Real Client', fr: 'RISE : plateforme de réservation pour un vrai client' },
-    context: { en: 'HoGent · Team project · Oct – Dec 2026', fr: 'HoGent · Projet d’équipe · oct. – déc. 2026' },
-    hook: {
-      en: 'A booking platform and admin back-office for a real client, built in a team with .NET and Blazor.',
-      fr: 'Une plateforme de réservation et un back-office pour un vrai client, développés en équipe avec .NET et Blazor.',
-    },
-    summary: {
-      en: 'Team project for a real client: a booking platform and admin back-office for a boutique guesthouse, built with .NET, Blazor and PostgreSQL. I worked on pricing rules, room and room-type management (including a data-preserving schema migration), structured logging and integration tests, and handled code reviews and production releases.',
-      fr: 'Projet d’équipe pour un vrai client : une plateforme de réservation et un back-office pour une maison d’hôtes, développés avec .NET, Blazor et PostgreSQL. J’ai travaillé sur les règles tarifaires, la gestion des chambres et des types de chambre (avec une migration du schéma qui conserve les données), les logs structurés et les tests d’intégration, et je me suis occupée des revues de code et des mises en production.',
-    },
-    stack: ['C# / .NET', 'Blazor WASM', 'ASP.NET Core', 'EF Core', 'PostgreSQL', 'Serilog', 'xUnit', 'Testcontainers', 'GitHub Actions'],
-    aiAssisted: true,
   },
   {
     slug: 'revision-tools',
