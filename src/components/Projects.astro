@@ -6,18 +6,18 @@ import Media from './Media.astro';
 const MAX_TAGS = 4;
 ---
 <section id="projects" class="projects">
-  <h2 class="section-title">Projects</h2>
-  <p class="ai-note"><span class="ai-badge">AI-assisted</span> {aiNote}</p>
+  <h2 class="section-title reveal">Projects</h2>
+  <p class="ai-note reveal"><span class="ai-badge">AI-assisted</span> {aiNote}</p>
 
   {projectSections.map((section) => (
     <div class="project-group" id={section.id}>
-      <h3 class="group-title">{section.title}</h3>
+      <h3 class="group-title reveal">{section.title}</h3>
       <div class="cards">
-        {section.projects.map((project) => {
+        {section.projects.map((project, i) => {
           const shown = project.featured ? project.stack : project.stack.slice(0, MAX_TAGS);
           const hidden = project.stack.length - shown.length;
           return (
-            <article class:list={['card', { featured: project.featured, 'has-logo': project.featured && project.logo }]}>
+            <article class:list={['card', 'reveal', { featured: project.featured, 'has-logo': project.featured && project.logo }]} style={`--i:${i % 2}`}>
               <Media slug={project.slug} file={project.media?.file} alt={project.media?.alt ?? project.title} />
               <div class="card-main">
                 <div class="card-body">
@@ -96,6 +96,23 @@ const MAX_TAGS = 4;
     letter-spacing: 0.05em;
     color: var(--muted);
     margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  /* Line that draws itself after the section label */
+  .group-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+  }
+  .group-title.is-visible::after,
+  :global(html:not(.js)) .group-title::after {
+    transform: scaleX(1);
   }
 
   /* Cards */
@@ -106,15 +123,55 @@ const MAX_TAGS = 4;
     align-items: start;
   }
   .card {
+    position: relative;
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 1.5rem;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    overflow: hidden;
   }
-  .card:hover {
+  /* Soft light following the pointer (position set by the Layout script) */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--accent-light), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .card > :global(*) {
+    position: relative;
+  }
+  .card:hover::before {
+    opacity: 0.9;
+  }
+  .card.reveal.is-visible {
+    transition: opacity 0.7s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.35s ease;
+    transition-delay: 0s;
+  }
+  .card:hover,
+  .card.reveal.is-visible:hover {
     border-color: var(--accent);
-    transform: translateY(-2px);
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px -18px rgba(26, 24, 20, 0.25);
+  }
+  .card h4 {
+    transition: color 0.25s ease;
+  }
+  .card:hover h4 {
+    color: var(--accent);
+  }
+  .card:hover .tech-tags span:not(.more-tags) {
+    background: var(--bg);
+  }
+  /* Featured logo floats gently */
+  .card-logo img {
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(-1.5deg); }
   }
   .card.featured {
     grid-column: 1 / -1;

@@ -2,12 +2,12 @@
 import { experience, education, confidentialityNote } from '../data/experience';
 ---
 <section id="experience" class="experience">
-  <h2 class="section-title">Experience</h2>
-  <p class="confidential-note">🔒 {confidentialityNote}</p>
+  <h2 class="section-title reveal">Experience</h2>
+  <p class="confidential-note reveal">🔒 {confidentialityNote}</p>
 
   <div class="timeline">
     {experience.map((item) => (
-      <article class="timeline-item">
+      <article class="timeline-item reveal">
         <div class="timeline-date">{item.period}</div>
         <div class="timeline-content">
           <h3>{item.role}</h3>
@@ -27,10 +27,10 @@ import { experience, education, confidentialityNote } from '../data/experience';
     ))}
   </div>
 
-  <h3 class="group-title">Education</h3>
+  <h3 class="group-title reveal">Education</h3>
   <div class="timeline">
     {education.map((item) => (
-      <article class="timeline-item">
+      <article class="timeline-item reveal">
         <div class="timeline-date">{item.period}</div>
         <div class="timeline-content">
           <h3>{item.programme}</h3>
@@ -78,7 +78,20 @@ import { experience, education, confidentialityNote } from '../data/experience';
   .timeline-item:last-child {
     border-bottom: 1px solid var(--line);
   }
+  .timeline-item {
+    transition: background 0.3s ease;
+  }
+  .timeline-item:hover .timeline-date {
+    color: var(--accent);
+  }
+  .timeline-item:hover h3 {
+    transform: translateX(4px);
+  }
+  .timeline-content h3 {
+    transition: transform 0.3s ease;
+  }
   .timeline-date {
+    transition: color 0.3s ease;
     font-family: 'DM Mono', monospace;
     font-size: 0.8rem;
     color: var(--muted);

@@ -1,9 +1,9 @@
 <section id="contact" class="contact">
-  <h2 class="section-title">Contact</h2>
-  <p class="contact-text">
+  <h2 class="section-title reveal">Contact</h2>
+  <p class="contact-text reveal" style="--i:1">
     Feel free to reach out — I'm happy to talk about data, projects, or opportunities.
   </p>
-  <a href="mailto:maelle.mohr@epitech.eu" class="contact-email">maelle.mohr@epitech.eu</a>
+  <a href="mailto:maelle.mohr@epitech.eu" class="contact-email reveal" style="--i:2">maelle.mohr@epitech.eu</a>
 </section>
 
 <style>
@@ -30,11 +30,16 @@
     font-size: 1.1rem;
     color: var(--accent);
     text-decoration: none;
-    border-bottom: 1px solid var(--accent);
+    display: inline-block;
     padding-bottom: 2px;
-    transition: opacity 0.2s ease;
+    background-image: linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent-light), var(--accent-light));
+    background-repeat: no-repeat;
+    background-position: 0 100%, 0 100%;
+    background-size: 100% 1px, 0% 100%;
+    transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  /* Highlight fills in from the left on hover */
   .contact-email:hover {
-    opacity: 0.75;
+    background-size: 100% 1px, 100% 100%;
   }
 </style>

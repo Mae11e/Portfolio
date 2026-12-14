@@ -3,9 +3,9 @@ import { asset } from '../lib/asset';
 ---
 <header id="home" class="header">
   <div class="header-inner">
-    <p class="eyebrow">Maëlle Mohr</p>
-    <h1>Data &amp; BI student, <span>business-oriented</span></h1>
-    <p class="bio">
+    <p class="eyebrow enter" style="--d:0">Maëlle Mohr</p>
+    <h1 class="enter" style="--d:1">Data &amp; BI student, <span class="highlight">business-oriented</span></h1>
+    <p class="bio enter" style="--d:2">
       Computer science student in the Grande École program at Epitech Nancy, currently
       focused on data, BI and business IT. My interest in data comes from hands-on
       experience building ETL pipelines and Power BI dashboards during three internships —
@@ -13,7 +13,7 @@ import { asset } from '../lib/asset';
       business can actually act on.
     </p>
 
-    <div class="next-steps">
+    <div class="next-steps enter" style="--d:3">
       <span class="label">Next up</span>
       <p>
         Looking for a <strong>part-time internship in Data, BI or Business IT</strong>,
@@ -22,10 +22,10 @@ import { asset } from '../lib/asset';
       </p>
     </div>
 
-    <div class="links">
+    <div class="links enter" style="--d:4">
       <a href="https://www.linkedin.com/in/maëlle-mohr-8aa1442a3/" target="_blank" rel="noopener" class="link">LinkedIn</a>
       <a href="#projects" class="link">Projects</a>
-      <a href={asset('Maelle_Resume.pdf')} download class="link link-primary">Download CV</a>
+      <a href={asset('Maelle_Resume.pdf')} download class="link link-primary">Download CV <span class="arrow" aria-hidden="true">↓</span></a>
     </div>
   </div>
 </header>
@@ -52,6 +52,34 @@ import { asset } from '../lib/asset';
   }
   h1 span {
     color: var(--accent);
+  }
+  /* Highlighter stroke drawn behind "business-oriented" */
+  .highlight {
+    background-image: linear-gradient(var(--accent-light), var(--accent-light));
+    background-repeat: no-repeat;
+    background-position: 0 88%;
+    background-size: 100% 0.35em;
+    animation: highlight 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.9s both;
+  }
+  @keyframes highlight {
+    from { background-size: 0% 0.35em; }
+    to   { background-size: 100% 0.35em; }
+  }
+  /* Staggered entrance on load */
+  .enter {
+    animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--d, 0) * 110ms + 100ms);
+  }
+  .arrow {
+    display: inline-block;
+    transition: transform 0.25s ease;
+  }
+  .link-primary:hover .arrow {
+    animation: nudge 0.7s ease-in-out infinite;
+  }
+  @keyframes nudge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
   }
   .bio {
     font-family: 'DM Sans', sans-serif;

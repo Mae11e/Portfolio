@@ -1,0 +1,52 @@
+---
+// Slow scrolling band of the stack, between the header and the projects.
+import { stack } from '../data/stack';
+const items = [...stack.mastered, ...stack.used, ...stack.learning];
+---
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    {[0, 1].map(() => (
+      <ul>
+        {items.map((item) => <li>{item}</li>)}
+      </ul>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marquee {
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 0.9rem 0;
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: scroll-x 60s linear infinite;
+  }
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+  ul {
+    display: flex;
+    list-style: none;
+  }
+  li {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    padding: 0 1.1rem;
+  }
+  li::after {
+    content: '·';
+    margin-left: 2.2rem;
+    color: var(--accent);
+  }
+  @keyframes scroll-x {
+    to { transform: translateX(-50%); }
+  }
+</style>
