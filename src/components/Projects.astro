@@ -1,35 +1,40 @@
 ---
 import { asset } from '../lib/asset';
+import { projectSections, aiNote } from '../data/projects';
 ---
 <section id="projects" class="projects">
   <h2 class="section-title">Projects</h2>
+  <p class="ai-note"><span class="ai-badge">AI-assisted</span> {aiNote}</p>
 
-  <article class="project">
-    <div class="project-media">
-      <img src={asset('logo_bidle.png')} alt="Bidle logo" />
+  {projectSections.map((section) => (
+    <div class="project-group" id={section.id}>
+      <h3 class="group-title">{section.title}</h3>
+      {section.projects.map((project, i) => (
+        <article class:list={['project', { 'no-media': !project.logo, reverse: project.logo && i % 2 === 1 }]}>
+          {project.logo && (
+            <div class="project-media">
+              <img src={asset(project.logo.file)} alt={project.logo.alt} />
+            </div>
+          )}
+          <div class="project-body">
+            <div class="project-meta">
+              <span class="tag">{project.context}</span>
+              {project.aiAssisted && <span class="ai-badge">AI-assisted</span>}
+            </div>
+            <h3>{project.title}</h3>
+            <p>{project.summary}</p>
+            {project.skills && <p class="skills">{project.skills.join(' · ')}</p>}
+            <div class="tech-tags">
+              {project.stack.map((tech) => <span>{tech}</span>)}
+            </div>
+            {project.link && (
+              <a class="project-link" href={project.link.url} target="_blank" rel="noopener">{project.link.label} ↗</a>
+            )}
+          </div>
+        </article>
+      ))}
     </div>
-    <div class="project-body">
-      <span class="tag">Personal project</span>
-      <h3>Bidle</h3>
-      <p>A mobile app built with React Native and a Python backend, using PostgreSQL for data storage. Private repository.</p>
-      <div class="tech-tags">
-        <span>React Native</span>
-        <span>Python</span>
-        <span>PostgreSQL</span>
-      </div>
-    </div>
-  </article>
-
-  <article class="project reverse">
-    <div class="project-media">
-      <img src={asset('logo_addee.png')} alt="Addee logo" />
-    </div>
-    <div class="project-body">
-      <span class="tag">Epitech Innovative Project — team of 5</span>
-      <h3>Addee</h3>
-      <p>A gamified prevention and community app built as part of Epitech's Innovative Project. Confidential — demo available on request.</p>
-    </div>
-  </article>
+  ))}
 
   <div class="experience">
     <h2 class="section-title">Professional experience</h2>
@@ -114,6 +119,59 @@ import { asset } from '../lib/asset';
     font-size: 1.75rem;
     color: var(--ink);
     margin-bottom: 2rem;
+  }
+  .ai-note {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: -1rem 0 2.5rem;
+  }
+  .ai-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    padding: 1px 8px;
+    white-space: nowrap;
+  }
+  .project-group {
+    margin-bottom: 2.5rem;
+  }
+  .group-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .project.no-media {
+    grid-template-columns: 1fr;
+  }
+  .project-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .project-body p.skills {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--ink);
+  }
+  .project-link {
+    display: inline-block;
+    margin-top: 0.8rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .project-link:hover {
+    border-bottom-color: var(--accent);
   }
   .project {
     display: grid;
