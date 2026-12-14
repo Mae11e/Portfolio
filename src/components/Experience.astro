@@ -12,12 +12,16 @@ import { experience, education, confidentialityNote } from '../data/experience';
         <div class="timeline-content">
           <h3>{item.role}</h3>
           <span class="org">{item.organisation}</span>
-          <p>{item.summary}</p>
+          <p class="hook">{item.hook}</p>
           {item.stack && (
             <div class="tech-tags">
               {item.stack.map((tech) => <span>{tech}</span>)}
             </div>
           )}
+          <details>
+            <summary><span class="open-label">Read more</span><span class="close-label">Show less</span></summary>
+            <p>{item.summary}</p>
+          </details>
         </div>
       </article>
     ))}
@@ -102,6 +106,42 @@ import { experience, education, confidentialityNote } from '../data/experience';
     color: var(--muted);
     line-height: 1.6;
     margin: 0 0 0.7rem;
+  }
+  .timeline-content p.hook {
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+  details {
+    margin-top: 0.8rem;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .close-label,
+  details[open] .open-label {
+    display: none;
+  }
+  details[open] .close-label {
+    display: inline;
+  }
+  details p {
+    margin-top: 0.6rem !important;
+  }
+  .timeline-item {
+    padding: 1.25rem 0 !important;
   }
   .tech-tags {
     display: flex;

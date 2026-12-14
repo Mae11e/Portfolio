@@ -3,6 +3,9 @@
 //
 // - slug:        short id, also the media folder name (public/media/<slug>/)
 // - context:     small label above the title (type of project, period)
+// - hook:        one short sentence shown on the card
+// - summary:     full text, shown under "Read more"
+// - featured:    larger card at the top of its section
 // - aiAssisted:  shows the "AI-assisted" badge
 // - logo:        optional file in /public
 // - link:        optional external link { label, url }
@@ -16,7 +19,9 @@ export interface Project {
   slug: string;
   title: string;
   context: string;
+  hook: string;
   summary: string;
+  featured?: boolean;
   stack: string[];
   skills?: string[];
   aiAssisted?: boolean;
@@ -41,6 +46,8 @@ export const projectSections: ProjectSection[] = [
     projects: [
       {
         slug: 'it-ops-dashboard',
+        hook: 'A Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels, built during my last internship.',
+        featured: true,
         title: 'IT Operations Dashboard',
         context: 'Internship · 2026',
         summary:
@@ -50,6 +57,7 @@ export const projectSections: ProjectSection[] = [
       },
       {
         slug: 'addee-kpi',
+        hook: 'The KPIs and self-updating Excel dashboard behind Addee’s Instagram and TikTok content.',
         title: 'Addee: Social Media KPIs & Dashboard',
         context: 'School project (EPITECH EIP) · Oct 2026 – present',
         summary:
@@ -59,6 +67,7 @@ export const projectSections: ProjectSection[] = [
       },
       {
         slug: 'addee-beta-metrics',
+        hook: 'A GDPR-aware measurement framework for Addee’s beta, built around D7 and D30 retention.',
         title: 'Addee: Beta Measurement Framework',
         context: 'School project (EPITECH EIP) · 2026 – Jun 2027',
         summary:
@@ -73,6 +82,7 @@ export const projectSections: ProjectSection[] = [
     projects: [
       {
         slug: 'itba-service-desk',
+        hook: 'Diagnosis of a real IT service desk, and an ITIL-based support model management could actually use.',
         title: 'IT-Business Alignment: IT Service Desk Diagnosis',
         context: 'HoGent · Individual assignment · Oct – Dec 2026',
         summary:
@@ -82,6 +92,7 @@ export const projectSections: ProjectSection[] = [
       },
       {
         slug: 'rise-project-lead',
+        hook: 'Led one sprint of a six-developer Scrum team, from backlog review to the client demo.',
         title: 'RISE: Sprint Project Lead',
         context: 'HoGent · Team project · Nov 2026',
         summary:
@@ -90,6 +101,7 @@ export const projectSections: ProjectSection[] = [
       },
       {
         slug: 'zalando-materiality',
+        hook: 'A double materiality assessment of Zalando, turning stakeholder views into comparable ESG data.',
         title: 'Double Materiality Analysis: Zalando',
         context: 'HoGent · Group of 4 · Nov – Dec 2026',
         summary:
@@ -98,6 +110,7 @@ export const projectSections: ProjectSection[] = [
       },
       {
         slug: 'addee-audit',
+        hook: 'A security and GDPR audit of our MVP codebase, with fixes ranked by urgency.',
         title: 'Addee: Security & GDPR Code Audit',
         context: 'School project (EPITECH EIP) · Sep 2026',
         summary:
@@ -112,6 +125,8 @@ export const projectSections: ProjectSection[] = [
     projects: [
       {
         slug: 'bidle',
+        hook: 'A wellness app for people with digestive issues, designed solo from PRD to architecture, with GDPR built in.',
+        featured: true,
         title: 'Bidle',
         context: 'Personal project · 2026 – ongoing',
         summary:
@@ -122,6 +137,7 @@ export const projectSections: ProjectSection[] = [
       },
       {
         slug: 'rise',
+        hook: 'A booking platform and admin back-office for a real client, built in a team with .NET and Blazor.',
         title: 'RISE: Booking Platform for a Real Client',
         context: 'HoGent · Team project · Oct – Dec 2026',
         summary:
@@ -131,6 +147,7 @@ export const projectSections: ProjectSection[] = [
       },
       {
         slug: 'bidle-website',
+        hook: 'Bidle’s showcase website on Wix, with a CMS-driven food library and bilingual pages.',
         title: 'Bidle Showcase Website',
         context: 'HoGent · Web design course · Sep – Dec 2026',
         summary:
@@ -140,6 +157,7 @@ export const projectSections: ProjectSection[] = [
       },
       {
         slug: 'revision-tools',
+        hook: 'A pipeline that turns course slides into quizzes and short narrated videos.',
         title: 'AI-Assisted Revision Tools',
         context: 'Personal project · Sep – Dec 2026',
         summary:
