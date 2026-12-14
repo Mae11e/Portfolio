@@ -1,0 +1,38 @@
+---
+// Shows a project visual if the file exists in public/media/<slug>/, nothing otherwise.
+// Videos (.mp4) play muted, in a loop, without controls.
+import { resolveMedia } from '../lib/media';
+
+interface Props {
+  slug: string;
+  file?: string;
+  alt: string;
+}
+const { slug, file, alt } = Astro.props;
+const media = resolveMedia(slug, file);
+---
+{media && (
+  <figure class="media">
+    {media.kind === 'video' ? (
+      <video src={media.url} autoplay muted loop playsinline preload="metadata" aria-label={alt}></video>
+    ) : (
+      <img src={media.url} alt={alt} loading="lazy" />
+    )}
+  </figure>
+)}
+
+<style>
+  .media {
+    margin: 1.2rem 0 0;
+  }
+  .media img,
+  .media video {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+</style>

@@ -1,11 +1,16 @@
 // Project content for the "Projects" section.
 // Edit the texts here; the components only handle layout.
 //
-// - slug:        short id, also used later for the media folder (public/media/<slug>/)
+// - slug:        short id, also the media folder name (public/media/<slug>/)
 // - context:     small label above the title (type of project, period)
 // - aiAssisted:  shows the "AI-assisted" badge
 // - logo:        optional file in /public
 // - link:        optional external link { label, url }
+// - media:       optional { file, alt } in public/media/<slug>/.
+//                Without `file`, a file named cover.mp4 / .webp / .png / .jpg / .gif
+//                is used if present. No file = nothing shown.
+//                .mp4 plays muted in a loop (10–30 s, under 5 MB).
+//                No visuals for the internship dashboard (confidential).
 
 export interface Project {
   slug: string;
@@ -17,6 +22,7 @@ export interface Project {
   aiAssisted?: boolean;
   logo?: { file: string; alt: string };
   link?: { label: string; url: string };
+  media?: { file?: string; alt: string };
 }
 
 export interface ProjectSection {
@@ -26,7 +32,7 @@ export interface ProjectSection {
 }
 
 export const aiNote =
-  'Using AI is part of software development today. On projects marked “AI-assisted”, I designed, reviewed and tested the code, and I can explain how it works.';
+  'Using AI is part of software development today. On projects marked “AI-assisted”, I designed, reviewed and tested the work, and I can explain it.';
 
 export const projectSections: ProjectSection[] = [
   {

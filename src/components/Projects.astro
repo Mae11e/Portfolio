@@ -1,6 +1,7 @@
 ---
 import { asset } from '../lib/asset';
 import { projectSections, aiNote } from '../data/projects';
+import Media from './Media.astro';
 ---
 <section id="projects" class="projects">
   <h2 class="section-title">Projects</h2>
@@ -30,6 +31,7 @@ import { projectSections, aiNote } from '../data/projects';
             {project.link && (
               <a class="project-link" href={project.link.url} target="_blank" rel="noopener">{project.link.label} ↗</a>
             )}
+            <Media slug={project.slug} file={project.media?.file} alt={project.media?.alt ?? project.title} />
           </div>
         </article>
       ))}
