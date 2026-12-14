@@ -72,6 +72,7 @@ export const projectSections: ProjectSection[] = [
         summary:
           'I analysed a real IT service desk where complex incidents relied on a single person. Based on a stakeholder interview, I mapped the current process in BPMN, identified the bottlenecks and proposed an ITIL-based support model with SLAs, a phased roadmap and a risk log. The goal was a recommendation management could actually use, not just a school report.',
         stack: ['BPMN', 'ITIL', 'Business Model Canvas', 'WBS', 'Gantt', 'Risk log'],
+        aiAssisted: true,
       },
       {
         slug: 'rise-project-lead',
