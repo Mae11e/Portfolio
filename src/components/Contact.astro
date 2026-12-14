@@ -1,7 +1,12 @@
+---
+import { ui, tr, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
 <section id="contact" class="contact">
   <h2 class="section-title reveal">Contact</h2>
   <p class="contact-text reveal" style="--i:1">
-    Feel free to reach out — I'm happy to talk about data, projects, or opportunities.
+    {tr(ui.contact.text, lang)}
   </p>
   <a href="mailto:maelle.mohr@epitech.eu" class="contact-email reveal" style="--i:2">maelle.mohr@epitech.eu</a>
 </section>

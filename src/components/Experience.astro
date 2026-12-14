@@ -1,5 +1,9 @@
 ---
 import { experience, education, nextStep, confidentialityNote } from '../data/experience';
+import { ui, tr, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 
 type Stop =
   | { kind: 'work'; start: string; period: string; title: string; org: string; hook: string; summary: string; stack?: string[] }
@@ -8,32 +12,32 @@ type Stop =
 
 // One horizontal timeline, oldest on the left, "what's next" at the end.
 const stops: Stop[] = [
-  ...experience.map((e) => ({ kind: 'work' as const, start: e.start, period: e.period, title: e.role, org: e.organisation, hook: e.hook, summary: e.summary, stack: e.stack })),
-  ...education.map((e) => ({ kind: 'education' as const, start: e.start, period: e.period, title: e.programme, org: e.school })),
-  { kind: 'next' as const, ...nextStep },
+  ...experience.map((e) => ({ kind: 'work' as const, start: e.start, period: tr(e.period, lang), title: tr(e.role, lang), org: e.organisation, hook: tr(e.hook, lang), summary: tr(e.summary, lang), stack: e.stack })),
+  ...education.map((e) => ({ kind: 'education' as const, start: e.start, period: tr(e.period, lang), title: tr(e.programme, lang), org: e.school })),
+  { kind: 'next' as const, start: nextStep.start, period: tr(nextStep.period, lang), title: tr(nextStep.title, lang), text: tr(nextStep.text, lang) },
 ].sort((a, b) => a.start.localeCompare(b.start));
 
-const kindLabel = { work: 'Experience', education: 'Education', next: 'Next' };
+const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.experience.kinds.education, lang), next: tr(ui.experience.kinds.next, lang) };
 ---
 <section id="experience" class="experience">
   <div class="head">
     <div>
-      <h2 class="section-title reveal">Experience</h2>
-      <p class="confidential-note reveal">🔒 {confidentialityNote}</p>
+      <h2 class="section-title reveal">{tr(ui.experience.title, lang)}</h2>
+      <p class="confidential-note reveal">🔒 {tr(confidentialityNote, lang)}</p>
     </div>
-    <div class="controls reveal" aria-label="Scroll the timeline">
-      <button type="button" class="ctrl" data-dir="-1" aria-label="Previous">←</button>
-      <button type="button" class="ctrl" data-dir="1" aria-label="Next">→</button>
+    <div class="controls reveal" aria-label={tr(ui.experience.region, lang)}>
+      <button type="button" class="ctrl" data-dir="-1" aria-label={tr(ui.experience.prev, lang)}>←</button>
+      <button type="button" class="ctrl" data-dir="1" aria-label={tr(ui.experience.next, lang)}>→</button>
     </div>
   </div>
 
   <div class="legend reveal">
-    <span><i class="dot work"></i>Experience</span>
-    <span><i class="dot education"></i>Education</span>
-    <span><i class="dot next"></i>Next</span>
+    <span><i class="dot work"></i>{kindLabel.work}</span>
+    <span><i class="dot education"></i>{kindLabel.education}</span>
+    <span><i class="dot next"></i>{kindLabel.next}</span>
   </div>
 
-  <div class="viewport" tabindex="0" role="region" aria-label="Experience timeline, scroll horizontally">
+  <div class="viewport" tabindex="0" role="region" aria-label={tr(ui.experience.region, lang)}>
     <ol class="track">
       {stops.map((stop, i) => (
         <li class:list={['stop', `kind-${stop.kind}`]} style={`--i:${i}`}>
@@ -52,7 +56,7 @@ const kindLabel = { work: 'Experience', education: 'Education', next: 'Next' };
                   </div>
                 )}
                 <details>
-                  <summary><span class="open-label">Read more</span><span class="close-label">Show less</span></summary>
+                  <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
                   <p>{stop.summary}</p>
                 </details>
               </>
@@ -60,7 +64,7 @@ const kindLabel = { work: 'Experience', education: 'Education', next: 'Next' };
             {stop.kind === 'next' && (
               <>
                 <p class="hook">{stop.text}</p>
-                <a class="next-link" href="#contact">Let’s talk →</a>
+                <a class="next-link" href="#contact">{tr(ui.experience.letsTalk, lang)}</a>
               </>
             )}
           </article>

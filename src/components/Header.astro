@@ -1,31 +1,27 @@
 ---
 import { asset } from '../lib/asset';
+import { ui, tr, type Lang } from '../i18n/ui';
+import { header } from '../data/header';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 ---
 <header id="home" class="header">
   <div class="header-inner">
     <p class="eyebrow enter" style="--d:0">Maëlle Mohr</p>
-    <h1 class="enter" style="--d:1">Data &amp; BI student, <span class="highlight">business-oriented</span></h1>
-    <p class="bio enter" style="--d:2">
-      Computer science student in the Grande École program at Epitech Nancy, currently
-      focused on data, BI and business IT. My interest in data comes from hands-on
-      experience building ETL pipelines and Power BI dashboards during three internships —
-      not just theory. I care about turning messy, real-world data into something a
-      business can actually act on.
-    </p>
+    <h1 class="enter" style="--d:1">{tr(header.titleStart, lang)}<span class="highlight">{tr(header.highlight, lang)}</span>{tr(header.titleEnd, lang)}</h1>
+    <p class="bio enter" style="--d:2">{tr(header.bio, lang)}</p>
 
     <div class="next-steps enter" style="--d:3">
-      <span class="label">Next up</span>
-      <p>
-        Looking for a <strong>part-time internship in Data, BI or Business IT</strong>,
-        <strong>September 2027 – February 2028</strong>, ideally in Luxembourg.
-        Until then: exchange year at <strong>HoGent</strong>, Ghent (2026–2027).
-      </p>
+      <span class="label">{tr(ui.nextUp, lang)}</span>
+      <p set:html={tr(header.nextUp, lang)} />
     </div>
 
     <div class="links enter" style="--d:4">
       <a href="https://www.linkedin.com/in/maëlle-mohr-8aa1442a3/" target="_blank" rel="noopener" class="link">LinkedIn</a>
-      <a href="#projects" class="link">Projects</a>
-      <a href={asset('Maelle_Resume.pdf')} download class="link link-primary">Download CV <span class="arrow" aria-hidden="true">↓</span></a>
+      <a href="#projects" class="link">{tr(ui.nav.projects, lang)}</a>
+      <a href={asset('Maelle_Resume.pdf')} download class="link link-primary">{tr(ui.downloadCv, lang)} <span class="arrow" aria-hidden="true">↓</span></a>
+      {lang === 'fr' && <span class="cv-note">{tr(ui.cvNote, lang)}</span>}
     </div>
   </div>
 </header>
@@ -130,6 +126,14 @@ import { asset } from '../lib/asset';
     background: var(--accent);
     color: var(--bg);
     border-color: var(--accent);
+  }
+  .links {
+    align-items: center;
+  }
+  .cv-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
   }
   .link-primary:hover {
     opacity: 0.9;

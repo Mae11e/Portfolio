@@ -1,45 +1,53 @@
 ---
 import { asset } from '../lib/asset';
 import { projectSections, aiNote } from '../data/projects';
+import { ui, tr, type Lang } from '../i18n/ui';
 import Media from './Media.astro';
 
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const MAX_TAGS = 4;
 ---
 <section id="projects" class="projects">
-  <h2 class="section-title reveal">Projects</h2>
-  <p class="ai-note reveal"><span class="ai-badge">AI-assisted</span> {aiNote}</p>
+  <h2 class="section-title reveal">{tr(ui.nav.projects, lang)}</h2>
+  <p class="ai-note reveal"><span class="ai-badge">{tr(ui.aiAssisted, lang)}</span> {tr(aiNote, lang)}</p>
 
   {projectSections.map((section) => (
     <div class="project-group" id={section.id}>
-      <h3 class="group-title reveal">{section.title}</h3>
+      <h3 class="group-title reveal">{tr(section.title, lang)}</h3>
       <div class="cards">
         {section.projects.map((project, i) => {
           const shown = project.featured ? project.stack : project.stack.slice(0, MAX_TAGS);
           const hidden = project.stack.length - shown.length;
+          const title = tr(project.title, lang);
           return (
             <article class:list={['card', 'reveal', { featured: project.featured, 'has-logo': project.featured && project.logo }]} style={`--i:${i % 2}`}>
-              <Media slug={project.slug} file={project.media?.file} alt={project.media?.alt ?? project.title} />
+              <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
               <div class="card-main">
                 <div class="card-body">
                   <div class="card-meta">
                     {!project.featured && project.logo && (
                       <img class="mini-logo" src={asset(project.logo.file)} alt={project.logo.alt} />
                     )}
-                    <span class="tag">{project.context}</span>
-                    {project.aiAssisted && <span class="ai-badge">AI-assisted</span>}
+                    <span class="tag">{tr(project.context, lang)}</span>
+                    {project.aiAssisted && <span class="ai-badge">{tr(ui.aiAssisted, lang)}</span>}
                   </div>
-                  <h4>{project.title}</h4>
-                  <p class="hook">{project.hook}</p>
-                  <div class="tech-tags">
-                    {shown.map((tech) => <span>{tech}</span>)}
-                    {hidden > 0 && <span class="more-tags">+{hidden}</span>}
-                  </div>
-                  <details>
-                    <summary><span class="open-label">Read more</span><span class="close-label">Show less</span></summary>
-                    <p>{project.summary}</p>
-                    {project.skills && <p class="skills">{project.skills.join(' · ')}</p>}
-                    {hidden > 0 && <p class="skills">{project.stack.join(' · ')}</p>}
-                  </details>
+                  <h4>{title}</h4>
+                  <p class="hook">{tr(project.hook, lang)}</p>
+                  {shown.length > 0 && (
+                    <div class="tech-tags">
+                      {shown.map((tech) => <span>{tech}</span>)}
+                      {hidden > 0 && <span class="more-tags">+{hidden}</span>}
+                    </div>
+                  )}
+                  {project.summary && (
+                    <details>
+                      <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                      <p>{tr(project.summary, lang)}</p>
+                      {project.skills && <p class="skills">{project.skills.map((sk) => tr(sk, lang)).join(' · ')}</p>}
+                      {hidden > 0 && <p class="skills">{project.stack.join(' · ')}</p>}
+                    </details>
+                  )}
                   {project.link && (
                     <a class="project-link" href={project.link.url} target="_blank" rel="noopener">{project.link.label} ↗</a>
                   )}
@@ -50,6 +58,28 @@ const MAX_TAGS = 4;
                   </div>
                 )}
               </div>
+
+              {project.parts && (
+                <div class="parts">
+                  {project.parts.map((part, j) => (
+                    <div class="part" style={`--j:${j}`}>
+                      <span class="part-index">0{j + 1}</span>
+                      <h5>
+                        {tr(part.title, lang)}
+                        {part.aiAssisted && <span class="ai-badge">{tr(ui.aiAssisted, lang)}</span>}
+                      </h5>
+                      <p class="part-hook">{tr(part.hook, lang)}</p>
+                      <div class="tech-tags">
+                        {part.stack.map((tech) => <span>{tech}</span>)}
+                      </div>
+                      <details>
+                        <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                        <p>{tr(part.summary, lang)}</p>
+                      </details>
+                    </div>
+                  ))}
+                </div>
+              )}
             </article>
           );
         })}
@@ -302,6 +332,70 @@ const MAX_TAGS = 4;
     border-bottom-color: var(--accent);
   }
 
+  /* Sub-blocks inside one project (Addee) */
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .part {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1.1rem;
+    transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+  }
+  .part:hover {
+    border-color: var(--accent);
+    background: var(--card);
+    transform: translateY(-3px);
+  }
+  .part-index {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--accent);
+  }
+  .part h5 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.98rem;
+    color: var(--ink);
+    line-height: 1.3;
+    margin: 0.3rem 0 0.4rem;
+  }
+  .part-hook {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.86rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0 0 0.8rem;
+  }
+  .part .tech-tags span {
+    font-size: 0.66rem;
+    padding: 2px 7px;
+  }
+  .card:hover .part .tech-tags span {
+    background: var(--accent-light);
+  }
+  /* Sub-blocks slide in one after another */
+  :global(html.js) .card.reveal .part {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  :global(html.js) .card.reveal.is-visible .part {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background 0.25s ease;
+    transition-delay: calc(var(--j, 0) * 120ms + 300ms);
+  }
+  :global(html.js) .card.reveal.is-visible .part:hover {
+    transform: translateY(-3px);
+    transition-delay: 0s;
+  }
+
   /* Visual at the top of a card (only when a file exists) */
   .card :global(.media) {
     margin: -0.25rem 0 1.25rem;
@@ -309,6 +403,9 @@ const MAX_TAGS = 4;
 
   @media (max-width: 720px) {
     .cards {
+      grid-template-columns: 1fr;
+    }
+    .parts {
       grid-template-columns: 1fr;
     }
     .card.has-logo .card-main {

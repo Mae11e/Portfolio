@@ -1,7 +1,13 @@
 ---
-// Slow scrolling band of the stack, between the header and the projects.
-import { stack } from '../data/stack';
-const items = [...stack.mastered, ...stack.used, ...stack.learning];
+// Slow scrolling band of the tools actually used in the projects and internships.
+import { projectSections } from '../data/projects';
+import { experience } from '../data/experience';
+
+const all = [
+  ...projectSections.flatMap((s) => s.projects.flatMap((p) => [...p.stack, ...(p.parts ?? []).flatMap((part) => part.stack)])),
+  ...experience.flatMap((e) => e.stack ?? []),
+];
+const items = [...new Set(all)];
 ---
 <div class="marquee" aria-hidden="true">
   <div class="track">

@@ -1,12 +1,23 @@
+---
+import { ui, tr, homeUrl, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
 <nav id="nav">
   <a href="#home" class="nav-logo">Maëlle Mohr</a>
-  <ul class="nav-links">
-    <li><a href="#home" data-section="home">Home</a></li>
-    <li><a href="#projects" data-section="projects">Projects</a></li>
-    <li><a href="#experience" data-section="experience">Experience</a></li>
-    <li><a href="#stack" data-section="stack">Stack</a></li>
-    <li><a href="#contact" data-section="contact">Contact</a></li>
-  </ul>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#home" data-section="home">{tr(ui.nav.home, lang)}</a></li>
+      <li><a href="#projects" data-section="projects">{tr(ui.nav.projects, lang)}</a></li>
+      <li><a href="#experience" data-section="experience">{tr(ui.nav.experience, lang)}</a></li>
+      <li><a href="#contact" data-section="contact">{tr(ui.nav.contact, lang)}</a></li>
+    </ul>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <a href={homeUrl('en')} class:list={{ current: lang === 'en' }} hreflang="en" lang="en" aria-current={lang === 'en' ? 'page' : undefined} title={tr(ui.switchTo, 'fr')}>EN</a>
+      <span aria-hidden="true">/</span>
+      <a href={homeUrl('fr')} class:list={{ current: lang === 'fr' }} hreflang="fr" lang="fr" aria-current={lang === 'fr' ? 'page' : undefined} title={tr(ui.switchTo, 'en')}>FR</a>
+    </div>
+  </div>
 </nav>
 <style>
   nav {
@@ -63,6 +74,35 @@
   .nav-links a.active::after {
     width: 100%;
   }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+  .lang-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 3px 10px;
+  }
+  .lang-switch a {
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    transition: color 0.2s ease;
+  }
+  .lang-switch a:hover {
+    color: var(--accent);
+  }
+  .lang-switch a.current {
+    color: var(--accent);
+    font-weight: 500;
+  }
   @media (max-width: 768px) {
     nav { padding: 1rem 1.5rem; }
     .nav-links { gap: 1.2rem; }
@@ -70,6 +110,7 @@
   @media (max-width: 560px) {
     .nav-logo { display: none; }
     nav { justify-content: center; }
+    .nav-right { gap: 0.9rem; }
     .nav-links { gap: 0.9rem; }
     .nav-links a { font-size: 0.68rem; }
   }
@@ -79,7 +120,7 @@
   window.addEventListener('scroll', () => {
     nav?.classList.toggle('scrolled', window.scrollY > 20);
   });
-  const sections = ['home', 'projects', 'experience', 'stack', 'contact'];
+  const sections = ['home', 'projects', 'experience', 'contact'];
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
