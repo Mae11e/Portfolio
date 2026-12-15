@@ -112,9 +112,9 @@ export const education: EducationItem[] = [
 export const nextStep = {
   start: '2027-09',
   period: { en: 'Sep 2027 – Feb 2028', fr: 'sept. 2027 – févr. 2028' } as L,
-  title: { en: 'Part-time internship', fr: 'Stage à temps partiel' } as L,
+  title: { en: 'Part-time IT internship', fr: 'Stage IT à temps partiel' } as L,
   text: {
-    en: 'Looking for a part-time internship in data & BI, business analysis or marketing, ideally in Luxembourg.',
-    fr: 'Je cherche un stage à temps partiel en data & BI, analyse business ou marketing, idéalement au Luxembourg.',
+    en: 'Looking for a part-time IT internship (data, BI or IT project management), ideally in Luxembourg.',
+    fr: 'Je cherche un stage IT à temps partiel (data, BI ou gestion de projet IT), idéalement au Luxembourg.',
   } as L,
 };
