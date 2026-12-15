@@ -8,6 +8,7 @@ import Experience from './Experience.astro';
 import Stack from './Stack.astro';
 import Contact from './Contact.astro';
 import { ui, tr, type Lang } from '../i18n/ui';
+import { site } from '../data/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -19,4 +20,22 @@ const { lang } = Astro.props;
   <Experience lang={lang} />
   <Stack lang={lang} />
   <Contact lang={lang} />
+  {site.goatcounterCode && (
+    <footer class="site-footer">
+      <p>{tr(ui.statsNote, lang)}</p>
+    </footer>
+  )}
 </Layout>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .site-footer p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+</style>

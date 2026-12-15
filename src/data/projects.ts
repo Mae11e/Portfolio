@@ -10,7 +10,9 @@
 // - featured:    larger card (full width)
 // - aiAssisted:  shows the "AI-assisted" badge
 // - logo:        optional file in /public
-// - link:        optional external link { label, url }
+// - website:     optional { url, event }: "Visit the website" button (new tab),
+//                `event` is the GoatCounter click name. Hidden if url is empty.
+//                URLs are set in src/data/site.ts.
 // - media:       optional { file, alt } in public/media/<slug>/.
 //                Without `file`, a file named cover.mp4 / .webp / .png / .jpg / .gif
 //                is used if present. No file = nothing shown.
@@ -18,6 +20,7 @@
 //                No visuals for the internship dashboard (confidential).
 
 import type { L } from '../i18n/ui';
+import { site } from './site';
 
 export interface ProjectPart {
   title: L;
@@ -40,7 +43,7 @@ export interface Project {
   skills?: L[];
   aiAssisted?: boolean;
   logo?: { file: string; alt: string };
-  link?: { label: string; url: string };
+  website?: { url: string; event: string };
   media?: { file?: string; alt: L };
 }
 
@@ -92,6 +95,7 @@ export const projects: Project[] = [
       fr: 'Une app d’aide à l’arrêt du tabac, créée par une mini-entreprise de 5 étudiants répartis dans quatre pays. Je coordonne l’équipe et je pilote la data et le marketing.',
     },
     logo: { file: 'logo_addee.png', alt: 'Addee logo' },
+    website: { url: site.websites.addee, event: 'visit-addee' },
     stack: [],
     parts: [
       {
@@ -183,6 +187,7 @@ export const projects: Project[] = [
     ],
     aiAssisted: true,
     logo: { file: 'logo_bidle.png', alt: 'Bidle logo' },
+    website: { url: site.websites.bidle, event: 'visit-bidle' },
   },
   {
     slug: 'rise',

@@ -63,8 +63,15 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
                   {hidden > 0 && <p class="skills">{project.stack.join(' · ')}</p>}
                 </details>
               )}
-              {project.link && (
-                <a class="project-link" href={project.link.url} target="_blank" rel="noopener">{project.link.label} ↗</a>
+              {project.website?.url && (
+                <a
+                  class="visit-link"
+                  href={project.website.url}
+                  target="_blank"
+                  rel="noopener"
+                  data-goatcounter-click={project.website.event}
+                  data-goatcounter-title={tr(ui.visitWebsite, 'en') + ': ' + tr(project.title, 'en')}
+                >{tr(ui.visitWebsite, lang)} <span aria-hidden="true">↗</span></a>
               )}
             </div>
             {project.featured && project.logo && (
@@ -392,17 +399,30 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
     font-size: 0.72rem;
     color: var(--ink);
   }
-  .project-link {
-    display: inline-block;
-    margin-top: 0.8rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
+  /* "Visit the website" button */
+  .visit-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
     color: var(--accent);
     text-decoration: none;
-    border-bottom: 1px solid var(--line);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 0.45rem 0.95rem;
+    transition: background 0.2s ease, color 0.2s ease;
   }
-  .project-link:hover {
-    border-bottom-color: var(--accent);
+  .visit-link:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .visit-link span {
+    transition: transform 0.2s ease;
+  }
+  .visit-link:hover span {
+    transform: translate(2px, -2px);
   }
 
   /* Sub-blocks inside one project (Addee) */

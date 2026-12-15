@@ -32,6 +32,11 @@ export const ui = {
   downloadCv: { en: 'Download CV', fr: 'Télécharger le CV' },
   cvNote: { en: '', fr: '(en anglais)' },
   readMore: { en: 'Read more', fr: 'Lire plus' },
+  visitWebsite: { en: 'Visit the website', fr: 'Voir le site' },
+  statsNote: {
+    en: 'Anonymous visit statistics, no cookies (GoatCounter).',
+    fr: 'Statistiques de visite anonymes, sans cookies (GoatCounter).',
+  },
   showLess: { en: 'Show less', fr: 'Réduire' },
   aiAssisted: { en: 'AI-assisted', fr: 'Assisté par IA' },
   experience: {
