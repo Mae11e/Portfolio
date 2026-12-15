@@ -1,5 +1,5 @@
 ---
-import { stack } from '../data/stack';
+import { stack, usedGroups } from '../data/stack';
 import { ui, tr, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
@@ -24,9 +24,14 @@ const { lang } = Astro.props;
         <h3>{tr(ui.stack.used, lang)}</h3>
         <span class="level" aria-label={lang === 'fr' ? 'Niveau 2 sur 3' : 'Level 2 of 3'}><i class="on"></i><i class="on"></i><i></i></span>
       </div>
-      <div class="tags">
-        {stack.used.map((tech, j) => <span style={`--j:${j}`}>{tech}</span>)}
-      </div>
+      {usedGroups.map((group) => (
+        <div class="group">
+          <span class="group-label">{tr(group.label, lang)}</span>
+          <div class="tags">
+            {group.items.map((tech, j) => <span style={`--j:${j}`}>{tech}</span>)}
+          </div>
+        </div>
+      ))}
     </div>
 
     <div class="tile learning reveal" style="--i:2">
@@ -128,6 +133,15 @@ const { lang } = Astro.props;
   }
 
   /* Used in projects */
+  .group + .group { margin-top: 1rem; }
+  .group-label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    margin-bottom: 0.5rem;
+  }
   .tags {
     display: flex;
     flex-wrap: wrap;
