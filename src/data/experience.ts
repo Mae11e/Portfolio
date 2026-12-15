@@ -13,7 +13,13 @@ export interface ExperienceItem {
   organisation: string;
   hook: L; // one line shown by default
   summary: L; // full CV text, shown under "Read more"
-  stack?: string[];
+  parts: ExperiencePart[]; // one sub-block per area of the work
+}
+
+export interface ExperiencePart {
+  title: L;
+  period: L;
+  stack: string[];
 }
 
 export interface EducationItem {
@@ -44,7 +50,11 @@ export const experience: ExperienceItem[] = [
       en: 'As a Data Engineer Intern, I contributed to the design and implementation of enterprise reporting and analytics solutions using Microsoft Fabric, Power BI, and Azure. Working across data engineering, analytics, and governance activities, I participated in KPI definition, data modelling, source integration, dashboard development, report migration, technical documentation, and data readiness assessment, mapping business KPIs to their source systems to identify data gaps ahead of integration. I also helped improve operational reporting by building analytical dashboards, supporting stakeholders in transforming business requirements into reliable and actionable data products.',
       fr: 'En tant que stagiaire Data Engineer, j’ai participé à la conception et à la mise en place de solutions de reporting et d’analytics d’entreprise avec Microsoft Fabric, Power BI et Azure. Entre data engineering, analyse et gouvernance des données, j’ai contribué à la définition des KPI, à la modélisation des données, à l’intégration des sources, au développement de dashboards, à la migration de rapports, à la documentation technique et à l’évaluation de la maturité des données, en rattachant les KPI métier à leurs systèmes sources pour repérer les manques avant l’intégration. J’ai aussi aidé à améliorer le reporting opérationnel en construisant des dashboards d’analyse, et accompagné les équipes métier pour transformer leurs besoins en produits data fiables et utiles.',
     },
-    stack: ['Microsoft Fabric', 'Power BI', 'DAX', 'Azure', 'GitHub Actions', 'Excel'],
+    parts: [
+      { title: { en: 'KPIs & data modelling', fr: 'KPI et modélisation' }, period: { en: 'Apr – Jul 2026', fr: 'avr. – juil. 2026' }, stack: ['Microsoft Fabric', 'Power BI', 'DAX'] },
+      { title: { en: 'Source integration & migration', fr: 'Intégration des sources et migration' }, period: { en: 'Apr – Jul 2026', fr: 'avr. – juil. 2026' }, stack: ['Microsoft Fabric', 'Azure', 'GitHub Actions'] },
+      { title: { en: 'Data readiness & documentation', fr: 'Maturité des données et documentation' }, period: { en: 'Apr – Jul 2026', fr: 'avr. – juil. 2026' }, stack: ['Excel'] },
+    ],
   },
   {
     start: '2025-07',
@@ -59,7 +69,11 @@ export const experience: ExperienceItem[] = [
       en: 'As a Data & AI Intern, I contributed to the development of data-driven solutions by creating Python plugins for NetBox and supporting data analysis and visualization activities. I worked with CSV and Excel data imports to facilitate data integration and helped automate recurring operational tasks, including monthly scanning processes and the generation of detailed reports, improving efficiency and data visibility.',
       fr: 'En tant que stagiaire Data & IA, j’ai contribué à des solutions basées sur les données en créant des plugins Python pour NetBox et en participant à l’analyse et à la visualisation de données. J’ai travaillé sur des imports CSV et Excel pour faciliter l’intégration des données, et aidé à automatiser des tâches récurrentes, comme des scans mensuels et la génération de rapports détaillés, pour gagner en efficacité et en visibilité sur les données.',
     },
-    stack: ['Python', 'NetBox (Django)', 'CSV / Excel'],
+    parts: [
+      { title: { en: 'NetBox plugins', fr: 'Plugins NetBox' }, period: { en: 'Jul – Aug 2025', fr: 'juil. – août 2025' }, stack: ['Python', 'NetBox (Django)'] },
+      { title: { en: 'Data imports', fr: 'Imports de données' }, period: { en: 'Jul – Aug 2025', fr: 'juil. – août 2025' }, stack: ['CSV / Excel'] },
+      { title: { en: 'Automated reports', fr: 'Rapports automatisés' }, period: { en: 'Jul – Aug 2025', fr: 'juil. – août 2025' }, stack: ['Python'] },
+    ],
   },
   {
     start: '2024-07',
@@ -74,7 +88,10 @@ export const experience: ExperienceItem[] = [
       en: 'During this internship, I supported the development of data and reporting solutions by working with SQL databases, Python-based ETL processes, and web application reporting. I also contributed to the automation of audit reporting workflows, helping improve data accessibility, reporting efficiency, and process reliability.',
       fr: 'Pendant ce stage, j’ai participé au développement de solutions de données et de reporting, avec des bases SQL, des traitements ETL en Python et du reporting dans une application web. J’ai aussi contribué à automatiser les rapports d’audit, pour rendre les données plus accessibles, le reporting plus efficace et les processus plus fiables.',
     },
-    stack: ['SQL', 'Python (ETL)', 'Web reporting'],
+    parts: [
+      { title: { en: 'Databases & ETL', fr: 'Bases de données et ETL' }, period: { en: 'Jul – Dec 2024', fr: 'juil. – déc. 2024' }, stack: ['SQL', 'Python (ETL)'] },
+      { title: { en: 'Audit reporting automation', fr: 'Automatisation des rapports d’audit' }, period: { en: 'Jul – Dec 2024', fr: 'juil. – déc. 2024' }, stack: ['Web reporting'] },
+    ],
   },
 ];
 

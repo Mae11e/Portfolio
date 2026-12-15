@@ -33,6 +33,10 @@ export const ui = {
   cvNote: { en: '', fr: '(en anglais)' },
   readMore: { en: 'Read more', fr: 'Lire plus' },
   visitWebsite: { en: 'Visit the website', fr: 'Voir le site' },
+  builtWith: {
+    en: 'Site designed by me, AI-assisted development with Claude Code (Anthropic).',
+    fr: 'Site conçu par moi, développement assisté par IA avec Claude Code (Anthropic).',
+  },
   statsNote: {
     en: 'Anonymous visit statistics, no cookies (GoatCounter).',
     fr: 'Statistiques de visite anonymes, sans cookies (GoatCounter).',

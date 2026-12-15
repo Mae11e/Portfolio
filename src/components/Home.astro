@@ -18,11 +18,10 @@ const { lang } = Astro.props;
   <Projects lang={lang} />
   <Experience lang={lang} />
   <Contact lang={lang} />
-  {site.goatcounterCode && (
-    <footer class="site-footer">
-      <p>{tr(ui.statsNote, lang)}</p>
-    </footer>
-  )}
+  <footer class="site-footer">
+    <p>{tr(ui.builtWith, lang)}</p>
+    {site.goatcounterCode && <p>{tr(ui.statsNote, lang)}</p>}
+  </footer>
 </Layout>
 
 <style>
