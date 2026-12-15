@@ -62,20 +62,6 @@ export const experience: ExperienceItem[] = [
     stack: ['Python', 'NetBox (Django)', 'CSV / Excel'],
   },
   {
-    start: '2025-02',
-    period: { en: 'Feb – Jul 2025', fr: 'févr. – juil. 2025' },
-    role: { en: 'Regional Teaching Assistant', fr: 'Assistante pédagogique régionale' },
-    organisation: 'EPITECH · Nancy',
-    hook: {
-      en: 'Mentored students on their technical projects and evaluated deliverables and presentations.',
-      fr: 'Accompagnement des étudiants sur leurs projets techniques et évaluation des livrables et des soutenances.',
-    },
-    summary: {
-      en: 'As a Regional Teaching Assistant, I mentored students in the development of their technical projects, providing guidance on both implementation and documentation. I also participated in the assessment process by reviewing project deliverables and evaluating oral presentations, helping ensure clear communication and adherence to academic standards.',
-      fr: 'En tant qu’assistante pédagogique régionale, j’ai accompagné des étudiants dans leurs projets techniques, aussi bien sur la réalisation que sur la documentation. J’ai aussi participé aux évaluations, en relisant les livrables et en évaluant les soutenances orales, pour veiller à une communication claire et au respect des exigences académiques.',
-    },
-  },
-  {
     start: '2024-07',
     period: { en: 'Jul – Dec 2024', fr: 'juil. – déc. 2024' },
     role: { en: 'IT Service Management Intern', fr: 'Stagiaire IT Service Management' },

@@ -48,7 +48,6 @@ export interface Project {
 export const categories = {
   'data-bi': { en: 'Data & BI', fr: 'Data & BI' },
   business: { en: 'Business', fr: 'Business' },
-  marketing: { en: 'Marketing', fr: 'Marketing' },
   product: { en: 'Product', fr: 'Produit' },
   software: { en: 'Software', fr: 'Software' },
 } satisfies Record<string, L>;
@@ -84,10 +83,10 @@ export const projects: Project[] = [
   },
   {
     slug: 'addee',
-    categories: ['data-bi', 'marketing', 'product', 'software'],
+    categories: ['data-bi', 'product', 'software'],
     featured: true,
     title: { en: 'Addee', fr: 'Addee' },
-    context: { en: 'School project (EPITECH EIP) · Sep 2026 – Jun 2027', fr: 'Projet d’école (EPITECH EIP) · sept. 2026 – juin 2027' },
+    context: { en: 'School project (EPITECH EIP) · Mar 2026 – present', fr: 'Projet d’école (EPITECH EIP) · mars 2026 – aujourd’hui' },
     hook: {
       en: 'A smoking cessation app built by a 5-person student venture spread across four countries. I coordinate the team and lead data and marketing.',
       fr: 'Une app d’aide à l’arrêt du tabac, créée par une mini-entreprise de 5 étudiants répartis dans quatre pays. Je coordonne l’équipe et je pilote la data et le marketing.',
