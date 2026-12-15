@@ -3,9 +3,9 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from './Nav.astro';
 import Header from './Header.astro';
-import Marquee from './Marquee.astro';
 import Projects from './Projects.astro';
 import Experience from './Experience.astro';
+import Stack from './Stack.astro';
 import Contact from './Contact.astro';
 import { ui, tr, type Lang } from '../i18n/ui';
 
@@ -15,8 +15,8 @@ const { lang } = Astro.props;
 <Layout lang={lang} title={tr(ui.metaTitle, lang)} description={tr(ui.metaDescription, lang)}>
   <Nav lang={lang} />
   <Header lang={lang} />
-  <Marquee />
   <Projects lang={lang} />
   <Experience lang={lang} />
+  <Stack lang={lang} />
   <Contact lang={lang} />
 </Layout>

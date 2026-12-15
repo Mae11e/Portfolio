@@ -10,6 +10,7 @@ const { lang } = Astro.props;
       <li><a href="#home" data-section="home">{tr(ui.nav.home, lang)}</a></li>
       <li><a href="#projects" data-section="projects">{tr(ui.nav.projects, lang)}</a></li>
       <li><a href="#experience" data-section="experience">{tr(ui.nav.experience, lang)}</a></li>
+      <li><a href="#stack" data-section="stack">{tr(ui.nav.stack, lang)}</a></li>
       <li><a href="#contact" data-section="contact">{tr(ui.nav.contact, lang)}</a></li>
     </ul>
     <div class="lang-switch" role="group" aria-label="Language">
@@ -120,7 +121,7 @@ const { lang } = Astro.props;
   window.addEventListener('scroll', () => {
     nav?.classList.toggle('scrolled', window.scrollY > 20);
   });
-  const sections = ['home', 'projects', 'experience', 'contact'];
+  const sections = ['home', 'projects', 'experience', 'stack', 'contact'];
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
