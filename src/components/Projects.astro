@@ -1,12 +1,13 @@
 ---
 import { asset } from '../lib/asset';
-import { projects, categories, aiNote, type Category } from '../data/projects';
+import { projects, categories, aiNote, type Category, type AiTool } from '../data/projects';
 import { ui, tr, type Lang } from '../i18n/ui';
 import Media from './Media.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const MAX_TAGS = 4;
+const aiTool: Record<AiTool, string> = { claude: 'Claude', 'claude-code': 'Claude Code' };
+const aiLabel = (t: AiTool) => `${tr(ui.aiAssisted, lang)} · ${aiTool[t]}`;
 const allLabel = { en: 'All', fr: 'Tout' };
 const filterLabel = { en: 'Filter projects by domain', fr: 'Filtrer les projets par domaine' };
 const usedCategories = (Object.keys(categories) as Category[]).filter((c) => projects.some((p) => p.categories.includes(c)));
@@ -14,7 +15,7 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
 ---
 <section id="projects" class="projects">
   <h2 class="section-title reveal">{tr(ui.nav.projects, lang)}</h2>
-  <p class="ai-note reveal"><span class="ai-badge">{tr(ui.aiAssisted, lang)}</span> {tr(aiNote, lang)}</p>
+  <p class="ai-note reveal">{tr(aiNote, lang)}</p>
 
   <div class="filters reveal" role="group" aria-label={tr(filterLabel, lang)}>
     <button type="button" class="filter active" data-filter="all" aria-pressed="true">{tr(allLabel, lang)} <span>{projects.length}</span></button>
@@ -25,12 +26,10 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
 
   <div class="cards">
     {projects.map((project, i) => {
-      const shown = project.featured ? project.stack : project.stack.slice(0, MAX_TAGS);
-      const hidden = project.stack.length - shown.length;
       const title = tr(project.title, lang);
       return (
         <article
-          class:list={['card', 'reveal', { featured: project.featured, 'has-logo': project.featured && project.logo }]}
+          class:list={['card', 'featured', 'reveal', { 'has-logo': project.logo }]}
           style={`--i:${i % 2}`}
           data-categories={project.categories.join(' ')}
         >
@@ -38,29 +37,18 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
           <div class="card-main">
             <div class="card-body">
               <div class="card-meta">
-                {!project.featured && project.logo && (
-                  <img class="mini-logo" src={asset(project.logo.file)} alt={project.logo.alt} />
-                )}
                 <span class="tag">{tr(project.context, lang)}</span>
-                {project.aiAssisted && <span class="ai-badge">{tr(ui.aiAssisted, lang)}</span>}
+                {project.ai && <span class="ai-badge">{aiLabel(project.ai)}</span>}
               </div>
               <h4>{title}</h4>
               <ul class="domains">
                 {project.categories.map((c) => <li>{tr(categories[c], lang)}</li>)}
               </ul>
               <p class="hook">{tr(project.hook, lang)}</p>
-              {shown.length > 0 && (
-                <div class="tech-tags">
-                  {shown.map((tech) => <span>{tech}</span>)}
-                  {hidden > 0 && <span class="more-tags">+{hidden}</span>}
-                </div>
-              )}
               {project.summary && (
                 <details>
                   <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
                   <p>{tr(project.summary, lang)}</p>
-                  {project.skills && <p class="skills">{project.skills.map((sk) => tr(sk, lang)).join(' · ')}</p>}
-                  {hidden > 0 && <p class="skills">{project.stack.join(' · ')}</p>}
                 </details>
               )}
               {project.website?.url && (
@@ -74,34 +62,37 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
                 >{tr(ui.visitWebsite, lang)} <span aria-hidden="true">↗</span></a>
               )}
             </div>
-            {project.featured && project.logo && (
+            {project.logo && (
               <div class="card-logo">
                 <img src={asset(project.logo.file)} alt={project.logo.alt} />
               </div>
             )}
           </div>
 
-          {project.parts && (
-            <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
-              {project.parts.map((part, j) => (
-                <div class="part" style={`--j:${j}`}>
+          <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
+            {project.parts.map((part, j) => (
+              <div class="part" style={`--j:${j}`}>
+                <div class="part-top">
                   <span class="part-index">0{j + 1}</span>
-                  <h5>
-                    {tr(part.title, lang)}
-                    {part.aiAssisted && <span class="ai-badge">{tr(ui.aiAssisted, lang)}</span>}
-                  </h5>
-                  <p class="part-hook">{tr(part.hook, lang)}</p>
+                  <span class="part-period">{tr(part.period, lang)}</span>
+                </div>
+                <h5>{tr(part.title, lang)}</h5>
+                {part.ai && <span class="ai-badge part-ai">{aiLabel(part.ai)}</span>}
+                <p class="part-hook">{tr(part.hook, lang)}</p>
+                {part.stack.length > 0 && (
                   <div class="tech-tags">
                     {part.stack.map((tech) => <span>{tech}</span>)}
                   </div>
+                )}
+                {part.summary && (
                   <details>
                     <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
                     <p>{tr(part.summary, lang)}</p>
                   </details>
-                </div>
-              ))}
-            </div>
-          )}
+                )}
+              </div>
+            ))}
+          </div>
         </article>
       );
     })}
@@ -425,7 +416,7 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
     transform: translate(2px, -2px);
   }
 
-  /* Sub-blocks inside one project (Addee) */
+  /* Sub-blocks: one per area of the work, with its period and tools */
   .parts {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -449,10 +440,26 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
     background: var(--card);
     transform: translateY(-3px);
   }
+  .part-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
   .part-index {
     font-family: 'DM Mono', monospace;
     font-size: 0.68rem;
     color: var(--accent);
+  }
+  .part-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--muted);
+    text-align: right;
+  }
+  .part-ai {
+    display: inline-block;
+    margin-bottom: 0.5rem;
   }
   .part h5 {
     font-family: 'DM Sans', sans-serif;

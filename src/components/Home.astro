@@ -5,7 +5,6 @@ import Nav from './Nav.astro';
 import Header from './Header.astro';
 import Projects from './Projects.astro';
 import Experience from './Experience.astro';
-import Stack from './Stack.astro';
 import Contact from './Contact.astro';
 import { ui, tr, type Lang } from '../i18n/ui';
 import { site } from '../data/site';
@@ -18,7 +17,6 @@ const { lang } = Astro.props;
   <Header lang={lang} />
   <Projects lang={lang} />
   <Experience lang={lang} />
-  <Stack lang={lang} />
   <Contact lang={lang} />
   {site.goatcounterCode && (
     <footer class="site-footer">

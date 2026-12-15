@@ -7,10 +7,9 @@ const { lang } = Astro.props;
   <a href="#home" class="nav-logo">Maëlle Mohr</a>
   <div class="nav-right">
     <ul class="nav-links">
-      <li><a href="#home" data-section="home">{tr(ui.nav.home, lang)}</a></li>
+      <li class="home-link"><a href="#home" data-section="home">{tr(ui.nav.home, lang)}</a></li>
       <li><a href="#projects" data-section="projects">{tr(ui.nav.projects, lang)}</a></li>
       <li><a href="#experience" data-section="experience">{tr(ui.nav.experience, lang)}</a></li>
-      <li><a href="#stack" data-section="stack">{tr(ui.nav.stack, lang)}</a></li>
       <li><a href="#contact" data-section="contact">{tr(ui.nav.contact, lang)}</a></li>
     </ul>
     <div class="lang-switch" role="group" aria-label="Language">
@@ -111,9 +110,11 @@ const { lang } = Astro.props;
   @media (max-width: 560px) {
     .nav-logo { display: none; }
     nav { justify-content: center; }
-    .nav-right { gap: 0.9rem; }
-    .nav-links { gap: 0.9rem; }
-    .nav-links a { font-size: 0.68rem; }
+    .nav-right { gap: 0.75rem; }
+    .nav-links { gap: 0.75rem; }
+    .nav-links a { font-size: 0.66rem; letter-spacing: 0.04em; }
+    .home-link { display: none; }
+    .lang-switch { padding: 2px 8px; }
   }
 </style>
 <script>
@@ -121,7 +122,7 @@ const { lang } = Astro.props;
   window.addEventListener('scroll', () => {
     nav?.classList.toggle('scrolled', window.scrollY > 20);
   });
-  const sections = ['home', 'projects', 'experience', 'stack', 'contact'];
+  const sections = ['home', 'projects', 'experience', 'contact'];
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
