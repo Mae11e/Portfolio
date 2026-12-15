@@ -20,7 +20,7 @@ const { lang } = Astro.props;
     <div class="links enter" style="--d:4">
       <a href="https://www.linkedin.com/in/maëlle-mohr-8aa1442a3/" target="_blank" rel="noopener" class="link">LinkedIn</a>
       <a href="#projects" class="link">{tr(ui.nav.projects, lang)}</a>
-      <a href={asset('Maelle_Resume.pdf')} download class="link link-primary" data-goatcounter-click="download-cv" data-goatcounter-title="Download CV">{tr(ui.downloadCv, lang)} <span class="arrow" aria-hidden="true">↓</span></a>
+      <a href={asset('Maelle_Resume.pdf')} download="Maelle_Mohr_Resume.pdf" class="link link-primary" data-goatcounter-click="download-cv" data-goatcounter-title="Download CV">{tr(ui.downloadCv, lang)} <span class="arrow" aria-hidden="true">↓</span></a>
       {lang === 'fr' && <span class="cv-note">{tr(ui.cvNote, lang)}</span>}
     </div>
   </div>
