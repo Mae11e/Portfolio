@@ -39,6 +39,18 @@ export interface ProjectPart {
   mascot?: string; // small decorative illustration in /public (Bidle's Wizy)
 }
 
+// Small explanatory diagram shown on a project, with one plain sentence.
+export interface DiagramStep {
+  label: L;
+  note?: L;
+  items?: L[]; // a step that splits into several outputs
+  mark?: 'pen' | 'stamp'; // pen circle (the point that matters) or a "checked" stamp
+}
+export type Diagram =
+  | { kind: 'flow'; steps: DiagramStep[]; caption: L }
+  | { kind: 'compare'; lanes: { name: L; steps: DiagramStep[] }[]; caption: L }
+  | { kind: 'matrix'; x: L; y: L; cells: { both: L; impact: L; financial: L; none: L }; caption: L };
+
 export interface Project {
   slug: string;
   categories: Category[];
@@ -52,6 +64,7 @@ export interface Project {
   mascot?: string; // decorative illustration peeking over the card
   website?: { url: string; event: string };
   media?: { file?: string; alt: L };
+  diagram?: Diagram;
 }
 
 // Domains shown as small labels on each card, and as filters above the grid.
@@ -82,6 +95,20 @@ export const projects: Project[] = [
     summary: {
       en: 'During my last internship, I designed and built a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I wrote the DAX measures, including a working-hours calculation based on status history, cross-checked the results and documented where the approach reached its limits, recommending a more robust implementation.',
       fr: 'Pendant mon dernier stage, j’ai conçu et construit un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai écrit les mesures DAX, dont un calcul en heures ouvrées basé sur l’historique des statuts, vérifié les résultats et documenté les limites de l’approche, en recommandant une mise en œuvre plus robuste.',
+    },
+    diagram: {
+      kind: 'flow',
+      steps: [
+        { label: { en: 'Source data', fr: 'Données sources' } },
+        { label: { en: 'Semantic model', fr: 'Modèle sémantique' } },
+        { label: { en: 'DAX measures', fr: 'Mesures DAX' }, mark: 'stamp' },
+        { label: { en: 'Dashboard', fr: 'Dashboard' } },
+        { label: { en: 'The people who use it', fr: 'Les personnes qui l’utilisent' }, mark: 'pen' },
+      ],
+      caption: {
+        en: 'Raw data goes into one clean model. Measures turn it into numbers you can check, and the dashboard puts them in front of the people who need them.',
+        fr: 'Les données brutes arrivent dans un modèle propre. Les mesures en font des chiffres vérifiables, et le dashboard les met sous les yeux des personnes qui en ont besoin.',
+      },
     },
     parts: [
       {
@@ -323,6 +350,31 @@ export const projects: Project[] = [
       fr: 'J’ai analysé un vrai service desk IT où les incidents complexes reposaient sur une seule personne, et proposé un modèle de support vraiment utilisable par la direction, pas seulement un rapport d’école.',
     },
     ai: 'claude',
+    diagram: {
+      kind: 'compare',
+      lanes: [
+        {
+          name: { en: 'As-Is', fr: 'As-Is' },
+          steps: [
+            { label: { en: 'Complex incident', fr: 'Incident complexe' } },
+            { label: { en: 'Service desk', fr: 'Service desk' } },
+            { label: { en: 'One single person', fr: 'Une seule personne' }, note: { en: 'everything waits here', fr: 'tout attend ici' }, mark: 'pen' },
+          ],
+        },
+        {
+          name: { en: 'To-Be', fr: 'To-Be' },
+          steps: [
+            { label: { en: 'Incident', fr: 'Incident' } },
+            { label: { en: 'Category & priority', fr: 'Catégorie et priorité' }, note: { en: 'ITIL · SLA', fr: 'ITIL · SLA' } },
+            { label: { en: 'Trained service desk', fr: 'Service desk formé' }, note: { en: 'shared knowledge', fr: 'savoir partagé' } },
+          ],
+        },
+      ],
+      caption: {
+        en: 'Before, every complex incident waited for the same person. After, incidents are sorted by category and priority, and a trained service desk shares the knowledge.',
+        fr: 'Avant, chaque incident complexe attendait la même personne. Après, les incidents sont triés par catégorie et par priorité, et un service desk formé partage les connaissances.',
+      },
+    },
     parts: [
       {
         title: { en: 'Stakeholder interview', fr: 'Entretien avec le terrain' },
@@ -388,6 +440,21 @@ export const projects: Project[] = [
       en: 'In an international team of four, I worked on a double materiality assessment of Zalando following CSRD logic. It taught me how ESG reporting turns stakeholder views into structured, comparable data.',
       fr: 'Dans une équipe internationale de quatre, j’ai travaillé sur une analyse de double matérialité de Zalando selon la logique de la CSRD. J’y ai appris comment le reporting ESG transforme l’avis des parties prenantes en données structurées et comparables.',
     },
+    diagram: {
+      kind: 'matrix',
+      x: { en: 'Financial: effect on the company', fr: 'Financier : effet sur l’entreprise' },
+      y: { en: 'Impact: effect on people and planet', fr: 'Impact : effet sur les gens et la planète' },
+      cells: {
+        impact: { en: 'Material (impact)', fr: 'Matériel (impact)' },
+        both: { en: 'Material on both sides', fr: 'Matériel des deux côtés' },
+        none: { en: 'Not material', fr: 'Pas matériel' },
+        financial: { en: 'Material (financial)', fr: 'Matériel (financier)' },
+      },
+      caption: {
+        en: 'Double materiality looks at each topic from two sides: how the company affects people and the planet, and how the topic affects the company. If it matters on either side, it goes in the report.',
+        fr: 'La double matérialité regarde chaque enjeu sous deux angles : l’effet de l’entreprise sur les gens et la planète, et l’effet de l’enjeu sur l’entreprise. S’il compte d’un côté ou de l’autre, il va dans le rapport.',
+      },
+    },
     parts: [
       {
         title: { en: 'Speaking for employees', fr: 'La voix des salariés' },
@@ -449,6 +516,18 @@ export const projects: Project[] = [
       fr: 'J’ai conçu une chaîne qui transforme des slides de cours en QCM et en courtes vidéos animées avec des voix neutres. J’ai défini le besoin et le format, et tout testé sur mes propres révisions ; le code a été généré avec Claude Code (Anthropic).',
     },
     ai: 'claude-code',
+    diagram: {
+      kind: 'flow',
+      steps: [
+        { label: { en: 'Course slides', fr: 'Slides de cours' } },
+        { label: { en: 'Two formats', fr: 'Deux formats' }, items: [{ en: 'Quizzes', fr: 'QCM' }, { en: 'Short animated videos', fr: 'Courtes vidéos animées' }] },
+        { label: { en: 'Tested on my own studying', fr: 'Testé sur mes révisions' }, mark: 'pen' },
+      ],
+      caption: {
+        en: 'One course, two ways to review it: questions to test yourself, and a short video to watch.',
+        fr: 'Un cours, deux façons de le réviser : des questions pour se tester, et une courte vidéo à regarder.',
+      },
+    },
     parts: [
       {
         title: { en: 'Quizzes', fr: 'QCM' },

@@ -1,0 +1,353 @@
+---
+// A small explanatory diagram for a project, drawn like a sketch in a notebook,
+// with one plain sentence beside it.
+import type { Diagram, DiagramStep } from '../data/projects';
+import { tr, type Lang } from '../i18n/ui';
+
+interface Props { diagram: Diagram; lang: Lang }
+const { diagram, lang } = Astro.props;
+const heading = { en: 'In one picture', fr: 'En un schéma' };
+const checked = { en: 'checked', fr: 'vérifié' };
+const lanesLong = (diagram.kind === 'flow' && diagram.steps.length > 4);
+const lanes: { name?: string; steps: DiagramStep[] }[] =
+  diagram.kind === 'flow' ? [{ steps: diagram.steps }] : diagram.kind === 'compare' ? diagram.lanes.map((l) => ({ name: tr(l.name, lang), steps: l.steps })) : [];
+---
+<figure class:list={['diagram', `dg-${diagram.kind}`, { 'dg-long': lanesLong }]}>
+  <p class="dg-head">{tr(heading, lang)}</p>
+  <div class="dg-body">
+    {diagram.kind !== 'matrix' && lanes.map((lane) => (
+      <div class="lane">
+        {lane.name && <span class="lane-name">{lane.name}</span>}
+        <ol class="flow">
+          {lane.steps.map((step, i) => (
+            <li class:list={['step', step.mark && `mark-${step.mark}`]} style={`--s:${i}`}>
+              <span class="step-label">{tr(step.label, lang)}</span>
+              {step.note && <span class="step-note">{tr(step.note, lang)}</span>}
+              {step.items && (
+                <ul class="step-items">
+                  {step.items.map((it) => <li>{tr(it, lang)}</li>)}
+                </ul>
+              )}
+              {step.mark === 'stamp' && <span class="stamp" aria-hidden="true">{tr(checked, lang)}</span>}
+              {step.mark === 'pen' && (
+                <svg class="pen-ring" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+                  <path pathLength="1" d="M12 34 C 6 12, 70 2, 92 20 C 104 36, 72 58, 40 56 C 12 54, 0 40, 14 22 C 20 15, 30 10, 42 9" />
+                </svg>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+
+    {diagram.kind === 'matrix' && (
+      <div class="matrix">
+        <span class="axis-y">{tr(diagram.y, lang)} ↑</span>
+        <div class="quads">
+          <div class="q q-impact" style="--s:1">{tr(diagram.cells.impact, lang)}</div>
+          <div class="q q-both" style="--s:0">
+            {tr(diagram.cells.both, lang)}
+            <svg class="pen-ring" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M12 34 C 6 12, 70 2, 92 20 C 104 36, 72 58, 40 56 C 12 54, 0 40, 14 22 C 20 15, 30 10, 42 9" />
+            </svg>
+          </div>
+          <div class="q q-none" style="--s:3">{tr(diagram.cells.none, lang)}</div>
+          <div class="q q-financial" style="--s:2">{tr(diagram.cells.financial, lang)}</div>
+        </div>
+        <span class="axis-x">{tr(diagram.x, lang)} →</span>
+      </div>
+    )}
+  </div>
+  <figcaption>{tr(diagram.caption, lang)}</figcaption>
+</figure>
+
+<style>
+  .diagram {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    grid-template-areas: 'head head' 'body cap';
+    gap: 0.6rem 1.8rem;
+    align-items: center;
+    margin-top: 1.6rem;
+    padding: 1.1rem 1.3rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    /* squared notebook paper */
+    background-image:
+      linear-gradient(rgba(45, 90, 61, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45, 90, 61, 0.06) 1px, transparent 1px);
+    background-size: 18px 18px;
+    background-color: var(--paper);
+  }
+  /* Long flows take the full width, with the sentence underneath */
+  .dg-long {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'body' 'cap';
+  }
+  .dg-long figcaption { max-width: 40rem; }
+  .dg-head {
+    grid-area: head;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dg-body {
+    grid-area: body;
+    display: grid;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+  figcaption {
+    grid-area: cap;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink);
+    border-left: 2px solid var(--accent);
+    padding-left: 0.9rem;
+  }
+
+  /* Flow: boxes joined by arrows */
+  .lane {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .lane:not(:has(.lane-name)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lane-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 0.1rem 0.4rem;
+    white-space: nowrap;
+  }
+  .flow {
+    --gap: 1.25rem;
+    list-style: none;
+    display: flex;
+    align-items: stretch;
+    gap: var(--gap);
+  }
+  .step {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.5rem 0.6rem;
+    background: var(--card);
+    border: 1.3px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: 2px 2px 0 var(--line);
+  }
+  /* arrow to the next step */
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * var(--gap) + 3px);
+    width: calc(var(--gap) - 6px);
+    height: 8px;
+    translate: 0 -50%;
+    background:
+      linear-gradient(var(--ink), var(--ink)) left center / calc(100% - 4px) 1.3px no-repeat,
+      conic-gradient(from 225deg at 100% 50%, var(--ink) 0 90deg, transparent 0) right center / 6px 8px no-repeat;
+  }
+  .step-label {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .step-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+  }
+  .step-items {
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+  }
+  .step-items li {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    background: var(--accent-light);
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+  .stamp {
+    position: absolute;
+    right: -8px;
+    top: -12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--paper);
+    border: 1.3px solid var(--accent);
+    border-radius: 3px;
+    padding: 0.05rem 0.35rem;
+    transform: rotate(8deg);
+  }
+  /* pen circle around the point that matters */
+  .mark-pen,
+  .q-both {
+    position: relative;
+  }
+  .pen-ring {
+    position: absolute;
+    inset: -14px -12px;
+    width: calc(100% + 24px);
+    height: calc(100% + 28px);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .pen-ring path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    /* non-scaling strokes stretch the dash; 3 leaves room for wide boxes */
+    stroke-dasharray: 3;
+    stroke-dashoffset: 3;
+  }
+  .mark-pen {
+    border-color: var(--accent);
+  }
+
+  /* Matrix (double materiality) */
+  .matrix {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 0.5rem;
+  }
+  .axis-y {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .axis-x {
+    grid-column: 2;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .quads {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-left: 1.3px solid var(--ink);
+    border-bottom: 1.3px solid var(--ink);
+  }
+  .q {
+    min-height: 64px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 0.6rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ink);
+    border-right: 1px dashed var(--line);
+    border-top: 1px dashed var(--line);
+  }
+  .q-both { background: var(--accent-light); color: var(--accent); z-index: 1; }
+  .q-impact,
+  .q-financial { background: rgba(232, 240, 235, 0.45); }
+  .q-none { color: var(--muted); font-weight: 400; }
+
+  /* Drawn in step by step when it comes into view */
+  :global(html.js) .step,
+  :global(html.js) .q {
+    opacity: 0;
+    translate: 0 6px;
+    transition: opacity 0.5s ease, translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--s, 0) * 140ms + 150ms);
+  }
+  :global(html.js) .diagram.drawn .step,
+  :global(html.js) .diagram.drawn .q {
+    opacity: 1;
+    translate: none;
+  }
+  .pen-ring path {
+    transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.9s;
+  }
+  :global(html:not(.js)) .pen-ring path,
+  .diagram.drawn .pen-ring path {
+    stroke-dashoffset: 0;
+  }
+
+  @media (max-width: 1100px) {
+    .diagram {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'head' 'body' 'cap';
+    }
+  }
+  @media (max-width: 640px) {
+    .lane { grid-template-columns: minmax(0, 1fr); }
+    .lane-name { justify-self: start; }
+    .flow {
+      flex-direction: column;
+      gap: 1.3rem;
+    }
+    .mark-pen .pen-ring {
+      inset: -10px -6px;
+      width: calc(100% + 12px);
+      height: calc(100% + 20px);
+    }
+    .step:not(:last-child)::after {
+      top: auto;
+      right: auto;
+      left: 1.2rem;
+      bottom: calc(-1.3rem + 3px);
+      width: 8px;
+      height: calc(1.3rem - 6px);
+      translate: none;
+      background:
+        linear-gradient(var(--ink), var(--ink)) center top / 1.3px calc(100% - 4px) no-repeat,
+        conic-gradient(from -45deg at 50% 100%, var(--ink) 0 90deg, transparent 0) center bottom / 8px 6px no-repeat;
+    }
+  }
+</style>
+
+<script>
+  // Draw each diagram when it scrolls into view (or right away if motion is reduced).
+  const diagrams = document.querySelectorAll<HTMLElement>('.diagram');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    diagrams.forEach((d) => d.classList.add('drawn'));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('drawn');
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.3 }
+    );
+    diagrams.forEach((d) => io.observe(d));
+  }
+</script>

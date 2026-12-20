@@ -6,6 +6,7 @@ import { asset } from '../lib/asset';
 import { projects, categories, aiNote, type Category, type AiTool } from '../data/projects';
 import { ui, tr, type Lang } from '../i18n/ui';
 import Media from './Media.astro';
+import Diagram from './Diagram.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -97,6 +98,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
               </div>
 
               <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
+              {project.diagram && <Diagram diagram={project.diagram} lang={lang} />}
 
               <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
                 {project.parts.map((part, j) => (
