@@ -1,38 +1,160 @@
 ---
+// Contact as a frosted name plate held by four screws.
+import { asset } from '../lib/asset';
 import { ui, tr, type Lang } from '../i18n/ui';
+import { nextStep } from '../data/experience';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const c = ui.contact;
+const cvLabel = tr(ui.downloadCv, lang);
 ---
 <section id="contact" class="contact">
-  <h2 class="section-title reveal">Contact</h2>
-  <p class="contact-text reveal" style="--i:1">
-    {tr(ui.contact.text, lang)}
-  </p>
-  <a href="mailto:maelle.mohr@epitech.eu" class="contact-email reveal" style="--i:2">maelle.mohr@epitech.eu</a>
+  <div class="sec-head reveal">
+    <span class="sec-mark" aria-hidden="true">03</span>
+    <h2 class="section-title">Contact</h2>
+  </div>
+
+  <div class="plate reveal" style="--i:1">
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <span class="screw bl" aria-hidden="true"></span>
+    <span class="screw br" aria-hidden="true"></span>
+
+    <p class="name">Maëlle Mohr</p>
+    <p class="role">{tr(c.role, lang)}</p>
+
+    <dl class="facts">
+      <div><dt>{tr(c.studying, lang)}</dt><dd>{tr(c.studyingValue, lang)}</dd></div>
+      <div><dt>{tr(c.lookingFor, lang)}</dt><dd>{tr(nextStep.title, lang)}, <span class="pen">{tr(nextStep.period, lang)}<svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 30 6, 64 16, 98 9" /></svg></span></dd></div>
+      <div><dt>{tr(c.ideallyIn, lang)}</dt><dd>Luxembourg</dd></div>
+      <div><dt>{tr(c.interests, lang)}</dt><dd>{tr(c.interestsValue, lang)}</dd></div>
+    </dl>
+
+    <p class="contact-text">{tr(c.text, lang)}</p>
+    <a href="mailto:maelle.mohr@epitech.eu" class="contact-email">maelle.mohr@epitech.eu</a>
+
+    <div class="links">
+      <a href={asset('Maelle_Resume.pdf')} download="Maelle_Mohr_Resume.pdf" class="btn primary" data-goatcounter-click="download-cv" data-goatcounter-title="Download CV (contact)"><span class="roll" data-text={cvLabel}><span>{cvLabel}</span></span> <span aria-hidden="true">↓</span></a>
+      <a href="https://www.linkedin.com/in/maëlle-mohr-8aa1442a3/" target="_blank" rel="noopener" class="btn"><span class="roll" data-text="LinkedIn"><span>LinkedIn</span></span></a>
+      {lang === 'fr' && <span class="cv-note">{tr(ui.cvNote, lang)}</span>}
+    </div>
+  </div>
 </section>
 
 <style>
   .contact {
-    max-width: 720px;
+    max-width: 1160px;
     margin: 0 auto;
     padding: 4rem 1.5rem 6rem;
-    text-align: center;
   }
-  .section-title {
+  .plate {
+    position: relative;
+    max-width: 720px;
+    margin: 1.4rem 0 0 3rem;
+    padding: 2.4rem 2.6rem 2rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: inset 0 0 0 1px rgba(26, 24, 20, 0.06), 0 26px 44px -32px rgba(26, 24, 20, 0.45);
+  }
+  /* Four screws, slightly turned each */
+  .screw {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff, #bdb9b1 60%, #8f8c85);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  }
+  .screw::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 5.5px;
+    height: 1.5px;
+    background: #7d7a73;
+    transform: rotate(var(--r, 35deg));
+  }
+  .tl { left: 14px; top: 14px; }
+  .tr { right: 14px; top: 14px; --r: -20deg; }
+  .bl { left: 14px; bottom: 14px; --r: 80deg; }
+  .br { right: 14px; bottom: 14px; --r: 10deg; }
+
+  .name {
     font-family: 'DM Serif Display', serif;
-    font-size: 1.75rem;
+    font-size: clamp(1.6rem, 3.4vw, 2.1rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--ink);
-    margin-bottom: 1rem;
+    line-height: 1.1;
+  }
+  .role {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.74rem;
+    color: var(--accent);
+    margin: 0.3rem 0 1.4rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.6rem;
+    margin-bottom: 1.5rem;
+  }
+  dt {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+  dd {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  /* A pen line under the dates */
+  .pen {
+    position: relative;
+    white-space: nowrap;
+  }
+  .pen svg {
+    position: absolute;
+    left: -2%;
+    width: 104%;
+    top: 85%;
+    height: 0.55em;
+    overflow: visible;
+  }
+  .pen path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.6s;
+  }
+  :global(html:not(.js)) .pen path,
+  .plate:global(.is-visible) .pen path {
+    stroke-dashoffset: 0;
   }
   .contact-text {
     font-family: 'DM Sans', sans-serif;
-    font-size: 1rem;
+    font-size: 0.95rem;
     color: var(--muted);
-    margin-bottom: 1.5rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1.2rem;
+    margin-bottom: 0.5rem;
   }
   .contact-email {
     font-family: 'DM Mono', monospace;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     color: var(--accent);
     text-decoration: none;
     display: inline-block;
@@ -41,10 +163,53 @@ const { lang } = Astro.props;
     background-repeat: no-repeat;
     background-position: 0 100%, 0 100%;
     background-size: 100% 1px, 0% 100%;
-    transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-wrap: anywhere;
   }
-  /* Highlight fills in from the left on hover */
   .contact-email:hover {
     background-size: 100% 1px, 100% 100%;
+  }
+  .links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    color: var(--ink);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 0.55rem 1.05rem;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .btn.primary:hover {
+    color: var(--bg);
+    background: #24492f;
+  }
+  .cv-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  @media (max-width: 560px) {
+    .plate { padding: 2.2rem 1.4rem 1.8rem; margin-left: 0; }
+    .facts { grid-template-columns: 1fr; }
   }
 </style>

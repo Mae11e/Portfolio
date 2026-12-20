@@ -1,4 +1,7 @@
 ---
+// Projects as a ring binder: an index of files on the left, the open file on
+// the right, and coloured dividers (one per domain) to filter the index.
+// Without JavaScript every file is shown one after another.
 import { asset } from '../lib/asset';
 import { projects, categories, aiNote, type Category, type AiTool } from '../data/projects';
 import { ui, tr, type Lang } from '../i18n/ui';
@@ -10,429 +13,547 @@ const aiTool: Record<AiTool, string> = { claude: 'Claude', 'claude-code': 'Claud
 const aiLabel = (t: AiTool) => `${tr(ui.aiAssisted, lang)} · ${aiTool[t]}`;
 const allLabel = { en: 'All', fr: 'Tout' };
 const filterLabel = { en: 'Filter projects by domain', fr: 'Filtrer les projets par domaine' };
+const indexLabel = { en: 'Index', fr: 'Sommaire' };
+const filesLabel = { en: 'files', fr: 'dossiers' };
 const usedCategories = (Object.keys(categories) as Category[]).filter((c) => projects.some((p) => p.categories.includes(c)));
 const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).length;
+const num = (i: number) => String(i + 1).padStart(3, '0');
 ---
 <section id="projects" class="projects">
-  <h2 class="section-title reveal">{tr(ui.nav.projects, lang)}</h2>
+  <div class="sec-head reveal">
+    <span class="sec-mark" aria-hidden="true">01</span>
+    <h2 class="section-title">{tr(ui.nav.projects, lang)}</h2>
+  </div>
   <p class="ai-note reveal">{tr(aiNote, lang)}</p>
 
-  <div class="filters reveal" role="group" aria-label={tr(filterLabel, lang)}>
-    <button type="button" class="filter active" data-filter="all" aria-pressed="true">{tr(allLabel, lang)} <span>{projects.length}</span></button>
-    {usedCategories.map((c) => (
-      <button type="button" class="filter" data-filter={c} aria-pressed="false">{tr(categories[c], lang)} <span>{count(c)}</span></button>
-    ))}
-  </div>
+  <div class="binder reveal">
+    <div class="dividers" role="group" aria-label={tr(filterLabel, lang)}>
+      <button type="button" class="filter active" data-filter="all" aria-pressed="true">{tr(allLabel, lang)} <span>{projects.length}</span></button>
+      {usedCategories.map((c) => (
+        <button type="button" class="filter" data-filter={c} aria-pressed="false">{tr(categories[c], lang)} <span>{count(c)}</span></button>
+      ))}
+    </div>
 
-  <div class="cards">
-    {projects.map((project, i) => {
-      const title = tr(project.title, lang);
-      return (
-        <article
-          id={project.slug}
-          class:list={['card', 'featured', 'reveal', { 'has-logo': project.logo }]}
-          style={`--i:${i % 2}`}
-          data-categories={project.categories.join(' ')}
-        >
-          <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
-          <div class="card-main">
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="tag">{tr(project.context, lang)}</span>
-                {project.ai && <span class="ai-badge">{aiLabel(project.ai)}</span>}
-              </div>
-              <h4>{title}</h4>
-              <ul class="domains">
-                {project.categories.map((c) => <li>{tr(categories[c], lang)}</li>)}
-              </ul>
-              <p class="hook">{tr(project.hook, lang)}</p>
-              {project.summary && (
-                <details>
-                  <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
-                  <p>{tr(project.summary, lang)}</p>
-                </details>
-              )}
-              {project.website?.url && (
-                <a
-                  class="visit-link"
-                  href={project.website.url}
-                  target="_blank"
-                  rel="noopener"
-                  data-goatcounter-click={project.website.event}
-                  data-goatcounter-title={tr(ui.visitWebsite, 'en') + ': ' + tr(project.title, 'en')}
-                >
-                  <span class="roll" data-text={tr(ui.visitWebsite, lang)}><span>{tr(ui.visitWebsite, lang)}</span></span> <span class="arrow" aria-hidden="true">↗</span>
-                </a>
-              )}
-            </div>
-            {project.logo && (
-              <div class="card-logo">
-                {project.mascot && <img class="mascot" src={asset(project.mascot)} alt="" aria-hidden="true" loading="lazy" />}
-                <img src={asset(project.logo.file)} alt={project.logo.alt} />
-              </div>
-            )}
-          </div>
+    <div class="page">
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
 
-          <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
-            {project.parts.map((part, j) => (
-              <div class="part" style={`--j:${j}`}>
-                {part.mascot && <img class="part-mascot" src={asset(part.mascot)} alt="" aria-hidden="true" loading="lazy" />}
-                <div class="part-top">
-                  <span class="part-index">0{j + 1}</span>
-                  <span class="part-period">{tr(part.period, lang)}</span>
+      <nav class="index" aria-label={tr(indexLabel, lang)}>
+        <p class="index-head">{tr(indexLabel, lang)} · {projects.length} {tr(filesLabel, lang)}</p>
+        <ol>
+          {projects.map((project, i) => (
+            <li data-categories={project.categories.join(' ')}>
+              <a href={`#${project.slug}`} class:list={['idx', { current: i === 0 }]} data-slug={project.slug} aria-current={i === 0 ? 'true' : undefined}>
+                <span class="idx-title">{tr(project.title, lang)}</span>
+                <span class="idx-num">[{num(i)}]</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="sheets">
+        {projects.map((project, i) => {
+          const title = tr(project.title, lang);
+          return (
+            <article id={project.slug} class:list={['sheet', { current: i === 0, 'has-logo': project.logo }]} data-categories={project.categories.join(' ')}>
+              <div class="sheet-main">
+                <div class="sheet-body">
+                  <div class="sheet-meta">
+                    <span class="file-num">{num(i)}</span>
+                    <span class="tag">{tr(project.context, lang)}</span>
+                  </div>
+                  <h3>{title}</h3>
+                  <ul class="domains">
+                    {project.categories.map((c) => <li>{tr(categories[c], lang)}</li>)}
+                  </ul>
+                  {project.ai && <span class="ai-label">{aiLabel(project.ai)}</span>}
+                  <p class="hook">{tr(project.hook, lang)}</p>
+                  {project.summary && (
+                    <details>
+                      <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                      <p>{tr(project.summary, lang)}</p>
+                    </details>
+                  )}
+                  {project.website?.url && (
+                    <a
+                      class="visit-link"
+                      href={project.website.url}
+                      target="_blank"
+                      rel="noopener"
+                      data-goatcounter-click={project.website.event}
+                      data-goatcounter-title={tr(ui.visitWebsite, 'en') + ': ' + tr(project.title, 'en')}
+                    >
+                      <span class="roll" data-text={tr(ui.visitWebsite, lang)}><span>{tr(ui.visitWebsite, lang)}</span></span> <span class="arrow" aria-hidden="true">↗</span>
+                    </a>
+                  )}
                 </div>
-                <h5>{tr(part.title, lang)}</h5>
-                {part.ai && <span class="ai-badge part-ai">{aiLabel(part.ai)}</span>}
-                <p class="part-hook">{tr(part.hook, lang)}</p>
-                {part.stack.length > 0 && (
-                  <div class="tech-tags">
-                    {part.stack.map((tech) => <span>{tech}</span>)}
+                {project.logo && (
+                  <div class="sheet-logo">
+                    <span class="clip" aria-hidden="true"></span>
+                    {project.mascot && <img class="mascot" src={asset(project.mascot)} alt="" aria-hidden="true" loading="lazy" />}
+                    <img class="logo" src={asset(project.logo.file)} alt={project.logo.alt} />
                   </div>
                 )}
-                {part.summary && (
-                  <details>
-                    <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
-                    <p>{tr(part.summary, lang)}</p>
-                  </details>
-                )}
               </div>
-            ))}
-          </div>
-        </article>
-      );
-    })}
+
+              <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
+
+              <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
+                {project.parts.map((part, j) => (
+                  <div class="part" style={`--j:${j}`}>
+                    {part.mascot && <img class="part-mascot" src={asset(part.mascot)} alt="" aria-hidden="true" loading="lazy" />}
+                    <div class="part-top">
+                      <span class="part-index">0{j + 1}</span>
+                      <span class="part-period">{tr(part.period, lang)}</span>
+                    </div>
+                    <h4>{tr(part.title, lang)}</h4>
+                    {part.ai && <span class="ai-label small">{aiLabel(part.ai)}</span>}
+                    <p class="part-hook">{tr(part.hook, lang)}</p>
+                    {part.stack.length > 0 && (
+                      <div class="tech-tags">
+                        {part.stack.map((tech) => <span>{tech}</span>)}
+                      </div>
+                    )}
+                    {part.summary && (
+                      <details>
+                        <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                        <p>{tr(part.summary, lang)}</p>
+                      </details>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
   </div>
 </section>
 
 <script>
-  // Domain filters: hide cards that don't match, with a short fade.
   const section = document.getElementById('projects');
-  const buttons = section?.querySelectorAll<HTMLButtonElement>('.filter');
-  const cards = section?.querySelectorAll<HTMLElement>('.card');
-  buttons?.forEach((btn) =>
-    btn.addEventListener('click', () => {
-      const f = btn.dataset.filter ?? 'all';
-      buttons.forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-pressed', String(on));
+  if (section) {
+    const links = [...section.querySelectorAll<HTMLAnchorElement>('.idx')];
+    const sheets = [...section.querySelectorAll<HTMLElement>('.sheet')];
+    const buttons = [...section.querySelectorAll<HTMLButtonElement>('.filter')];
+    section.classList.add('binder-on');
+
+    // Open one file of the binder.
+    const open = (slug: string) => {
+      if (!sheets.some((s) => s.id === slug)) return false;
+      sheets.forEach((s) => s.classList.toggle('current', s.id === slug));
+      links.forEach((a) => {
+        const on = a.dataset.slug === slug;
+        a.classList.toggle('current', on);
+        if (on) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
       });
-      cards?.forEach((card) => {
-        const match = f === 'all' || (card.dataset.categories ?? '').split(' ').includes(f);
-        card.classList.add('is-visible');
-        if (match) {
-          card.hidden = false;
-          requestAnimationFrame(() => card.classList.remove('filtered-out'));
-        } else {
-          card.classList.add('filtered-out');
-          card.hidden = true;
-        }
-      });
-    })
-  );
+      return true;
+    };
+
+    // Index entries open their file without jumping the page.
+    links.forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        open(a.dataset.slug ?? '');
+      })
+    );
+
+    // Links elsewhere on the page (the header chart) open the file first,
+    // then the usual smooth scroll lands on it.
+    document.addEventListener(
+      'click',
+      (e) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+        if (!a || section.contains(a)) return;
+        const slug = a.getAttribute('href')!.slice(1);
+        if (!open(slug)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        buttons[0]?.click();
+        history.replaceState(null, '', `#${slug}`);
+        const target = section.querySelector<HTMLElement>('.binder')!;
+        const lenis = (window as any).lenis;
+        if (lenis) lenis.scrollTo(target, { offset: -90 });
+        else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 90 });
+      },
+      true
+    );
+    if (location.hash) open(location.hash.slice(1));
+    window.addEventListener('hashchange', () => open(location.hash.slice(1)));
+
+    // Dividers filter the index; the open file follows if it is filtered out.
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter ?? 'all';
+        buttons.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        const visible: string[] = [];
+        links.forEach((a) => {
+          const li = a.parentElement as HTMLElement;
+          const match = f === 'all' || (li.dataset.categories ?? '').split(' ').includes(f);
+          li.hidden = !match;
+          if (match) visible.push(a.dataset.slug ?? '');
+        });
+        const current = links.find((a) => a.classList.contains('current'))?.dataset.slug;
+        if (!current || !visible.includes(current)) open(visible[0]);
+      })
+    );
+  }
 </script>
 
 <style>
   .projects {
-    max-width: 960px;
+    max-width: 1160px;
     margin: 0 auto;
     padding: 4rem 1.5rem;
-  }
-  .section-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 1.75rem;
-    color: var(--ink);
-    margin-bottom: 2rem;
   }
   .ai-note {
     font-family: 'DM Sans', sans-serif;
     font-size: 0.85rem;
     color: var(--muted);
     line-height: 1.6;
-    margin: -1rem 0 2.5rem;
-  }
-  .ai-badge {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.68rem;
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 20px;
-    padding: 1px 8px;
-    white-space: nowrap;
+    margin: 0 0 2.5rem;
+    max-width: 720px;
   }
 
-  /* Domain filters */
-  .filters {
+  /* ── Binder ── */
+  .binder {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .page {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 30px 50px -38px rgba(26, 24, 20, 0.45);
+    padding-top: 30px;
+    min-height: 560px;
+  }
+  /* Metal rings along the top edge */
+  .rings {
+    position: absolute;
+    top: -16px;
+    left: 0;
+    right: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
+    justify-content: space-around;
+    padding: 0 22%;
+    pointer-events: none;
+  }
+  .rings i {
+    position: relative;
+    width: 14px;
+    height: 38px;
+    border: 3px solid #a9a59c;
+    border-bottom-color: transparent;
+    border-radius: 9px;
+  }
+  .rings i::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 12px;
+    height: 12px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--bg);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+    z-index: -1;
+  }
+
+  /* Divider tabs on the right edge = domain filters */
+  .dividers {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 64px;
   }
   .filter {
+    writing-mode: vertical-rl;
     font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--ink);
-    background: transparent;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0.4rem 0.9rem;
-    cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-  }
-  .filter span {
+    font-size: 0.7rem;
     color: var(--muted);
-    margin-left: 0.2rem;
-    transition: color 0.2s ease;
+    background: var(--tab, #e9e3d6);
+    border: 1px solid var(--line);
+    border-left: none;
+    border-radius: 0 9px 9px 0;
+    padding: 0.9rem 0.45rem;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, background 0.2s ease;
   }
+  .filter:nth-child(2) { --tab: #dfe9e1; }
+  .filter:nth-child(3) { --tab: #efe5cc; }
+  .filter:nth-child(4) { --tab: #f0dcd6; }
+  .filter:nth-child(5) { --tab: #e4e0ee; }
+  .filter:nth-child(6) { --tab: #e1e7e9; }
+  .filter span { opacity: 0.6; }
   .filter:hover {
-    border-color: var(--accent);
-    transform: translateY(-1px);
+    color: var(--ink);
+    transform: translateX(3px);
   }
   .filter.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--bg);
+    background: var(--paper);
+    color: var(--accent);
+    transform: translateX(-1px);
   }
-  .filter.active span {
-    color: var(--accent-light);
+  .filter:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
-  /* Domain labels on each card */
+  /* Index of files */
+  .index {
+    border-right: 1px solid var(--line);
+    padding: 1.2rem 0;
+  }
+  .index-head {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 1.3rem 0.6rem;
+  }
+  .index ol {
+    list-style: none;
+  }
+  .idx {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.65rem 1.3rem;
+    border-top: 1px solid var(--line);
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.02rem;
+    line-height: 1.25;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease, padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .index li:nth-child(even) .idx-title { font-style: italic; }
+  .idx-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .idx:hover {
+    color: var(--accent);
+    padding-left: 1.6rem;
+  }
+  .idx.current {
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+  .idx:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* The open file */
+  .sheets {
+    padding: 1.6rem 2rem 2rem;
+    min-width: 0;
+  }
+  .sheet + .sheet {
+    margin-top: 3rem;
+    padding-top: 3rem;
+    border-top: 1px dashed var(--line);
+  }
+  .binder-on .sheet:not(.current) {
+    display: none;
+  }
+  .binder-on .sheet + .sheet {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+  .binder-on .sheet.current {
+    animation: sheetIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes sheetIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .sheet-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .sheet.has-logo .sheet-main {
+    grid-template-columns: minmax(0, 1fr) 140px;
+  }
+  .sheet-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+  }
+  .file-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--accent);
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .sheet h3 {
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 3.4vw, 2.7rem);
+    line-height: 1.05;
+    color: var(--ink);
+    margin: 0.4rem 0 0.6rem;
+  }
   .domains {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-    margin: -0.15rem 0 0.7rem;
+    margin-bottom: 0.8rem;
   }
   .domains li {
     font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     color: var(--accent);
     border: 1px solid var(--accent-light);
     border-radius: 999px;
     padding: 1px 8px;
   }
-
-  /* Cards */
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-    align-items: start;
-  }
-  .card {
-    position: relative;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 1.5rem;
-    overflow: hidden;
-  }
-  /* Soft light following the pointer (position set by the Layout script) */
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--accent-light), transparent 70%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-  }
-  .card > :global(*) {
-    position: relative;
-  }
-  .card:hover::before {
-    opacity: 0.9;
-  }
-  .card.reveal.is-visible {
-    transition: opacity 0.7s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.35s ease;
-    transition-delay: 0s;
-  }
-  .card:hover,
-  .card.reveal.is-visible:hover {
-    border-color: var(--accent);
-    transform: translateY(-4px);
-    box-shadow: 0 14px 30px -18px rgba(26, 24, 20, 0.25);
-  }
-  .card h4 {
-    transition: color 0.25s ease;
-  }
-  .card:hover h4 {
-    color: var(--accent);
-  }
-  .card:hover .tech-tags span:not(.more-tags) {
-    background: var(--bg);
-  }
-  /* Bidle's mascot (Wizy) waving from behind the logo, and one per sub-block */
-  .card-logo {
-    position: relative;
-  }
-  .card-logo img.mascot {
-    position: absolute;
-    width: 84px;
-    top: -30px;
-    right: -16px;
-    border: none;
-    border-radius: 0;
-    animation: none;
-    z-index: 1;
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .card:hover .card-logo img.mascot {
-    transform: translateY(-4px) rotate(-4deg);
-  }
-  .part {
-    position: relative;
-  }
-  .part-mascot {
-    position: absolute;
-    width: 58px;
-    right: 6px;
-    bottom: 6px;
-    opacity: 0.95;
-    pointer-events: none;
-  }
-  .part:has(.part-mascot) {
-    padding-bottom: 3.2rem;
-  }
-  /* Featured logo floats gently */
-  .card-logo img {
-    animation: float 6s ease-in-out infinite;
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-6px) rotate(-1.5deg); }
-  }
-  .card[hidden] {
-    display: none;
-  }
-  .card.filtered-out {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  .card.featured {
-    grid-column: 1 / -1;
-    padding: 2rem;
-  }
-  .card-main {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    align-items: center;
-  }
-  .card.has-logo .card-main {
-    grid-template-columns: 1fr 160px;
-  }
-  .card-logo img {
-    width: 100%;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-  }
-  .card-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  .mini-logo {
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    object-fit: cover;
-  }
-  .tag {
+  /* AI badge as a label stuck on the page */
+  .ai-label {
+    display: inline-block;
     font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 0.64rem;
+    letter-spacing: 0.03em;
+    color: var(--bg);
+    background: var(--accent);
+    padding: 0.2rem 0.55rem;
+    border-radius: 2px;
+    transform: rotate(-2deg);
+    box-shadow: 0 2px 4px -2px rgba(26, 24, 20, 0.35);
+    margin-bottom: 0.8rem;
   }
-  .card h4 {
-    font-family: 'DM Serif Display', serif;
-    font-weight: 400;
-    font-size: 1.25rem;
-    line-height: 1.25;
-    color: var(--ink);
-    margin: 0.6rem 0 0.5rem;
-  }
-  .card.featured h4 {
-    font-size: 1.6rem;
+  .ai-label.small {
+    font-size: 0.6rem;
+    margin-bottom: 0.5rem;
   }
   .hook {
     font-family: 'DM Sans', sans-serif;
-    font-size: 0.95rem;
+    font-size: 1.02rem;
     color: var(--ink);
-    line-height: 1.55;
-    margin: 0 0 1rem;
+    line-height: 1.6;
+    max-width: 38rem;
   }
-  .card.featured .hook {
-    font-size: 1.05rem;
+
+  /* Logo clipped to the page, with Bidle's Wizy peeking over it */
+  .sheet-logo {
+    position: relative;
+    transform: rotate(2deg);
+    margin-top: 0.6rem;
   }
-  .tech-tags {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
+  .sheet-logo .logo {
+    display: block;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: 0 10px 18px -14px rgba(26, 24, 20, 0.5);
   }
-  .tech-tags span {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    background: var(--accent-light);
-    color: var(--ink);
-    padding: 3px 9px;
-    border-radius: 6px;
+  .clip {
+    position: absolute;
+    top: -14px;
+    left: 22px;
+    width: 16px;
+    height: 46px;
+    border: 2.5px solid #9fa3a2;
+    border-radius: 9px;
+    z-index: 2;
   }
-  .tech-tags .more-tags {
-    background: transparent;
-    color: var(--muted);
+  .clip::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 6px;
+    bottom: 9px;
+    border: 2.5px solid #9fa3a2;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+  }
+  .sheet-logo .mascot {
+    position: absolute;
+    width: 78px;
+    top: -34px;
+    right: -18px;
+    z-index: 1;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sheet:hover .sheet-logo .mascot {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+
+  .sheet :global(.media) {
+    margin: 1.5rem 0 0;
   }
 
   /* Read more */
   details {
-    margin-top: 1rem;
+    margin-top: 0.9rem;
   }
   summary {
     cursor: pointer;
     list-style: none;
     display: inline-block;
     font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--muted);
     border-bottom: 1px solid var(--line);
   }
-  summary::-webkit-details-marker {
-    display: none;
-  }
+  summary::-webkit-details-marker { display: none; }
   summary:hover {
     color: var(--accent);
     border-bottom-color: var(--accent);
   }
   .close-label,
-  details[open] .open-label {
-    display: none;
-  }
-  details[open] .close-label {
-    display: inline;
-  }
+  details[open] .open-label { display: none; }
+  details[open] .close-label { display: inline; }
   details p {
     font-family: 'DM Sans', sans-serif;
     font-size: 0.9rem;
     color: var(--muted);
     line-height: 1.6;
     margin: 0.8rem 0 0;
+    max-width: 40rem;
   }
-  details p.skills {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    color: var(--ink);
-  }
+
   /* "Visit the website" button */
   .visit-link {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    margin-top: 1rem;
+    margin-top: 1.1rem;
     font-family: 'DM Sans', sans-serif;
     font-size: 0.85rem;
     color: var(--accent);
@@ -446,36 +567,30 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
     background: var(--accent);
     color: var(--bg);
   }
-  .visit-link .arrow {
-    transition: transform 0.2s ease;
-  }
-  .visit-link:hover .arrow {
-    transform: translate(2px, -2px);
-  }
+  .visit-link .arrow { transition: transform 0.2s ease; }
+  .visit-link:hover .arrow { transform: translate(2px, -2px); }
 
   /* Sub-blocks: one per area of the work, with its period and tools */
   .parts {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--line);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin-top: 1.6rem;
   }
   .parts-2 {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .part {
-    background: var(--bg);
+    position: relative;
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 1.1rem;
-    transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    border-radius: 10px;
+    padding: 0.95rem 1rem 1rem;
+    transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .part:hover {
     border-color: var(--accent);
-    background: var(--card);
-    transform: translateY(-3px);
+    transform: translateY(-2px);
   }
   .part-top {
     display: flex;
@@ -485,75 +600,124 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
   }
   .part-index {
     font-family: 'DM Mono', monospace;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     color: var(--accent);
   }
   .part-period {
     font-family: 'DM Mono', monospace;
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     color: var(--muted);
     text-align: right;
   }
-  .part-ai {
-    display: inline-block;
-    margin-bottom: 0.5rem;
-  }
-  .part h5 {
+  .part h4 {
     font-family: 'DM Sans', sans-serif;
     font-weight: 500;
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     color: var(--ink);
     line-height: 1.3;
     margin: 0.3rem 0 0.4rem;
   }
   .part-hook {
     font-family: 'DM Sans', sans-serif;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     color: var(--muted);
     line-height: 1.5;
-    margin: 0 0 0.8rem;
+    margin: 0 0 0.75rem;
   }
-  .part .tech-tags span {
-    font-size: 0.66rem;
-    padding: 2px 7px;
+  .tech-tags {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
   }
-  .card:hover .part .tech-tags span {
+  .tech-tags span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.64rem;
     background: var(--accent-light);
+    color: var(--ink);
+    padding: 2px 7px;
+    border-radius: 5px;
   }
-  /* Sub-blocks slide in one after another */
-  :global(html.js) .card.reveal .part {
-    opacity: 0;
-    transform: translateY(12px);
+  .part-mascot {
+    position: absolute;
+    width: 54px;
+    right: 6px;
+    bottom: 6px;
+    pointer-events: none;
   }
-  :global(html.js) .card.reveal.is-visible .part {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background 0.25s ease;
-    transition-delay: calc(var(--j, 0) * 120ms + 300ms);
+  .part:has(.part-mascot) {
+    padding-bottom: 3.2rem;
   }
-  :global(html.js) .card.reveal.is-visible .part:hover {
-    transform: translateY(-3px);
-    transition-delay: 0s;
-  }
-
-  /* Visual at the top of a card (only when a file exists) */
-  .card :global(.media) {
-    margin: -0.25rem 0 1.25rem;
+  .binder-on .sheet.current .part {
+    animation: sheetIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--j, 0) * 70ms + 120ms);
   }
 
+  /* ── Smaller screens: tabs on top, index as a strip ── */
+  @media (max-width: 900px) {
+    .binder {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dividers {
+      grid-column: 1;
+      grid-row: 1;
+      flex-direction: row;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 0 0.6rem;
+      gap: 4px;
+    }
+    .dividers::-webkit-scrollbar { display: none; }
+    .filter {
+      writing-mode: horizontal-tb;
+      white-space: nowrap;
+      border: 1px solid var(--line);
+      border-bottom: none;
+      border-radius: 9px 9px 0 0;
+      padding: 0.5rem 0.75rem;
+      flex-shrink: 0;
+    }
+    .filter:hover { transform: translateY(-2px); }
+    .filter.active { transform: translateY(1px); }
+    .page {
+      grid-row: 2;
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 0;
+      min-height: 0;
+    }
+    .rings { display: none; }
+    .index {
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 0.8rem 0;
+    }
+    .index-head { padding: 0 1rem 0.5rem; }
+    .index ol {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 0 1rem;
+    }
+    .index ol::-webkit-scrollbar { display: none; }
+    .idx {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .idx:hover { padding-left: 0.8rem; }
+    .idx-num { display: none; }
+    .sheets { padding: 1.3rem 1.1rem 1.5rem; }
+  }
   @media (max-width: 720px) {
-    .cards {
-      grid-template-columns: 1fr;
-    }
-    .parts {
-      grid-template-columns: 1fr;
-    }
-    .card.has-logo .card-main {
-      grid-template-columns: 1fr;
-    }
-    .card-logo {
-      max-width: 120px;
+    .parts,
+    .parts-2 { grid-template-columns: minmax(0, 1fr); }
+    .sheet.has-logo .sheet-main { grid-template-columns: minmax(0, 1fr); }
+    .sheet-logo {
+      max-width: 110px;
       order: -1;
+      margin: 0.6rem 0 0.2rem;
     }
   }
 </style>

@@ -25,7 +25,10 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
 <section id="experience" class="experience">
   <div class="head">
     <div>
-      <h2 class="section-title reveal">{tr(ui.experience.title, lang)}</h2>
+      <div class="sec-head reveal">
+        <span class="sec-mark" aria-hidden="true">02</span>
+        <h2 class="section-title">{tr(ui.experience.title, lang)}</h2>
+      </div>
       <p class="confidential-note reveal">🔒 {tr(confidentialityNote, lang)}</p>
     </div>
     <div class="controls reveal" aria-label={tr(ui.experience.region, lang)}>
@@ -46,6 +49,13 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
       {stops.map((stop, i) => (
         <li class:list={['stop', `kind-${stop.kind}`]} style={`--i:${i}`}>
           <div class="stop-date">{stop.period}</div>
+          {stop.kind === 'next' && (
+            <svg class="matcha" viewBox="0 0 300 300" aria-hidden="true">
+              <defs><filter id="matcha-edge" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="8" /><feDisplacementMap in="SourceGraphic" scale="14" /></filter></defs>
+              <g filter="url(#matcha-edge)" fill="none"><circle cx="150" cy="150" r="112" stroke-width="15" opacity=".38" /><circle cx="150" cy="150" r="119" stroke-width="2.5" opacity=".5" /><circle cx="150" cy="150" r="104" stroke-width="4" opacity=".3" /></g>
+              <g class="drops"><circle cx="268" cy="62" r="5" /><circle cx="282" cy="86" r="3" /><circle cx="42" cy="246" r="4" /></g>
+            </svg>
+          )}
           <div class="stop-dot" aria-hidden="true"></div>
           <article class="stop-card">
             <span class="kind">{kindLabel[stop.kind]}</span>
@@ -213,7 +223,7 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
 
 <style>
   .experience {
-    max-width: 960px;
+    max-width: 1160px;
     margin: 0 auto;
     padding: 4rem 1.5rem;
   }
@@ -223,18 +233,12 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
     align-items: flex-end;
     gap: 1.5rem;
   }
-  .section-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 1.75rem;
-    color: var(--ink);
-    margin-bottom: 2rem;
-  }
   .confidential-note {
     font-family: 'DM Sans', sans-serif;
     font-size: 0.85rem;
     color: var(--muted);
     line-height: 1.6;
-    margin: -1rem 0 1.25rem;
+    margin: 0 0 1.25rem;
     max-width: 560px;
   }
 
@@ -655,6 +659,93 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
     transform: scaleX(calc(0.15 + var(--p, 0) * 0.85));
     transition: transform 0.15s linear;
   }
+
+  /* ── Calendar look: every stop is a ruled cell of one long page ── */
+  .viewport { padding-top: 0.9rem; }
+  .rail {
+    transform: rotate(-0.8deg);
+    transform-origin: 0 50%;
+    padding: 0.6rem 3rem 0.8rem 0.2rem;
+  }
+  .track {
+    gap: 0;
+    align-items: stretch;
+    padding: 0;
+    border-top: 1.5px solid var(--ink);
+    border-left: 1.5px solid var(--ink);
+    background: var(--paper);
+  }
+  .track::before { display: none; }
+  .stop {
+    position: relative;
+    grid-template-rows: auto 1fr;
+    row-gap: 0;
+    border-right: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .stop-dot { display: none; }
+  .stop-date {
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .stop-card,
+  .kind-education .stop-card,
+  .kind-next .stop-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 1rem 1rem 1.2rem;
+  }
+  .stop:hover .stop-card {
+    transform: none;
+    box-shadow: none;
+  }
+  .stop:hover {
+    background: var(--card);
+  }
+  .kind-education .stop-date::before,
+  .kind-work .stop-date::before,
+  .kind-next .stop-date::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    vertical-align: 1px;
+    background: var(--accent);
+  }
+  .kind-education .stop-date::before { background: transparent; border: 1.5px solid var(--accent); }
+  .kind-next .stop-date::before { background: transparent; border: 1.5px dashed var(--accent); }
+  .kind-next h3 { color: var(--accent); }
+  .band {
+    border-radius: 4px;
+    margin-top: 0.7rem;
+  }
+  /* Matcha cup ring left on the next date */
+  .matcha {
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    left: 58%;
+    top: 70%;
+    translate: -50% -50%;
+    rotate: 12deg;
+    pointer-events: none;
+    stroke: var(--matcha);
+    fill: none;
+    mix-blend-mode: multiply;
+  }
+  .matcha .drops { fill: var(--matcha); opacity: 0.5; stroke: none; }
+  :global(html.js) .matcha {
+    opacity: 0;
+    scale: 0.9;
+    transition: opacity 0.8s ease 1.2s, scale 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.2s;
+  }
+  :global(html.js) .in-view .matcha { opacity: 1; scale: 1; }
 
   @media (max-width: 640px) {
     .controls { display: none; }
