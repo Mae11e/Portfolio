@@ -65,6 +65,13 @@ export interface Project {
   website?: { url: string; event: string };
   media?: { file?: string; alt: L };
   diagram?: Diagram;
+  gallery?: Gallery;
+}
+
+// A strip of screens (design mockups, short clips) shown on a project.
+export interface Gallery {
+  caption: L;
+  items: { file: string; kind: 'image' | 'video'; alt: L; poster?: string; note?: L }[];
 }
 
 // Domains shown as small labels on each card, and as filters above the grid.
@@ -221,13 +228,21 @@ export const projects: Project[] = [
     title: { en: 'Bidle', fr: 'Bidle' },
     context: { en: 'Personal project · 2026 – ongoing', fr: 'Projet perso · 2026 – en cours' },
     hook: {
-      en: 'A wellness app I’m building solo to help people with digestive issues find meals that suit them, without restrictive diets. Private beta planned for 2027.',
-      fr: 'Une app bien-être que je construis seule pour aider les personnes qui ont des troubles digestifs à trouver les repas qui leur conviennent, sans régime restrictif. Bêta privée prévue en 2027.',
+      en: 'A wellness app I’m building solo to help people with digestive issues find meals that suit them, without restrictive diets. A free private beta is planned for summer 2027.',
+      fr: 'Une app bien-être que je construis seule pour aider les personnes qui ont des troubles digestifs à trouver les repas qui leur conviennent, sans régime restrictif. Une bêta privée gratuite est prévue pour l’été 2027.',
     },
     ai: 'claude-code',
     logo: { file: 'logo_bidle.png', alt: 'Bidle logo' },
     mascot: 'media/bidle/wizy/wizy-coucou.svg',
     website: { url: site.websites.bidle, event: 'visit-bidle' },
+    gallery: {
+      caption: { en: 'Design mockups · beta planned for summer 2027', fr: 'Maquettes · bêta prévue pour l’été 2027' },
+      items: [
+        { file: 'media/bidle/mockup-home.svg', kind: 'image', alt: { en: 'Bidle home screen mockup: how you feel today and today’s meals', fr: 'Maquette de l’accueil de Bidle : comment on se sent aujourd’hui et les repas du jour' } },
+        { file: 'media/bidle/mockup-after-meal.svg', kind: 'image', alt: { en: 'Bidle mockup: how you feel after a meal, on a scale and with a few notes', fr: 'Maquette de Bidle : comment on se sent après un repas, sur une échelle et avec quelques notes' } },
+        { file: 'media/bidle/how-it-works-fr.mp4', kind: 'video', poster: 'media/bidle/how-it-works-fr.jpg', alt: { en: 'Short video showing how Bidle works (in French)', fr: 'Courte vidéo qui montre comment fonctionne Bidle' }, note: { en: 'How it works · video in French', fr: 'Comment ça marche · vidéo' } },
+      ],
+    },
     parts: [
       {
         mascot: 'media/bidle/wizy/wizy-je-note.svg',

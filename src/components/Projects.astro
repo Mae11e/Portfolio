@@ -99,6 +99,23 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
 
               <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
               {project.diagram && <Diagram diagram={project.diagram} lang={lang} />}
+              {project.gallery && (
+                <figure class="gallery">
+                  <div class="shots">
+                    {project.gallery.items.map((it, k) => (
+                      <div class="shot" style={`--k:${k}`}>
+                        {it.kind === 'video' ? (
+                          <video src={asset(it.file)} poster={it.poster && asset(it.poster)} muted loop playsinline preload="none" aria-label={tr(it.alt, lang)} data-autoplay></video>
+                        ) : (
+                          <img src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" />
+                        )}
+                        {it.note && <span class="shot-note">{tr(it.note, lang)}</span>}
+                      </div>
+                    ))}
+                  </div>
+                  <figcaption><span class="stamp-tag">{tr(project.gallery.caption, lang)}</span></figcaption>
+                </figure>
+              )}
 
               <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
                 {project.parts.map((part, j) => (
@@ -185,6 +202,21 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     );
     if (location.hash) open(location.hash.slice(1));
     window.addEventListener('hashchange', () => open(location.hash.slice(1)));
+
+    // Gallery clips play only while they are on screen (never with reduced motion).
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clips = section.querySelectorAll<HTMLVideoElement>('video[data-autoplay]');
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+      const vio = new IntersectionObserver((entries) =>
+        entries.forEach((e) => {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) v.play().catch(() => {});
+          else v.pause();
+        }), { threshold: 0.4 });
+      clips.forEach((v) => vio.observe(v));
+    } else {
+      clips.forEach((v) => (v.controls = true));
+    }
 
     // Dividers filter the index; the open file follows if it is filtered out.
     buttons.forEach((btn) =>
@@ -514,6 +546,72 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
   }
   .sheet:hover .sheet-logo .mascot {
     transform: translateY(-4px) rotate(-4deg);
+  }
+
+  /* Screens strip (mockups, short clip) */
+  .gallery {
+    margin-top: 1.6rem;
+  }
+  .shots {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0.4rem 0.2rem 0.6rem;
+  }
+  .shots::-webkit-scrollbar { display: none; }
+  .shot {
+    position: relative;
+    flex-shrink: 0;
+    transform: rotate(calc((var(--k) - 1) * 1.5deg));
+  }
+  .shot img,
+  .shot video {
+    display: block;
+    height: 300px;
+    width: auto;
+    border-radius: 12px;
+  }
+  .shot video {
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    border-radius: 14px;
+    box-shadow: 0 12px 22px -18px rgba(26, 24, 20, 0.5);
+  }
+  .shot-note {
+    position: absolute;
+    left: 50%;
+    bottom: -0.4rem;
+    translate: -50% 0;
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.1rem 0.4rem;
+  }
+  .gallery figcaption {
+    margin-top: 0.7rem;
+    padding: 0.2rem 0.3rem;
+  }
+  .stamp-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1.3px solid var(--accent);
+    border-radius: 3px;
+    padding: 0.15rem 0.5rem;
+    transform: rotate(-1.5deg);
+  }
+  @media (max-width: 720px) {
+    .shot img,
+    .shot video { height: 240px; }
   }
 
   .sheet :global(.media) {
