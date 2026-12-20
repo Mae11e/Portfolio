@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 160 160" fill="none" xmlns:c2pa="http://c2pa.org/manifest"><style>
+.pousse{transform-box:view-box;animation:pousse 3.6s ease-in-out infinite}
+@keyframes pousse{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.cligne{transform-box:fill-box;transform-origin:center;animation:cligne 4.2s infinite}
+@keyframes cligne{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.pousse{transform-origin:80px 50px}</style><defs><filter id="c" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter></defs>
+        <g filter="url(#c)">
+          <g class="pousse"><path d="M78 50 C78 36, 80 24, 84 14" stroke="#4A7255" stroke-width="5" stroke-linecap="round"/>
+          <path d="M82 20 C92 6, 112 10, 112 22 C100 28, 88 28, 82 20 Z" fill="#6E9A78"/>
+          <path d="M80 26 C70 14, 52 16, 52 28 C64 32, 74 32, 80 26 Z" fill="#8DB596"/></g>
+          <path d="M30 94 C26 68, 44 48, 68 48 C78 48, 84 54, 94 52 C114 50, 132 64, 130 86 C130 98, 124 102, 126 112 C128 126, 110 134, 90 130 C80 128, 74 134, 60 132 C40 128, 32 114, 30 94 Z" fill="#F4C85A"/>
+        </g>
+        <path d="M54 88 C58 82, 66 82, 70 88" stroke="#24332B" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M88 84 C92 78, 100 78, 104 84" stroke="#24332B" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M66 100 C72 110, 86 110, 92 99" stroke="#24332B" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="48" cy="100" rx="7" ry="4" fill="#F2A7A0"/><ellipse cx="110" cy="96" rx="7" ry="4" fill="#F2A7A0"/>
+      </svg>

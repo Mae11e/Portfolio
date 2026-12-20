@@ -36,6 +36,7 @@ export interface ProjectPart {
   summary?: L;
   stack: string[];
   ai?: AiTool;
+  mascot?: string; // small decorative illustration in /public (Bidle's Wizy)
 }
 
 export interface Project {
@@ -48,6 +49,7 @@ export interface Project {
   parts: ProjectPart[];
   ai?: AiTool;
   logo?: { file: string; alt: string };
+  mascot?: string; // decorative illustration peeking over the card
   website?: { url: string; event: string };
   media?: { file?: string; alt: L };
 }
@@ -197,9 +199,11 @@ export const projects: Project[] = [
     },
     ai: 'claude-code',
     logo: { file: 'logo_bidle.png', alt: 'Bidle logo' },
+    mascot: 'media/bidle/wizy/wizy-coucou.svg',
     website: { url: site.websites.bidle, event: 'visit-bidle' },
     parts: [
       {
+        mascot: 'media/bidle/wizy/wizy-je-note.svg',
         title: { en: 'Product scoping', fr: 'Cadrage produit' },
         period: { en: '2026', fr: '2026' },
         hook: {
@@ -213,6 +217,7 @@ export const projects: Project[] = [
         stack: ['GitHub Issues', 'GitHub Projects'],
       },
       {
+        mascot: 'media/bidle/wizy/wizy-curieuse.svg',
         title: { en: 'Data model & architecture', fr: 'Modèle de données et architecture' },
         period: { en: '2026', fr: '2026' },
         hook: {
@@ -226,6 +231,7 @@ export const projects: Project[] = [
         stack: ['React Native', 'Expo', 'FastAPI', 'PostgreSQL', 'Docker', 'draw.io'],
       },
       {
+        mascot: 'media/bidle/wizy/wizy-contente.svg',
         title: { en: 'Privacy by design', fr: 'RGPD dès la conception' },
         period: { en: '2026', fr: '2026' },
         hook: {

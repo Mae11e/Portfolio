@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="302" viewBox="-10 0 180 170" fill="none" xmlns:c2pa="http://c2pa.org/manifest"><style>
+.pousse{transform-box:view-box;animation:pousse 3.6s ease-in-out infinite}
+@keyframes pousse{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.cligne{transform-box:fill-box;transform-origin:center;animation:cligne 4.2s infinite}
+@keyframes cligne{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.pousse{transform-origin:72px 50px}
+.cuillere{transform-box:view-box;transform-origin:128px 96px;animation:cuillere 2.2s ease-in-out infinite}
+@keyframes cuillere{0%,100%{rotate:0deg}35%{rotate:-22deg}50%{rotate:-22deg}}
+.bouche{transform-box:fill-box;transform-origin:center top;animation:miam 2.2s ease-in-out infinite}
+@keyframes miam{0%,30%,100%{scale:1 1}42%{scale:1.15 .4}55%{scale:1 1}62%{scale:1.1 .5}}
+</style><defs><filter id="c" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter></defs>
+        <g filter="url(#c)">
+          <g class="pousse"><path d="M72 50 C70 38, 64 30, 56 26" stroke="#4A7255" stroke-width="5" stroke-linecap="round"/>
+          <path d="M58 28 C48 16, 32 20, 32 32 C44 36, 54 36, 58 28 Z" fill="#6E9A78"/></g>
+          <path d="M28 96 C24 70, 40 50, 64 48 C76 47, 82 54, 92 52 C112 48, 132 62, 132 84 C132 96, 126 100, 128 110 C130 124, 112 134, 92 130 C82 128, 76 134, 62 132 C40 130, 30 116, 28 96 Z" fill="#F4C85A"/>
+          <g class="cuillere"><path d="M128 96 C136 92, 140 86, 142 78" stroke="#E3AE3F" stroke-width="7" stroke-linecap="round"/>
+          <path d="M142 78 L148 56" stroke="#B8AE9C" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="149" cy="50" rx="6" ry="8" fill="#B8AE9C"/></g>
+          <path d="M40 112 H120 C120 134, 102 148, 80 148 C58 148, 40 134, 40 112 Z" fill="#F5D3DA"/>
+          <rect x="36" y="106" width="88" height="10" rx="5" fill="#E9B4BF"/>
+        </g>
+        <path d="M54 86 C58 80, 66 80, 70 86" stroke="#24332B" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M88 82 C92 76, 100 76, 104 82" stroke="#24332B" stroke-width="3.5" stroke-linecap="round"/>
+        <path class="bouche" d="M72 94 C76 100, 84 100, 88 94 Z" fill="#24332B"/>
+        <ellipse cx="48" cy="96" rx="7" ry="4" fill="#F2A7A0"/><ellipse cx="110" cy="92" rx="7" ry="4" fill="#F2A7A0"/>
+      </svg>

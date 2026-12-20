@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="302" viewBox="-10 0 180 170" fill="none" xmlns:c2pa="http://c2pa.org/manifest"><style>
+.pousse{transform-box:view-box;animation:pousse 3.6s ease-in-out infinite}
+@keyframes pousse{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.cligne{transform-box:fill-box;transform-origin:center;animation:cligne 4.2s infinite}
+@keyframes cligne{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.pousse{transform-origin:72px 50px}
+.main{transform-box:view-box;transform-origin:128px 92px;animation:griffonne .45s ease-in-out infinite alternate,avance 4.8s ease-in-out infinite}
+@keyframes griffonne{from{rotate:-3deg}to{rotate:4deg}}
+@keyframes avance{0%,100%{translate:0 0}20%{translate:-14px -18px}40%{translate:-12px -9px}60%{translate:-8px 0}85%{translate:0 0}}
+.ligne{stroke-dasharray:1;stroke-dashoffset:1;animation:ecrit 4.8s linear infinite}
+.l2{animation-delay:0s}.l1{animation-name:ecrit1}.l2{animation-name:ecrit2}.l3{animation-name:ecrit3}
+@keyframes ecrit1{0%{stroke-dashoffset:1}20%,88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ecrit2{0%,20%{stroke-dashoffset:1}40%,88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ecrit3{0%,40%{stroke-dashoffset:1}60%,88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+</style><defs><filter id="c" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter></defs>
+        <g filter="url(#c)">
+          <g class="pousse"><path d="M72 50 C70 38, 64 30, 56 26" stroke="#4A7255" stroke-width="5" stroke-linecap="round"/>
+          <path d="M58 28 C48 16, 32 20, 32 32 C44 36, 54 36, 58 28 Z" fill="#6E9A78"/></g>
+          <path d="M28 96 C24 70, 40 50, 64 48 C76 47, 82 54, 92 52 C112 48, 132 62, 132 84 C132 96, 126 100, 128 110 C130 124, 112 134, 92 130 C82 128, 76 134, 62 132 C40 130, 30 116, 28 96 Z" fill="#F4C85A"/>
+          <rect x="40" y="104" width="40" height="44" rx="5" fill="#FFFFFF" stroke="#24332B" stroke-width="2"/>
+          <g stroke="#B8AE9C" stroke-width="2.5" stroke-linecap="round"><path class="ligne l1" pathLength="1" d="M46 116 H74"/><path class="ligne l2" pathLength="1" d="M46 126 H70"/><path class="ligne l3" pathLength="1" d="M46 136 H66"/></g>
+          <g class="main"><path d="M128 92 C134 92, 138 96, 140 100" stroke="#E3AE3F" stroke-width="7" stroke-linecap="round"/>
+          <path d="M140 100 L92 128" stroke="#F2A7A0" stroke-width="7" stroke-linecap="round"/>
+          <path d="M92 128 L84 134" stroke="#24332B" stroke-width="4" stroke-linecap="round"/></g>
+          <path d="M32 104 C34 112, 38 118, 42 120" stroke="#E3AE3F" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <g class="cligne"><circle cx="66" cy="84" r="4.5" fill="#24332B"/><circle cx="98" cy="80" r="4" fill="#24332B"/></g>
+        <path d="M76 96 C80 98, 84 98, 88 96" stroke="#24332B" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="96" cy="99" rx="3" ry="4" fill="#F2A7A0"/>
+      </svg>

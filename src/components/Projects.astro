@@ -66,6 +66,7 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
             </div>
             {project.logo && (
               <div class="card-logo">
+                {project.mascot && <img class="mascot" src={asset(project.mascot)} alt="" aria-hidden="true" loading="lazy" />}
                 <img src={asset(project.logo.file)} alt={project.logo.alt} />
               </div>
             )}
@@ -74,6 +75,7 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
           <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
             {project.parts.map((part, j) => (
               <div class="part" style={`--j:${j}`}>
+                {part.mascot && <img class="part-mascot" src={asset(part.mascot)} alt="" aria-hidden="true" loading="lazy" />}
                 <div class="part-top">
                   <span class="part-index">0{j + 1}</span>
                   <span class="part-period">{tr(part.period, lang)}</span>
@@ -260,6 +262,38 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
   }
   .card:hover .tech-tags span:not(.more-tags) {
     background: var(--bg);
+  }
+  /* Bidle's mascot (Wizy) waving from behind the logo, and one per sub-block */
+  .card-logo {
+    position: relative;
+  }
+  .card-logo img.mascot {
+    position: absolute;
+    width: 84px;
+    top: -30px;
+    right: -16px;
+    border: none;
+    border-radius: 0;
+    animation: none;
+    z-index: 1;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card:hover .card-logo img.mascot {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+  .part {
+    position: relative;
+  }
+  .part-mascot {
+    position: absolute;
+    width: 58px;
+    right: 6px;
+    bottom: 6px;
+    opacity: 0.95;
+    pointer-events: none;
+  }
+  .part:has(.part-mascot) {
+    padding-bottom: 3.2rem;
   }
   /* Featured logo floats gently */
   .card-logo img {

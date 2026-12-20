@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="302" viewBox="-10 0 180 170" fill="none" xmlns:c2pa="http://c2pa.org/manifest"><style>
+.pousse{transform-box:view-box;animation:pousse 3.6s ease-in-out infinite}
+@keyframes pousse{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.cligne{transform-box:fill-box;transform-origin:center;animation:cligne 4.2s infinite}
+@keyframes cligne{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.pousse{transform-origin:72px 50px}
+.goutte{animation:goutte 2.4s ease-in infinite}
+@keyframes goutte{0%{translate:0 -4px;opacity:0}15%{opacity:1}80%{translate:0 14px;opacity:1}100%{translate:0 18px;opacity:0}}
+.question{transform-box:fill-box;transform-origin:center bottom;animation:question 1.8s ease-in-out infinite}
+@keyframes question{0%,100%{rotate:-10deg;translate:0 0}50%{rotate:10deg;translate:0 -4px}}
+</style><defs><filter id="c" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter></defs>
+        <g filter="url(#c)">
+          <g class="pousse"><path d="M72 50 C74 38, 70 28, 78 20" stroke="#4A7255" stroke-width="5" stroke-linecap="round"/>
+          <path d="M76 24 C86 12, 104 16, 104 28 C92 32, 82 32, 76 24 Z" fill="#6E9A78"/></g>
+          <path d="M32 100 C22 92, 18 82, 20 72" stroke="#E3AE3F" stroke-width="7" stroke-linecap="round"/>
+          <path d="M128 96 C138 90, 142 80, 140 70" stroke="#E3AE3F" stroke-width="7" stroke-linecap="round"/>
+          <path d="M28 96 C24 70, 40 50, 64 48 C76 47, 82 54, 92 52 C112 48, 132 62, 132 84 C132 96, 126 100, 128 110 C130 124, 112 134, 92 130 C82 128, 76 134, 62 132 C40 130, 30 116, 28 96 Z" fill="#F4C85A"/>
+        </g>
+        <path class="goutte" d="M124 52 C120 58, 120 62, 124 64 C128 62, 128 58, 124 52 Z" fill="#DDD7F0" stroke="#24332B" stroke-width="1.5"/>
+        <text class="question" x="140" y="44" font-family="Caveat, cursive" font-weight="700" font-size="34" fill="#4A7255">?</text>
+        <g class="cligne"><circle cx="62" cy="86" r="7" fill="#FFFFFF" stroke="#24332B" stroke-width="3"/><circle cx="62" cy="86" r="3" fill="#24332B"/></g>
+        <g class="cligne"><circle cx="96" cy="82" r="6.5" fill="#FFFFFF" stroke="#24332B" stroke-width="3"/><circle cx="96" cy="82" r="3" fill="#24332B"/></g>
+        <ellipse cx="80" cy="106" rx="6" ry="7" fill="#24332B"/>
+      </svg>
