@@ -644,6 +644,13 @@ export const projects: Project[] = [
         fr: 'Un cours, deux façons de le réviser : des questions pour se tester, et une courte vidéo à regarder.',
       },
     },
+    gallery: {
+      caption: { en: 'Example on a general topic (reading a simple BPMN), not taken from any course', fr: 'Exemple sur une notion générale (lire un BPMN simple), sans contenu de cours' },
+      items: [
+        { file: 'media/revision-tools/bpmn-lesson.mp4', kind: 'video', poster: 'media/revision-tools/bpmn-lesson.jpg', alt: { en: 'Short animated lesson: why a closing AND gateway waits for every path', fr: 'Courte leçon animée : pourquoi une porte AND de fermeture attend tous les chemins' }, note: { en: 'Animated lesson · muted', fr: 'Leçon animée · sans le son' } },
+        { file: 'media/revision-tools/quiz-question.webp', kind: 'image', alt: { en: 'Quiz question “Why is this diagram wrong?” with the correction for each answer', fr: 'Question de QCM « Why is this diagram wrong? » avec la correction de chaque réponse' }, note: { en: 'Quiz question with its correction', fr: 'Question de QCM et sa correction' } },
+      ],
+    },
     parts: [
       {
         title: { en: 'Quizzes', fr: 'QCM' },

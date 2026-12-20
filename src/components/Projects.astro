@@ -114,7 +114,11 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                         ) : it.kind === 'video' ? (
                           <video src={asset(it.file)} poster={it.poster && asset(it.poster)} muted loop playsinline preload="none" aria-label={tr(it.alt, lang)} data-autoplay></video>
                         ) : (
-                          <img class:list={{ flat: !it.file.endsWith('.svg') }} src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" />
+                          it.file.endsWith('.svg') ? (
+                            <img src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" />
+                          ) : (
+                            <a class="shot-link" href={asset(it.file)} target="_blank" rel="noopener"><img class="flat" src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" /></a>
+                          )
                         )}
                         {it.note && <span class="shot-note">{tr(it.note, lang)}</span>}
                       </div>
@@ -594,8 +598,6 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     border-radius: 12px;
   }
   .shot video {
-    aspect-ratio: 9 / 16;
-    object-fit: cover;
     border-radius: 14px;
     box-shadow: 0 12px 22px -18px rgba(26, 24, 20, 0.5);
   }
