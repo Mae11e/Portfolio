@@ -93,8 +93,8 @@ export const projects: Project[] = [
       fr: 'Un dashboard Power BI dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service, réalisé pendant mon dernier stage.',
     },
     summary: {
-      en: 'During my last internship, I designed and built a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I wrote the DAX measures, including a working-hours calculation based on status history, cross-checked the results and documented where the approach reached its limits, recommending a more robust implementation.',
-      fr: 'Pendant mon dernier stage, j’ai conçu et construit un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai écrit les mesures DAX, dont un calcul en heures ouvrées basé sur l’historique des statuts, vérifié les résultats et documenté les limites de l’approche, en recommandant une mise en œuvre plus robuste.',
+      en: 'During my last internship, I designed and built a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I wrote the DAX measures, cross-checked the results and documented where the approach reached its limits, recommending a more robust implementation.',
+      fr: 'Pendant mon dernier stage, j’ai conçu et construit un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai écrit les mesures DAX, vérifié les résultats et documenté les limites de l’approche, en recommandant une mise en œuvre plus robuste.',
     },
     diagram: {
       kind: 'flow',
@@ -124,8 +124,8 @@ export const projects: Project[] = [
         title: { en: 'DAX measures', fr: 'Mesures DAX' },
         period: { en: '2026', fr: '2026' },
         hook: {
-          en: 'Including a working-hours calculation based on status history.',
-          fr: 'Dont un calcul en heures ouvrées basé sur l’historique des statuts.',
+          en: 'The measures behind each indicator.',
+          fr: 'Les mesures derrière chaque indicateur.',
         },
         stack: ['DAX'],
       },
