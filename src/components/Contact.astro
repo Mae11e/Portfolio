@@ -34,9 +34,8 @@ const cvLabel = tr(ui.downloadCv, lang);
     <a href="mailto:maelle.mohr@epitech.eu" class="contact-email">maelle.mohr@epitech.eu</a>
 
     <div class="links">
-      <a href={asset('Maelle_Resume.pdf')} download="Maelle_Mohr_Resume.pdf" class="btn primary" data-goatcounter-click="download-cv" data-goatcounter-title="Download CV (contact)"><span class="roll" data-text={cvLabel}><span>{cvLabel}</span></span> <span aria-hidden="true">↓</span></a>
+      <a href={asset('Maelle_Resume.pdf')} download="Maelle_Mohr_Resume.pdf" hreflang="en" class="btn primary" data-goatcounter-click="download-cv" data-goatcounter-title="Download CV (contact)"><span class="roll" data-text={cvLabel}><span>{cvLabel}</span></span> <span aria-hidden="true">↓</span></a>
       <a href="https://www.linkedin.com/in/maëlle-mohr-8aa1442a3/" target="_blank" rel="noopener" class="btn"><span class="roll" data-text="LinkedIn"><span>LinkedIn</span></span></a>
-      {lang === 'fr' && <span class="cv-note">{tr(ui.cvNote, lang)}</span>}
     </div>
   </div>
 </section>
@@ -202,11 +201,6 @@ const cvLabel = tr(ui.downloadCv, lang);
   .btn.primary:hover {
     color: var(--bg);
     background: #24492f;
-  }
-  .cv-note {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--muted);
   }
   @media (max-width: 560px) {
     .plate { padding: 2.2rem 1.4rem 1.8rem; margin-left: 0; }

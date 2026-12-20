@@ -29,8 +29,7 @@ export const ui = {
   },
   switchTo: { en: 'Lire en français', fr: 'Read in English' },
   nextUp: { en: 'Next up', fr: 'La suite' },
-  downloadCv: { en: 'Download CV', fr: 'Télécharger le CV' },
-  cvNote: { en: '', fr: '(en anglais)' },
+  downloadCv: { en: 'Download CV', fr: 'Télécharger le CV (en anglais)' },
   readMore: { en: 'Read more', fr: 'Lire plus' },
   visitWebsite: { en: 'Visit the website', fr: 'Voir le site' },
   builtWith: {

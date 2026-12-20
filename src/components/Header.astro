@@ -39,8 +39,7 @@ const projectsLabel = tr(ui.nav.projects, lang);
     <div class="links enter" style="--d:4">
       <a href="https://www.linkedin.com/in/maëlle-mohr-8aa1442a3/" target="_blank" rel="noopener" class="link"><span class="roll" data-text="LinkedIn"><span>LinkedIn</span></span></a>
       <a href="#projects" class="link"><span class="roll" data-text={projectsLabel}><span>{projectsLabel}</span></span></a>
-      <a href={asset('Maelle_Resume.pdf')} download="Maelle_Mohr_Resume.pdf" class="link link-primary" data-goatcounter-click="download-cv" data-goatcounter-title="Download CV"><span class="roll" data-text={cvLabel}><span>{cvLabel}</span></span> <span class="arrow" aria-hidden="true">↓</span></a>
-      {lang === 'fr' && <span class="cv-note">{tr(ui.cvNote, lang)}</span>}
+      <a href={asset('Maelle_Resume.pdf')} download="Maelle_Mohr_Resume.pdf" hreflang="en" class="link link-primary" data-goatcounter-click="download-cv" data-goatcounter-title="Download CV"><span class="roll" data-text={cvLabel}><span>{cvLabel}</span></span> <span class="arrow" aria-hidden="true">↓</span></a>
     </div>
   </div>
   <div class="header-chart enter" style="--d:2">
@@ -186,11 +185,6 @@ const projectsLabel = tr(ui.nav.projects, lang);
   }
   .links {
     align-items: center;
-  }
-  .cv-note {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
-    color: var(--muted);
   }
   .link-primary:hover {
     opacity: 0.9;

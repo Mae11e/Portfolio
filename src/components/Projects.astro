@@ -210,15 +210,31 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
         e.stopPropagation();
         buttons[0]?.click();
         history.replaceState(null, '', `#${slug}`);
-        const target = section.querySelector<HTMLElement>('.binder')!;
-        const lenis = (window as any).lenis;
-        if (lenis) lenis.scrollTo(target, { offset: -90 });
-        else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 90 });
+        landOn(slug, true);
       },
       true
     );
-    if (location.hash) open(location.hash.slice(1));
-    window.addEventListener('hashchange', () => open(location.hash.slice(1)));
+    // Bring an opened file just under the fixed menu, so its title is visible.
+    const landOn = (slug: string, smooth = false) => {
+      const el = document.getElementById(slug);
+      if (!el) return;
+      const navBottom = document.querySelector('nav')?.getBoundingClientRect().bottom ?? 70;
+      const top = el.getBoundingClientRect().top + window.scrollY - navBottom - 16;
+      const lenis = (window as any).lenis;
+      if (lenis) lenis.scrollTo(top, { immediate: !smooth });
+      else window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    // Opening /Portfolio/#rise in a new tab: the browser jumps before the binder
+    // hides the other files, so land again once the page has settled.
+    const fromHash = location.hash.slice(1);
+    if (fromHash && open(fromHash)) {
+      requestAnimationFrame(() => landOn(fromHash));
+      window.addEventListener('load', () => setTimeout(() => landOn(fromHash), 50), { once: true });
+    }
+    window.addEventListener('hashchange', () => {
+      const slug = location.hash.slice(1);
+      if (open(slug)) landOn(slug, true);
+    });
 
     // Gallery clips play only while they are on screen (never with reduced motion).
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -352,7 +368,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
   .filter:nth-child(4) { --tab: #f0dcd6; }
   .filter:nth-child(5) { --tab: #e4e0ee; }
   .filter:nth-child(6) { --tab: #e1e7e9; }
-  .filter span { opacity: 0.6; }
+  .filter span { font-weight: 500; }
   .filter:hover {
     color: var(--ink);
     transform: translateX(3px);

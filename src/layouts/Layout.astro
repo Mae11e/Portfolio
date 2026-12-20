@@ -1,5 +1,6 @@
 ---
 import { homeUrl, type Lang } from '../i18n/ui';
+import { asset } from '../lib/asset';
 import { site as settings } from '../data/site';
 
 interface Props {
@@ -9,6 +10,11 @@ interface Props {
 }
 const { lang, title, description } = Astro.props;
 const site = 'https://mae11e.github.io';
+const pageUrl = site + homeUrl(lang);
+const ogImage = site + asset(`og-${lang}.png`);
+const ogAlt = lang === 'fr'
+  ? 'Maëlle Mohr, portfolio : curieuse de data, des gens et de ce qu’il y a derrière les chiffres.'
+  : 'Maëlle Mohr, portfolio: curious about data, people and what’s behind the numbers.';
 ---
 <html lang={lang}>
 <head>
@@ -19,6 +25,25 @@ const site = 'https://mae11e.github.io';
   <link rel="alternate" hreflang="en" href={site + homeUrl('en')} />
   <link rel="alternate" hreflang="fr" href={site + homeUrl('fr')} />
   <link rel="alternate" hreflang="x-default" href={site + homeUrl('en')} />
+  <link rel="canonical" href={pageUrl} />
+  <!-- Link previews (LinkedIn, Slack, X…) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Maëlle Mohr" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={pageUrl} />
+  <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+  <meta property="og:locale:alternate" content={lang === 'fr' ? 'en_US' : 'fr_FR'} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ogAlt} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:image:alt" content={ogAlt} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -77,7 +102,7 @@ const site = 'https://mae11e.github.io';
   :root {
     --bg: #F7F5F0;
     --ink: #1A1814;
-    --muted: #8A8680;
+    --muted: #66625D; /* warm grey, at least 4.5:1 on every background it is used on */
     --accent: #2D5A3D;
     --accent-light: #E8F0EB;
     --line: #D8D4CC;
@@ -88,6 +113,8 @@ const site = 'https://mae11e.github.io';
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
+  /* Anchored sections stop below the fixed menu */
+  [id] { scroll-margin-top: 5.5rem; }
   /* Lenis takes over smooth scrolling when it runs */
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
