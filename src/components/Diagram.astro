@@ -8,7 +8,68 @@ interface Props { diagram: Diagram; lang: Lang }
 const { diagram, lang } = Astro.props;
 const heading = { en: 'In one picture', fr: 'En un schéma' };
 const checked = { en: 'checked', fr: 'vérifié' };
-const lanesLong = (diagram.kind === 'flow' && diagram.steps.length > 4) || diagram.kind === 'model';
+const lanesLong = (diagram.kind === 'flow' && diagram.steps.length > 4) || diagram.kind === 'model' || diagram.kind === 'scatter';
+
+// Scatter: map scores to the plot, and put topics with the same score side by side.
+const SC = { L: 46, T: 12, W: 340, H: 340, domain: 27 };
+const R = 8.5; // point radius
+const sx = (v: number) => SC.L + (v / SC.domain) * SC.W;
+const sy = (v: number) => SC.T + SC.H - (v / SC.domain) * SC.H;
+type Cat = 'double' | 'impact' | 'financial' | 'none';
+const scatter = diagram.kind === 'scatter' ? (() => {
+  const t = diagram.threshold;
+  const cat = (fm: number, im: number): Cat => (fm >= t && im >= t ? 'double' : im >= t ? 'impact' : fm >= t ? 'financial' : 'none');
+  const groups = new Map<string, typeof diagram.points>();
+  diagram.points.forEach((p) => {
+    const k = `${p.fm}-${p.im}`;
+    groups.set(k, [...(groups.get(k) ?? []), p]);
+  });
+  const STEP = 19;
+  const placed = [...groups.values()].flatMap((g) => {
+    const perRow = Math.min(3, g.length);
+    const rows = Math.ceil(g.length / perRow);
+    // A cluster that sits on a threshold line is moved to the material side of it,
+    // so a score of exactly 20 never looks below the line.
+    const fm = g[0].fm, im = g[0].im;
+    const halfW = ((perRow - 1) / 2) * STEP + R + 1, halfH = ((rows - 1) / 2) * STEP + R + 1;
+    let ox = sx(fm), oy = sy(im);
+    if (fm >= t && ox - halfW < sx(t)) ox = sx(t) + halfW;
+    if (fm < t && ox + halfW > sx(t)) ox = sx(t) - halfW;
+    if (im >= t && oy + halfH > sy(t)) oy = sy(t) - halfH;
+    if (im < t && oy - halfH < sy(t)) oy = sy(t) + halfH;
+    return g.map((p, i) => {
+      const r = Math.floor(i / perRow), c = i % perRow;
+      const inRow = Math.min(perRow, g.length - r * perRow);
+      return { ...p, cat: cat(p.fm, p.im), cx: ox + (c - (inRow - 1) / 2) * STEP, cy: oy + (r - (rows - 1) / 2) * STEP };
+    });
+  });
+  // Nudge apart any points that still overlap (different but close scores),
+  // without letting a point cross a threshold line.
+  for (let it = 0; it < 30; it++) {
+    for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
+      const a = placed[i], b = placed[j];
+      const dx = b.cx - a.cx, dy = b.cy - a.cy, d = Math.hypot(dx, dy) || 0.01, min = 2 * R + 1.5;
+      if (d < min) {
+        const push = (min - d) / 2, ux = dx / d, uy = dy / d;
+        a.cx -= ux * push; a.cy -= uy * push; b.cx += ux * push; b.cy += uy * push;
+      }
+    }
+    placed.forEach((p) => {
+      const lx = sx(t), ly = sy(t);
+      if (p.fm >= t) p.cx = Math.max(p.cx, lx + R + 1); else p.cx = Math.min(p.cx, lx - R - 1);
+      if (p.im >= t) p.cy = Math.min(p.cy, ly - R - 1); else p.cy = Math.max(p.cy, ly + R + 1);
+    });
+  }
+  const ticks = [0, 5, 10, 15, 20, 25];
+  return { placed, ticks, tx: sx(t), ty: sy(t), double: placed.filter((p) => p.cat === 'double').sort((a, b) => a.n - b.n), others: placed.filter((p) => p.cat !== 'double').sort((a, b) => a.n - b.n), cat };
+})() : null;
+const catLabel: Record<Cat, { en: string; fr: string }> = {
+  double: { en: 'Double material', fr: 'Double matérialité' },
+  impact: { en: 'Impact material only', fr: 'Matériel en impact seulement' },
+  financial: { en: 'Financially material only', fr: 'Matériel financièrement seulement' },
+  none: { en: 'Not material', fr: 'Pas matériel' },
+};
+const allTopics = { en: 'The other 14 topics', fr: 'Les 14 autres sujets' };
 const lanes: { name?: string; steps: DiagramStep[] }[] =
   diagram.kind === 'flow' ? [{ steps: diagram.steps }] : diagram.kind === 'compare' ? diagram.lanes.map((l) => ({ name: tr(l.name, lang), steps: l.steps })) : [];
 ---
@@ -68,6 +129,51 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
             return <li>{n(l.from)} {l.fromCard} → {l.toCard} {n(l.to)}</li>;
           })}
         </ul>
+      </div>
+    )}
+
+    {diagram.kind === 'scatter' && scatter && (
+      <div class="scatter">
+        <svg class="sc-plot" viewBox={`0 0 ${SC.L + SC.W + 10} ${SC.T + SC.H + 44}`} role="img" aria-label={`${tr(diagram.y, lang)} / ${tr(diagram.x, lang)}`}>
+          <rect class="sc-zone soft" x={SC.L} y={SC.T} width={scatter.tx - SC.L} height={scatter.ty - SC.T} />
+          <rect class="sc-zone soft" x={scatter.tx} y={scatter.ty} width={SC.L + SC.W - scatter.tx} height={SC.T + SC.H - scatter.ty} />
+          <rect class="sc-zone" x={scatter.tx} y={SC.T} width={SC.L + SC.W - scatter.tx} height={scatter.ty - SC.T} />
+          {scatter.ticks.map((t) => (
+            <g class="sc-tick">
+              <text x={sx(t)} y={SC.T + SC.H + 16} text-anchor="middle">{t}</text>
+              <text x={SC.L - 8} y={sy(t) + 3.5} text-anchor="end">{t}</text>
+            </g>
+          ))}
+          <path class="sc-axis" d={`M${SC.L} ${SC.T} V${SC.T + SC.H} H${SC.L + SC.W}`} />
+          <line class="sc-threshold" x1={scatter.tx} x2={scatter.tx} y1={SC.T} y2={SC.T + SC.H} />
+          <line class="sc-threshold" x1={SC.L} x2={SC.L + SC.W} y1={scatter.ty} y2={scatter.ty} />
+          <text class="sc-tlabel" x={scatter.tx + 4} y={SC.T + SC.H - 6}>{diagram.threshold}</text>
+          <text class="sc-axis-label" x={SC.L + SC.W / 2} y={SC.T + SC.H + 36} text-anchor="middle">{tr(diagram.x, lang)} →</text>
+          <text class="sc-axis-label" transform={`translate(12 ${SC.T + SC.H / 2}) rotate(-90)`} text-anchor="middle">{tr(diagram.y, lang)} →</text>
+          {scatter.placed.map((p, i) => (
+            <g class:list={['sc-pt', `cat-${p.cat}`]} style={`--s:${i % 8}`}>
+              <circle cx={p.cx} cy={p.cy} r={R} />
+              <text x={p.cx} y={p.cy + 3.2} text-anchor="middle">{p.n}</text>
+            </g>
+          ))}
+        </svg>
+        <div class="sc-side">
+          <p class="sc-summary">{tr(diagram.summary, lang)}</p>
+          <p class="sc-key-title"><i class="sw cat-double"></i>{tr(catLabel.double, lang)}</p>
+          <ol class="sc-key">
+            {scatter.double.map((p) => <li><span class="sc-n">{p.n}</span>{tr(p.name, lang)}</li>)}
+          </ol>
+          <ul class="sc-legend">
+            {(['impact', 'financial', 'none'] as Cat[]).map((c) => <li><i class:list={['sw', `cat-${c}`]}></i>{tr(catLabel[c], lang)}</li>)}
+          </ul>
+          <details class="sc-all">
+            <summary>{tr(allTopics, lang)}</summary>
+            <ol>
+              {scatter.others.map((p) => <li><span class="sc-n">{p.n}</span>{tr(p.name, lang)} <em>· {tr(catLabel[p.cat], lang)}</em></li>)}
+            </ol>
+          </details>
+          <p class="sc-note">{tr(diagram.note, lang)}</p>
+        </div>
       </div>
     )}
 
@@ -366,6 +472,55 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   :global(html.js) .erd-lines { opacity: 0; transition: opacity 0.6s ease 0.9s; }
   :global(html.js) .diagram.drawn .erd-lines { opacity: 1; }
 
+  /* Scatter (scored double materiality) */
+  .scatter {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .sc-plot { width: 100%; height: auto; overflow: visible; }
+  .sc-zone { fill: var(--accent-light); }
+  .sc-zone.soft { opacity: 0.45; }
+  .sc-axis { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+  .sc-threshold { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .sc-tick text, .sc-tlabel { font-family: 'DM Mono', monospace; font-size: 9px; fill: var(--muted); }
+  .sc-tlabel { fill: var(--accent); }
+  .sc-axis-label { font-family: 'DM Mono', monospace; font-size: 9.5px; fill: var(--muted); }
+  .sc-pt circle { stroke-width: 1.3; }
+  .sc-pt text { font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 500; }
+  .cat-double circle, i.cat-double { fill: var(--accent); stroke: var(--accent); background: var(--accent); }
+  .cat-double text { fill: var(--bg); }
+  .cat-impact circle, i.cat-impact { fill: var(--card); stroke: var(--accent); background: var(--card); border-color: var(--accent); }
+  .cat-impact text { fill: var(--accent); }
+  .cat-financial circle, i.cat-financial { fill: var(--card); stroke: var(--ink); background: var(--card); border-color: var(--ink); border-style: dashed; }
+  .cat-financial circle { stroke-dasharray: 2.5 2; }
+  .cat-financial text { fill: var(--ink); }
+  .cat-none circle, i.cat-none { fill: #ece9e2; stroke: var(--line); background: #ece9e2; border-color: var(--line); }
+  .cat-none text { fill: var(--muted); }
+  .sw {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.3px solid transparent;
+    margin-right: 0.45rem;
+    vertical-align: -1px;
+  }
+  .sc-summary { font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--ink); line-height: 1.5; margin-bottom: 0.9rem; }
+  .sc-key-title { font-family: 'DM Mono', monospace; font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 0.35rem; }
+  .sc-key, .sc-all ol { list-style: none; display: grid; gap: 0.25rem; }
+  .sc-key li, .sc-all li { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; line-height: 1.35; color: var(--ink); display: grid; grid-template-columns: 1.6rem 1fr; }
+  .sc-all em { font-style: normal; color: var(--muted); font-size: 0.72rem; }
+  .sc-n { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--accent); }
+  .sc-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.9rem 0 0.6rem; }
+  .sc-legend li { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); }
+  .sc-all { margin-top: 0.3rem; }
+  .sc-all ol { margin-top: 0.5rem; }
+  .sc-note { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--muted); margin-top: 0.8rem; line-height: 1.5; }
+  :global(html.js) .sc-pt { opacity: 0; transition: opacity 0.4s ease; transition-delay: calc(var(--s, 0) * 70ms + 200ms); }
+  :global(html.js) .diagram.drawn .sc-pt { opacity: 1; }
+
   /* Matrix (double materiality) */
   .matrix {
     display: grid;
@@ -439,6 +594,10 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: 'head' 'body' 'cap';
     }
+  }
+  @media (max-width: 900px) {
+    .scatter { grid-template-columns: minmax(0, 1fr); }
+    .sc-plot { max-width: 460px; }
   }
   @media (max-width: 640px) {
     .erd {

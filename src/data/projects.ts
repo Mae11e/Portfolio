@@ -57,6 +57,18 @@ export type Diagram =
       links: { from: string; to: string; fromCard: string; toCard: string }[];
       caption: L;
     }
+  | {
+      // Scatter of scored topics with a threshold on both axes (double materiality)
+      kind: 'scatter';
+      x: L;
+      y: L;
+      max: number;
+      threshold: number;
+      points: { n: number; fm: number; im: number; name: L }[];
+      summary: L;
+      note: L;
+      caption: L;
+    }
   | { kind: 'matrix'; x: L; y: L; cells: { both: L; impact: L; financial: L; none: L }; caption: L };
 
 export interface Project {
@@ -507,7 +519,7 @@ export const projects: Project[] = [
     slug: 'zalando-materiality',
     categories: ['business'],
     title: { en: 'Double Materiality Analysis: Zalando', fr: 'Analyse de double matérialité : Zalando' },
-    context: { en: 'HoGent · Group of 4 · Nov – Dec 2026', fr: 'HoGent · Groupe de 4 · nov. – déc. 2026' },
+    context: { en: 'HoGent · Team of four · Nov – Dec 2026', fr: 'HoGent · Équipe de quatre · nov. – déc. 2026' },
     hook: {
       en: 'In an international team of four, I worked on a double materiality assessment of Zalando following CSRD logic. It taught me how ESG reporting turns stakeholder views into structured, comparable data.',
       fr: 'Dans une équipe internationale de quatre, j’ai travaillé sur une analyse de double matérialité de Zalando selon la logique de la CSRD. J’y ai appris comment le reporting ESG transforme l’avis des parties prenantes en données structurées et comparables.',
@@ -517,18 +529,46 @@ export const projects: Project[] = [
       fr: 'Projet étudiant basé sur des sources publiques. Sans lien avec Zalando.',
     },
     diagram: {
-      kind: 'matrix',
-      x: { en: 'Financial: effect on the company', fr: 'Financier : effet sur l’entreprise' },
-      y: { en: 'Impact: effect on people and planet', fr: 'Impact : effet sur les gens et la planète' },
-      cells: {
-        impact: { en: 'Material (impact)', fr: 'Matériel (impact)' },
-        both: { en: 'Material on both sides', fr: 'Matériel des deux côtés' },
-        none: { en: 'Not material', fr: 'Pas matériel' },
-        financial: { en: 'Material (financial)', fr: 'Matériel (financier)' },
+      kind: 'scatter',
+      x: { en: 'Financial materiality (magnitude × likelihood)', fr: 'Matérialité financière (ampleur × probabilité)' },
+      y: { en: 'Impact materiality (severity × likelihood)', fr: 'Matérialité d’impact (gravité × probabilité)' },
+      max: 25,
+      threshold: 20,
+      points: [
+        { n: 1, fm: 25, im: 25, name: { en: 'GHG emissions and energy use', fr: 'Émissions de GES et énergie' } },
+        { n: 7, fm: 25, im: 25, name: { en: 'Circular economy, returns and textile waste', fr: 'Économie circulaire, retours et déchets textiles' } },
+        { n: 14, fm: 20, im: 25, name: { en: 'Living wages and purchasing practices', fr: 'Salaires décents et pratiques d’achat' } },
+        { n: 3, fm: 20, im: 20, name: { en: 'Last-mile delivery: air quality and driver conditions', fr: 'Livraison du dernier kilomètre : qualité de l’air et conditions des livreurs' } },
+        { n: 8, fm: 20, im: 20, name: { en: 'Overconsumption, fast fashion and impulse debt', fr: 'Surconsommation, fast fashion et dette d’achats impulsifs' } },
+        { n: 9, fm: 20, im: 20, name: { en: 'Workplace health, safety, workload and mental health', fr: 'Santé et sécurité au travail, charge de travail et santé mentale' } },
+        { n: 18, fm: 20, im: 20, name: { en: 'Data privacy, cybersecurity and accountable AI', fr: 'Données personnelles, cybersécurité et IA responsable' } },
+        { n: 21, fm: 20, im: 20, name: { en: 'Accessible and inclusive shopping (+)', fr: 'Shopping accessible et inclusif (+)' } },
+        { n: 5, fm: 16, im: 25, name: { en: 'Water use and pollution in textile production', fr: 'Consommation d’eau et pollution dans la production textile' } },
+        { n: 4, fm: 15, im: 20, name: { en: 'Chemicals, microplastics and pollution', fr: 'Produits chimiques, microplastiques et pollution' } },
+        { n: 6, fm: 12, im: 20, name: { en: 'Biodiversity, land use and animal welfare', fr: 'Biodiversité, usage des sols et bien-être animal' } },
+        { n: 11, fm: 25, im: 16, name: { en: 'Automation, AI at work and reskilling (+/−)', fr: 'Automatisation, IA au travail et reconversion (+/−)' } },
+        { n: 10, fm: 20, im: 16, name: { en: 'Temporary and agency work and job security', fr: 'Travail temporaire, intérim et sécurité de l’emploi' } },
+        { n: 16, fm: 20, im: 16, name: { en: 'Supply-chain transparency and EU due diligence', fr: 'Transparence de la chaîne d’approvisionnement et devoir de vigilance européen' } },
+        { n: 17, fm: 20, im: 16, name: { en: 'Greenwashing and consumer protection', fr: 'Greenwashing et protection des consommateurs' } },
+        { n: 19, fm: 20, im: 16, name: { en: 'Fairness towards partner brands and local economic contribution (+)', fr: 'Équité envers les marques partenaires et contribution à l’économie locale (+)' } },
+        { n: 2, fm: 15, im: 16, name: { en: 'Physical climate risks and heat stress', fr: 'Risques climatiques physiques et stress thermique' } },
+        { n: 12, fm: 16, im: 12, name: { en: 'Diversity, inclusion and pay equity', fr: 'Diversité, inclusion et égalité salariale' } },
+        { n: 13, fm: 12, im: 16, name: { en: 'Worker representation and grievance mechanisms', fr: 'Représentation des salariés et mécanismes de réclamation' } },
+        { n: 15, fm: 15, im: 15, name: { en: 'Forced and child labour and factory safety', fr: 'Travail forcé, travail des enfants et sécurité des usines' } },
+        { n: 20, fm: 16, im: 15, name: { en: 'Product safety and seller screening', fr: 'Sécurité des produits et contrôle des vendeurs' } },
+        { n: 22, fm: 10, im: 6, name: { en: 'Business integrity and board accountability', fr: 'Intégrité des affaires et responsabilité du conseil d’administration' } },
+      ],
+      summary: {
+        en: '16 of 22 topics are material, 8 of them on both sides. A score of 20 or more on either axis makes a topic material.',
+        fr: '16 sujets sur 22 sont matériels, dont 8 des deux côtés. Un score de 20 ou plus sur l’un des axes rend un sujet matériel.',
+      },
+      note: {
+        en: 'Topics with the same score are placed side by side. (+) positive impact, (+/−) positive and negative.',
+        fr: 'Les sujets qui ont le même score sont placés côte à côte. (+) impact positif, (+/−) positif et négatif.',
       },
       caption: {
-        en: 'Double materiality looks at each topic from two sides: how the company affects people and the planet, and how the topic affects the company. If it matters on either side, it goes in the report.',
-        fr: 'La double matérialité regarde chaque enjeu sous deux angles : l’effet de l’entreprise sur les gens et la planète, et l’effet de l’enjeu sur l’entreprise. S’il compte d’un côté ou de l’autre, il va dans le rapport.',
+        en: 'Scores are our own student assessment, based on public sources. Not affiliated with Zalando.',
+        fr: 'Les scores sont notre propre évaluation d’étudiants, basée sur des sources publiques. Sans lien avec Zalando.',
       },
     },
     parts: [
