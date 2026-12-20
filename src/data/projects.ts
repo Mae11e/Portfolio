@@ -66,6 +66,7 @@ export interface Project {
   media?: { file?: string; alt: L };
   diagram?: Diagram;
   gallery?: Gallery;
+  disclaimer?: L; // small line under the text (e.g. "not affiliated with…")
 }
 
 // A strip of screens (design mockups, short clips) shown on a project.
@@ -361,8 +362,8 @@ export const projects: Project[] = [
     title: { en: 'IT-Business Alignment: IT Service Desk Diagnosis', fr: 'Alignement IT-Business : diagnostic d’un service desk' },
     context: { en: 'HoGent · Individual assignment · Oct – Dec 2026', fr: 'HoGent · Devoir individuel · oct. – déc. 2026' },
     hook: {
-      en: 'An IT-business alignment diagnosis of a real company’s IT service desk. I went step by step: understand how support really works, map it, link it to what the business needs, then propose a support model and a plan management could actually use.',
-      fr: 'Un diagnostic d’alignement IT-business sur le service desk IT d’une vraie entreprise. J’ai avancé étape par étape : comprendre comment le support fonctionne vraiment, le cartographier, le relier aux besoins de l’entreprise, puis proposer un modèle de support et un plan que la direction peut vraiment utiliser.',
+      en: 'I analysed how a real IT support team handles complex incidents. Based on an interview with a practitioner, I mapped the process in BPMN, linked the issues to business needs and proposed an ITIL-based support model with a phased plan. The company stays anonymous.',
+      fr: 'J’ai analysé la façon dont une vraie équipe de support IT gère les incidents complexes. À partir d’un entretien avec une personne du métier, j’ai modélisé le processus en BPMN, relié les problèmes aux besoins de l’entreprise et proposé un modèle de support basé sur ITIL, avec un plan par étapes. L’entreprise reste anonyme.',
     },
     ai: 'claude',
     diagram: {
@@ -388,8 +389,8 @@ export const projects: Project[] = [
           fr: 'Tout est parti d’une vraie discussion avec les personnes qui font tourner le service desk.',
         },
         summary: {
-          en: 'I prepared and conducted an interview with a stakeholder of the company (kept anonymous) to understand how support really works day to day, before drawing any conclusion.',
-          fr: 'J’ai préparé et mené un entretien avec une partie prenante de l’entreprise (restée anonyme) pour comprendre comment le support fonctionne vraiment au quotidien, avant de tirer la moindre conclusion.',
+          en: 'I prepared and conducted an interview with a practitioner (kept anonymous) to understand how support really works day to day, before drawing any conclusion.',
+          fr: 'J’ai préparé et mené un entretien avec une personne du métier (restée anonyme) pour comprendre comment le support fonctionne vraiment au quotidien, avant de tirer la moindre conclusion.',
         },
         stack: [],
       },
@@ -443,6 +444,10 @@ export const projects: Project[] = [
     hook: {
       en: 'In an international team of four, I worked on a double materiality assessment of Zalando following CSRD logic. It taught me how ESG reporting turns stakeholder views into structured, comparable data.',
       fr: 'Dans une équipe internationale de quatre, j’ai travaillé sur une analyse de double matérialité de Zalando selon la logique de la CSRD. J’y ai appris comment le reporting ESG transforme l’avis des parties prenantes en données structurées et comparables.',
+    },
+    disclaimer: {
+      en: 'Student project based on public sources. Not affiliated with Zalando.',
+      fr: 'Projet étudiant basé sur des sources publiques. Sans lien avec Zalando.',
     },
     diagram: {
       kind: 'matrix',
@@ -516,8 +521,8 @@ export const projects: Project[] = [
     title: { en: 'AI-Assisted Revision Tools', fr: 'Outils de révision assistés par IA' },
     context: { en: 'Personal project · Sep – Dec 2026', fr: 'Projet perso · sept. – déc. 2026' },
     hook: {
-      en: 'I designed a pipeline that turns course slides into quizzes and short animated videos with neutral voices. I defined the requirements and the format, and tested everything on my own studying; the code was generated with Claude Code (Anthropic).',
-      fr: 'J’ai conçu une chaîne qui transforme des slides de cours en QCM et en courtes vidéos animées avec des voix neutres. J’ai défini le besoin et le format, et tout testé sur mes propres révisions ; le code a été généré avec Claude Code (Anthropic).',
+      en: 'I designed a pipeline that turns course slides into quizzes and short animated videos with natural voices. I defined the requirements and the format, and tested everything on my own studying; the code was generated with Claude Code (Anthropic).',
+      fr: 'J’ai conçu une chaîne qui transforme des slides de cours en QCM et en courtes vidéos animées avec des voix naturelles. J’ai défini le besoin et le format, et tout testé sur mes propres révisions ; le code a été généré avec Claude Code (Anthropic).',
     },
     ai: 'claude-code',
     diagram: {

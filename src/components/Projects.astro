@@ -69,6 +69,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                   </ul>
                   {project.ai && <span class="ai-label">{aiLabel(project.ai)}</span>}
                   <p class="hook">{tr(project.hook, lang)}</p>
+                  {project.disclaimer && <p class="disclaimer">{tr(project.disclaimer, lang)}</p>}
                   {project.summary && (
                     <details>
                       <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
@@ -499,6 +500,13 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     color: var(--ink);
     line-height: 1.6;
     max-width: 38rem;
+  }
+
+  .disclaimer {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
   }
 
   /* Logo clipped to the page, with Bidle's Wizy peeking over it */
