@@ -29,6 +29,7 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
       const title = tr(project.title, lang);
       return (
         <article
+          id={project.slug}
           class:list={['card', 'featured', 'reveal', { 'has-logo': project.logo }]}
           style={`--i:${i % 2}`}
           data-categories={project.categories.join(' ')}

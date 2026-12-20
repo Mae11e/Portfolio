@@ -15,3 +15,69 @@ export const header = {
     fr: 'Je cherche un <strong>stage IT à temps partiel (data, BI ou gestion de projet IT)</strong>, de <strong>septembre 2027 à février 2028</strong>, idéalement au Luxembourg. D’ici là : année d’échange à <strong>HoGent</strong>, Gand, Belgique (2026–2027).',
   } as L,
 };
+
+// Annotated chart next to the title: a few things I built, placed on a time axis.
+// Decorative: the curve shows no real figures. `month` is YYYY-MM.
+// `side` puts the label above or below its point; `align` keeps it inside the chart.
+export interface ChartPoint {
+  month: string;
+  title: L;
+  detail: L;
+  href: string;
+  side: 'above' | 'below';
+  align: 'start' | 'center' | 'end';
+}
+
+export const chart = {
+  start: '2024-01',
+  end: '2027-12',
+  points: [
+    {
+      month: '2024-10',
+      title: { en: 'Audit reporting', fr: 'Rapports d’audit' },
+      detail: { en: 'automation · SQL · Python · 2024', fr: 'automatisation · SQL · Python · 2024' },
+      href: '#experience',
+      side: 'below',
+      align: 'start',
+    },
+    {
+      month: '2025-08',
+      title: { en: 'Python plugins for NetBox', fr: 'Plugins Python pour NetBox' },
+      detail: { en: 'data imports · 2025', fr: 'imports de données · 2025' },
+      href: '#experience',
+      side: 'above',
+      align: 'end',
+    },
+    {
+      month: '2026-06',
+      title: { en: 'Semantic model & DAX', fr: 'Modèle sémantique et DAX' },
+      detail: { en: 'last internship · 2026', fr: 'dernier stage · 2026' },
+      href: '#it-ops-dashboard',
+      side: 'below',
+      align: 'start',
+    },
+    {
+      month: '2026-10',
+      title: { en: 'KPIs defined', fr: 'KPI définis' },
+      detail: { en: 'Addee · social media', fr: 'Addee · réseaux sociaux' },
+      href: '#addee',
+      side: 'below',
+      align: 'start',
+    },
+    {
+      month: '2026-12',
+      title: { en: 'Process mapped in BPMN', fr: 'Processus modélisé en BPMN' },
+      detail: { en: 'IT service desk · HoGent', fr: 'service desk IT · HoGent' },
+      href: '#itba-service-desk',
+      side: 'above',
+      align: 'end',
+    },
+  ] as ChartPoint[],
+  next: { month: '2027-09' },
+  legendBuilt: { en: 'what I’ve built', fr: 'ce que j’ai construit' } as L,
+  legendNext: { en: 'next: an internship', fr: 'ensuite : un stage' } as L,
+  label: {
+    en: 'Chart of my path from 2024 to 2027: audit reporting automation in 2024, Python plugins for NetBox in 2025, a semantic model and DAX in 2026, KPIs defined for Addee and a process mapped in BPMN at the end of 2026, then an internship from September 2027.',
+    fr: 'Graphique de mon parcours de 2024 à 2027 : automatisation des rapports d’audit en 2024, plugins Python pour NetBox en 2025, un modèle sémantique et du DAX en 2026, des KPI définis pour Addee et un processus modélisé en BPMN fin 2026, puis un stage à partir de septembre 2027.',
+  } as L,
+};

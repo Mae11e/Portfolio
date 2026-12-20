@@ -1,0 +1,275 @@
+---
+// Annotated line chart beside the title: a few things I built, on a time axis.
+// Decorative: the curve carries no real figures.
+import { chart } from '../data/header';
+import { tr, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const W = 600;
+const H = 460;
+const X0 = 40; // left axis
+const X1 = 580;
+const Y0 = 420; // bottom axis
+
+const toMonths = (m: string) => {
+  const [y, mo] = m.split('-').map(Number);
+  return y * 12 + (mo - 1);
+};
+const m0 = toMonths(chart.start);
+const span = toMonths(chart.end) - m0;
+const x = (m: string) => X0 + ((toMonths(m) - m0) / span) * (X1 - X0);
+
+// The curve rises step by step: each point sits higher than the last.
+const all = [...chart.points.map((p) => p.month), chart.next.month];
+const ys = all.map((_, i) => Math.round(330 - (i / (all.length - 1)) * 270));
+const pts = all.map((m, i) => ({ x: Math.round(x(m)), y: ys[i] }));
+const built = pts.slice(0, -1);
+const next = pts[pts.length - 1];
+const startPt = { x: X0, y: 380 };
+
+const line = [startPt, ...built].map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' ');
+const area = `${line} L${built[built.length - 1].x} ${Y0} L${X0} ${Y0} Z`;
+const future = `M${built[built.length - 1].x} ${built[built.length - 1].y} L${next.x} ${next.y}`;
+
+const years = [];
+for (let y = Number(chart.start.slice(0, 4)); y <= Number(chart.end.slice(0, 4)); y++) years.push(y);
+
+const LEAD = 46; // leader line length, in chart units
+const labels = chart.points.map((p, i) => {
+  const pt = built[i];
+  const ly = p.side === 'above' ? pt.y - LEAD : pt.y + LEAD;
+  return { ...p, pt, ly, left: (pt.x / W) * 100, top: (ly / H) * 100 };
+});
+---
+<figure class="hero-chart" role="img" aria-label={tr(chart.label, lang)}>
+  <figcaption class="legend" aria-hidden="true">
+    <span><i></i>{tr(chart.legendBuilt, lang)}</span>
+    <span><i class="o"></i>{tr(chart.legendNext, lang)}</span>
+  </figcaption>
+  <div class="plot">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="hc-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--accent)" stop-opacity="0.16" />
+          <stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <g class="grid">
+        {[80, 180, 280, 380].map((gy) => <line x1={X0} y1={gy} x2={X1} y2={gy} />)}
+        {years.map((y) => <line x1={x(`${y}-01`)} y1="20" x2={x(`${y}-01`)} y2={Y0} />)}
+      </g>
+      <path class="axis" d={`M${X0} 20 V${Y0} H${X1}`} />
+      <path class="area" d={area} />
+      <path class="trend" d={line} pathLength="1" />
+      <path class="future" d={future} />
+      {labels.map((l) => <path class="leader" d={`M${l.pt.x} ${l.pt.y} V${l.ly}`} />)}
+      {built.map((p, i) => <circle class:list={['pt', { last: i === built.length - 1 }]} cx={p.x} cy={p.y} r="6" style={`--k:${i}`} />)}
+      <circle class="pt next" cx={next.x} cy={next.y} r="7" />
+    </svg>
+    {built.map((p, i) => (
+      <span class="num" style={`left:${(p.x / W) * 100}%;top:${(p.y / H) * 100}%`} aria-hidden="true">{i + 1}</span>
+    ))}
+    <div class="ticks" aria-hidden="true">
+      {years.map((y) => <span style={`left:${(x(`${y}-01`) / W) * 100}%`}>{y}</span>)}
+    </div>
+    {labels.map((l, i) => (
+      <a
+        href={l.href}
+        class:list={['ann', `side-${l.side}`, `align-${l.align}`]}
+        style={`left:${l.left}%;top:${l.top}%;--k:${i}`}
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <b>{tr(l.title, lang)}</b>
+        <span>{tr(l.detail, lang)}</span>
+      </a>
+    ))}
+  </div>
+  <!-- On small screens the labels would overlap: a numbered key replaces them -->
+  <ol class="key" aria-hidden="true">
+    {labels.map((l) => (
+      <li><a href={l.href} tabindex="-1"><b>{tr(l.title, lang)}</b> <span>{tr(l.detail, lang)}</span></a></li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .hero-chart {
+    margin: 0;
+    width: 100%;
+  }
+  .plot {
+    position: relative;
+    aspect-ratio: 600 / 460;
+    margin-bottom: 2rem;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .grid line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .axis { fill: none; stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .area { fill: url(#hc-area); opacity: 0; animation: fade 1s 1.2s ease forwards; }
+  .trend {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.8s 0.4s cubic-bezier(0.5, 0, 0.2, 1) forwards;
+  }
+  .future {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 5 6;
+    opacity: 0;
+    animation: fade 0.6s 2.2s ease forwards;
+    vector-effect: non-scaling-stroke;
+  }
+  .leader { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; animation: fade 0.4s ease forwards; animation-delay: calc(var(--k, 0) * 0.25s + 1s); vector-effect: non-scaling-stroke; }
+  .leader { animation-delay: 1.2s; }
+  .pt {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    animation: fade 0.3s ease forwards;
+    animation-delay: calc(var(--k, 0) * 0.28s + 0.6s);
+  }
+  .pt.last { fill: var(--accent); }
+  .pt.next {
+    stroke-dasharray: 3 3;
+    animation: fade 0.4s 2.5s ease forwards;
+  }
+  .ticks span {
+    position: absolute;
+    top: 91.3%;
+    margin-top: 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--muted);
+    transform: translateX(-50%);
+  }
+  .ann {
+    position: absolute;
+    display: block;
+    width: max-content;
+    white-space: nowrap;
+    padding: 0.2rem 0.45rem;
+    background: var(--bg);
+    text-decoration: none;
+    color: var(--ink);
+    line-height: 1.35;
+    opacity: 0;
+    animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--k, 0) * 0.28s + 1.1s);
+    transition: color 0.2s ease;
+  }
+  /* The label's anchor sits on its leader line's end */
+  .ann.side-above { --ty: -100%; }
+  .ann.side-below { --ty: 0%; }
+  .ann.align-start { --tx: -0.45rem; }
+  .ann.align-center { --tx: -50%; }
+  .ann.align-end { --tx: calc(-100% + 0.45rem); }
+  .ann { transform: translate(var(--tx), var(--ty)); }
+  .ann b {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.86rem;
+  }
+  .ann span {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+  .ann:hover b { color: var(--accent); }
+  .legend {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.4rem;
+    gap: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--muted);
+  }
+  .legend i {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    background: var(--accent);
+    vertical-align: middle;
+    margin-right: 0.35rem;
+  }
+  .legend i.o {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px dashed var(--accent);
+    background: none;
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes rise {
+    from { opacity: 0; translate: 0 6px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  /* Point numbers and key: only on small screens */
+  .num,
+  .key {
+    display: none;
+  }
+  @media (max-width: 720px) {
+    .ann,
+    .leader { display: none; }
+    .plot { margin-bottom: 1.6rem; }
+    .num {
+      display: block;
+      position: absolute;
+      transform: translate(-50%, -165%);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--accent);
+    }
+    .key {
+      display: block;
+      list-style: none;
+      counter-reset: k;
+      margin: 0;
+      padding: 0;
+    }
+    .key li {
+      counter-increment: k;
+      display: flex;
+      gap: 0.6rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 0.85rem;
+    }
+    .key li::before {
+      content: counter(k);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      padding-top: 0.1rem;
+    }
+    .key a { color: var(--ink); text-decoration: none; }
+    .key b { font-weight: 500; }
+    .key span {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+    .legend { justify-content: flex-start; }
+  }
+</style>
