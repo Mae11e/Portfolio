@@ -7,6 +7,9 @@ import { projects, categories, aiNote, type Category, type AiTool } from '../dat
 import { ui, tr, type Lang } from '../i18n/ui';
 import Media from './Media.astro';
 import Diagram from './Diagram.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+const hasFile = (rel: string) => existsSync(join(process.cwd(), 'public', rel));
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -100,12 +103,15 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
 
               <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
               {project.diagram && <Diagram diagram={project.diagram} lang={lang} />}
-              {project.gallery && (
+              {project.gallery && project.gallery.items.some((it) => hasFile(it.file)) && (
                 <figure class="gallery">
                   <div class="shots">
-                    {project.gallery.items.map((it, k) => (
-                      <div class="shot" style={`--k:${k}`}>
-                        {it.kind === 'video' ? (
+                    {project.gallery.items.filter((it) => hasFile(it.file)).map((it, k) => (
+                      <div class:list={['shot', { wide: it.wide }]} style={`--k:${k % 3}`}>
+                        {it.ai && <span class="ai-label small shot-ai">{aiLabel(it.ai)}</span>}
+                        {it.href ? (
+                          <a class="shot-link" href={it.href} target="_blank" rel="noopener" aria-label={`${tr(it.alt, lang)} (Instagram)`}><img src={asset(it.file)} alt="" loading="lazy" /></a>
+                        ) : it.kind === 'video' ? (
                           <video src={asset(it.file)} poster={it.poster && asset(it.poster)} muted loop playsinline preload="none" aria-label={tr(it.alt, lang)} data-autoplay></video>
                         ) : (
                           <img src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" />
@@ -587,6 +593,16 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     border-radius: 14px;
     box-shadow: 0 12px 22px -18px rgba(26, 24, 20, 0.5);
   }
+  .shot-ai {
+    position: absolute;
+    top: -0.5rem;
+    left: 0.5rem;
+    z-index: 1;
+  }
+  .shot-link { display: block; border-radius: 12px; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .shot-link:hover { transform: translateY(-3px); }
+  .shot-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .shot.wide img { height: 300px; max-width: min(640px, 80vw); object-fit: contain; }
   .shot-note {
     position: absolute;
     left: 50%;

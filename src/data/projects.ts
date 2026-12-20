@@ -72,7 +72,8 @@ export interface Project {
 // A strip of screens (design mockups, short clips) shown on a project.
 export interface Gallery {
   caption: L;
-  items: { file: string; kind: 'image' | 'video'; alt: L; poster?: string; note?: L }[];
+  // Items whose file is missing from /public are skipped at build time.
+  items: { file: string; kind: 'image' | 'video'; alt: L; poster?: string; note?: L; ai?: AiTool; href?: string; wide?: boolean }[];
 }
 
 // Domains shown as small labels on each card, and as filters above the grid.
@@ -168,6 +169,16 @@ export const projects: Project[] = [
     },
     logo: { file: 'logo_addee.png', alt: 'Addee logo' },
     website: { url: site.websites.addee, event: 'visit-addee' },
+    gallery: {
+      caption: { en: 'App in development, not yet released · dashboard with demo data', fr: 'App en développement, pas encore sortie · dashboard avec des données de démo' },
+      items: [
+        { file: 'media/addee/addee_app_compteur_journal.png', kind: 'image', alt: { en: 'Addee app mockup with a demo user: smoke-free counter and journal', fr: 'Écran de l’app Addee avec un utilisateur de démo : compteur sans tabac et journal' }, note: { en: 'Counter & journal', fr: 'Compteur et journal' } },
+        { file: 'media/addee/addee_app_plante.png', kind: 'image', alt: { en: 'Addee app with a demo user: the plant screen', fr: 'App Addee avec un utilisateur de démo : l’écran de la plante' }, note: { en: 'Plant screen', fr: 'Écran de la plante' } },
+        { file: 'media/addee/addee_gazette1_couverture.png', kind: 'image', alt: { en: 'Cover of Addee’s Gazette no. 1, an Instagram carousel', fr: 'Couverture de la Gazette n°1 d’Addee, un carrousel Instagram' }, note: { en: 'Gazette no. 1 · cover', fr: 'Gazette n°1 · couverture' }, ai: 'claude', href: 'https://www.instagram.com/p/DfPlEHDiEVF/' },
+        { file: 'media/addee/addee_gazette1_sources.png', kind: 'image', alt: { en: 'Sources slide of Addee’s Gazette no. 1', fr: 'Slide des sources de la Gazette n°1 d’Addee' }, note: { en: 'Gazette no. 1 · sources', fr: 'Gazette n°1 · sources' }, ai: 'claude', href: 'https://www.instagram.com/p/DfPlEHDiEVF/' },
+        { file: 'media/addee/addee_dashboard_demo.png', kind: 'image', wide: true, alt: { en: 'Addee social media dashboard in Excel, filled with demo data', fr: 'Dashboard réseaux sociaux d’Addee dans Excel, rempli avec des données de démo' }, note: { en: 'Dashboard · demo data', fr: 'Dashboard · données de démo' } },
+      ],
+    },
     parts: [
       {
         title: { en: 'Team coordination', fr: 'Coordination de l’équipe' },
@@ -181,6 +192,15 @@ export const projects: Project[] = [
           fr: 'Je coordonne l’équipe, et j’ai construit le Lean Canvas et un pitch deck aux chiffres sourcés.',
         },
         stack: ['Lean Canvas', 'Canva'],
+      },
+      {
+        title: { en: 'App screens', fr: 'Écrans de l’app' },
+        period: { en: '2026 – present', fr: '2026 – aujourd’hui' },
+        hook: {
+          en: 'Team project of 5. I worked on the screen mockups and the front-end (React Native, TypeScript): smoke-free counter, journal and plant screen. In development, not yet released.',
+          fr: 'Projet d’équipe de 5. J’ai travaillé sur les maquettes des écrans et le front-end (React Native, TypeScript) : compteur sans tabac, journal et écran de la plante. En développement, pas encore sortie.',
+        },
+        stack: ['React Native', 'TypeScript'],
       },
       {
         title: { en: 'Measurement & data', fr: 'Mesure et data' },
@@ -203,8 +223,8 @@ export const projects: Project[] = [
           fr: 'Les KPI et le dashboard Excel automatique derrière les contenus Instagram et TikTok d’Addee.',
         },
         summary: {
-          en: 'I own the social media KPIs for Addee. I defined a share-based reach rate as the main metric and built a self-updating Excel dashboard across Instagram and TikTok. Monthly reports explain each post’s goal and results, so the next month’s content is based on data.',
-          fr: 'Je suis responsable des KPI réseaux sociaux d’Addee. J’ai défini un taux de diffusion basé sur les partages comme indicateur principal et construit un dashboard Excel qui se met à jour tout seul, pour Instagram et TikTok. Chaque mois, un bilan explique l’objectif et les résultats de chaque publication, pour que le contenu du mois suivant s’appuie sur les données.',
+          en: 'I own the social media KPIs for Addee. I defined a share-based reach rate as the main metric and built a self-updating Excel dashboard across Instagram and TikTok. Monthly reports explain each post’s goal and results, so the next month’s content is based on data. The dashboard follows each network by month and by theme (Progress, Behind the scenes, News, Health, Struggles, Community).',
+          fr: 'Je suis responsable des KPI réseaux sociaux d’Addee. J’ai défini un taux de diffusion basé sur les partages comme indicateur principal et construit un dashboard Excel qui se met à jour tout seul, pour Instagram et TikTok. Chaque mois, un bilan explique l’objectif et les résultats de chaque publication, pour que le contenu du mois suivant s’appuie sur les données. Le dashboard suit chaque réseau par mois et par thème (Progress, Behind the scenes, News, Health, Struggles, Community).',
         },
         stack: ['Excel', 'CSV', 'Instagram Insights', 'TikTok Analytics'],
       },
