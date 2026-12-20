@@ -346,33 +346,22 @@ export const projects: Project[] = [
     title: { en: 'IT-Business Alignment: IT Service Desk Diagnosis', fr: 'Alignement IT-Business : diagnostic d’un service desk' },
     context: { en: 'HoGent · Individual assignment · Oct – Dec 2026', fr: 'HoGent · Devoir individuel · oct. – déc. 2026' },
     hook: {
-      en: 'I analysed a real IT service desk where complex incidents relied on a single person, and proposed a support model management could actually use, not just a school report.',
-      fr: 'J’ai analysé un vrai service desk IT où les incidents complexes reposaient sur une seule personne, et proposé un modèle de support vraiment utilisable par la direction, pas seulement un rapport d’école.',
+      en: 'An IT-business alignment diagnosis of a real company’s IT service desk. I went step by step: understand how support really works, map it, link it to what the business needs, then propose a support model and a plan management could actually use.',
+      fr: 'Un diagnostic d’alignement IT-business sur le service desk IT d’une vraie entreprise. J’ai avancé étape par étape : comprendre comment le support fonctionne vraiment, le cartographier, le relier aux besoins de l’entreprise, puis proposer un modèle de support et un plan que la direction peut vraiment utiliser.',
     },
     ai: 'claude',
     diagram: {
-      kind: 'compare',
-      lanes: [
-        {
-          name: { en: 'As-Is', fr: 'As-Is' },
-          steps: [
-            { label: { en: 'Complex incident', fr: 'Incident complexe' } },
-            { label: { en: 'Service desk', fr: 'Service desk' } },
-            { label: { en: 'One single person', fr: 'Une seule personne' }, note: { en: 'everything waits here', fr: 'tout attend ici' }, mark: 'pen' },
-          ],
-        },
-        {
-          name: { en: 'To-Be', fr: 'To-Be' },
-          steps: [
-            { label: { en: 'Incident', fr: 'Incident' } },
-            { label: { en: 'Category & priority', fr: 'Catégorie et priorité' }, note: { en: 'ITIL · SLA', fr: 'ITIL · SLA' } },
-            { label: { en: 'Trained service desk', fr: 'Service desk formé' }, note: { en: 'shared knowledge', fr: 'savoir partagé' } },
-          ],
-        },
+      kind: 'flow',
+      steps: [
+        { label: { en: 'Listen', fr: 'Écouter' }, note: { en: 'interview', fr: 'entretien' }, mark: 'pen' },
+        { label: { en: 'Map what really happens', fr: 'Cartographier le réel' }, note: { en: 'BPMN As-Is', fr: 'BPMN As-Is' } },
+        { label: { en: 'Link to the business', fr: 'Relier au business' }, note: { en: 'Business Model Canvas', fr: 'Business Model Canvas' } },
+        { label: { en: 'Propose', fr: 'Proposer' }, note: { en: 'BPMN To-Be · ITIL', fr: 'BPMN To-Be · ITIL' } },
+        { label: { en: 'Plan', fr: 'Planifier' }, note: { en: 'WBS · Gantt · risks', fr: 'WBS · Gantt · risques' } },
       ],
       caption: {
-        en: 'Before, every complex incident waited for the same person. After, incidents are sorted by category and priority, and a trained service desk shares the knowledge.',
-        fr: 'Avant, chaque incident complexe attendait la même personne. Après, les incidents sont triés par catégorie et par priorité, et un service desk formé partage les connaissances.',
+        en: 'My way in: listen first, draw what really happens, link it to what the business needs, and only then propose a change and a plan people can follow.',
+        fr: 'Ma façon de faire : écouter d’abord, dessiner ce qui se passe vraiment, le relier aux besoins de l’entreprise, et seulement ensuite proposer un changement et un plan que l’on peut suivre.',
       },
     },
     parts: [
@@ -384,8 +373,8 @@ export const projects: Project[] = [
           fr: 'Tout est parti d’une vraie discussion avec les personnes qui font tourner le service desk.',
         },
         summary: {
-          en: 'I prepared and conducted an interview with a stakeholder of the company (kept anonymous) to understand how incidents were really handled day to day, where time was lost and who depended on whom.',
-          fr: 'J’ai préparé et mené un entretien avec une partie prenante de l’entreprise (restée anonyme) pour comprendre comment les incidents étaient vraiment traités au quotidien, où le temps se perdait et qui dépendait de qui.',
+          en: 'I prepared and conducted an interview with a stakeholder of the company (kept anonymous) to understand how support really works day to day, before drawing any conclusion.',
+          fr: 'J’ai préparé et mené un entretien avec une partie prenante de l’entreprise (restée anonyme) pour comprendre comment le support fonctionne vraiment au quotidien, avant de tirer la moindre conclusion.',
         },
         stack: [],
       },
@@ -406,12 +395,12 @@ export const projects: Project[] = [
         title: { en: 'Recommendation', fr: 'Recommandation' },
         period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
         hook: {
-          en: 'An ITIL-based support model, starting by training the service desk.',
-          fr: 'Un modèle de support basé sur ITIL, en commençant par former le service desk.',
+          en: 'An ITIL-based support model, rolled out step by step.',
+          fr: 'Un modèle de support basé sur ITIL, déployé par étapes.',
         },
         summary: {
-          en: 'I proposed an ITIL-based support model (incident categories, priorities and SLAs) and chose to start by training the service desk, so that knowledge no longer depended on a single person, followed by a phased rollout.',
-          fr: 'J’ai proposé un modèle de support basé sur ITIL (catégories d’incidents, priorités et SLA) et choisi de commencer par former le service desk, pour que les connaissances ne dépendent plus d’une seule personne, puis de déployer le reste par étapes.',
+          en: 'I proposed an ITIL-based support model (incident categories, priorities and SLAs), chose what to do first and why, and planned a phased rollout.',
+          fr: 'J’ai proposé un modèle de support basé sur ITIL (catégories d’incidents, priorités et SLA), choisi par quoi commencer et pourquoi, et prévu un déploiement par étapes.',
         },
         stack: ['ITIL'],
       },
