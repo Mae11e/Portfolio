@@ -122,8 +122,8 @@ export const projects: Project[] = [
       fr: 'Un dashboard Power BI dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service, réalisé pendant mon dernier stage.',
     },
     summary: {
-      en: 'During my last internship, I designed and built a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I wrote the DAX measures, cross-checked the results and documented where the approach reached its limits, recommending a more robust implementation.',
-      fr: 'Pendant mon dernier stage, j’ai conçu et construit un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai écrit les mesures DAX, vérifié les résultats et documenté les limites de l’approche, en recommandant une mise en œuvre plus robuste.',
+      en: 'During my last internship, I designed and built a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I reworked the semantic model, wrote most of the DAX measures, checked the results with the people I was delivering to and documented the limits of the data.',
+      fr: 'Pendant mon dernier stage, j’ai conçu et construit un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai retravaillé le modèle sémantique, écrit la plupart des mesures DAX, vérifié les résultats avec les personnes à qui je livrais le dashboard et documenté les limites des données.',
     },
     diagram: {
       kind: 'flow',
@@ -144,8 +144,8 @@ export const projects: Project[] = [
         title: { en: 'Semantic model', fr: 'Modèle sémantique' },
         period: { en: '2026', fr: '2026' },
         hook: {
-          en: 'The data model behind the dashboard.',
-          fr: 'Le modèle de données derrière le dashboard.',
+          en: 'I started from an existing model and reworked it into my own, cleaning it up so the dashboard rests on a clean base.',
+          fr: 'Je suis partie d’un modèle existant et je l’ai retravaillé pour en faire le mien, en le nettoyant pour que le dashboard repose sur une base propre.',
         },
         stack: ['Microsoft Fabric', 'SQL'],
       },
@@ -153,8 +153,8 @@ export const projects: Project[] = [
         title: { en: 'DAX measures', fr: 'Mesures DAX' },
         period: { en: '2026', fr: '2026' },
         hook: {
-          en: 'The measures behind each indicator.',
-          fr: 'Les mesures derrière chaque indicateur.',
+          en: 'Most of the measures did not exist yet: I wrote most of them and redid others.',
+          fr: 'La plupart des mesures n’existaient pas encore : j’en ai écrit la majorité et refait d’autres.',
         },
         stack: ['DAX'],
       },
@@ -162,8 +162,8 @@ export const projects: Project[] = [
         title: { en: 'Business dashboard', fr: 'Dashboard métier' },
         period: { en: '2026', fr: '2026' },
         hook: {
-          en: 'Several pages designed for the people who use them.',
-          fr: 'Plusieurs pages pensées pour les personnes qui les utilisent.',
+          en: 'I built the pages in Power BI for the people I was delivering the dashboard to.',
+          fr: 'J’ai construit les pages dans Power BI pour les personnes à qui je livrais le dashboard.',
         },
         stack: ['Power BI'],
       },
@@ -171,8 +171,8 @@ export const projects: Project[] = [
         title: { en: 'Checks & limits', fr: 'Vérifications et limites' },
         period: { en: '2026', fr: '2026' },
         hook: {
-          en: 'Results cross-checked, limits documented, a more robust approach recommended.',
-          fr: 'Résultats vérifiés, limites documentées, une approche plus robuste recommandée.',
+          en: 'I checked the results with those same people and documented the limits: incomplete data, heavy calculations, and some data that can’t easily be combined.',
+          fr: 'J’ai vérifié les résultats avec ces mêmes personnes et documenté les limites : données incomplètes, calculs lourds, et certaines données difficiles à croiser.',
         },
         stack: [],
       },
