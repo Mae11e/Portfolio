@@ -8,7 +8,7 @@ interface Props { diagram: Diagram; lang: Lang }
 const { diagram, lang } = Astro.props;
 const heading = { en: 'In one picture', fr: 'En un schéma' };
 const checked = { en: 'checked', fr: 'vérifié' };
-const lanesLong = (diagram.kind === 'flow' && diagram.steps.length > 4);
+const lanesLong = (diagram.kind === 'flow' && diagram.steps.length > 4) || diagram.kind === 'model';
 const lanes: { name?: string; steps: DiagramStep[] }[] =
   diagram.kind === 'flow' ? [{ steps: diagram.steps }] : diagram.kind === 'compare' ? diagram.lanes.map((l) => ({ name: tr(l.name, lang), steps: l.steps })) : [];
 ---
@@ -39,6 +39,37 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
         </ol>
       </div>
     ))}
+
+    {diagram.kind === 'model' && (
+      <div class="model">
+        {diagram.before && <p class="model-before">{tr(diagram.before, lang)}</p>}
+        <div class="erd" data-links={JSON.stringify(diagram.links)}>
+          <svg class="erd-lines" aria-hidden="true"></svg>
+          {diagram.entities.map((e, i) => (
+            <div class:list={['entity', e.mark && `mark-${e.mark}`]} data-id={e.id} style={`grid-area:${e.id};--s:${i}`}>
+              <span class="entity-name">{e.name}</span>
+              {e.cols && (
+                <ul class="entity-cols">
+                  {e.cols.map((c) => <li>{c}</li>)}
+                </ul>
+              )}
+              {e.note && <span class="entity-note">{tr(e.note, lang)}</span>}
+              {e.mark === 'pen' && (
+                <svg class="pen-ring" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+                  <path pathLength="1" d="M12 34 C 6 12, 70 2, 92 20 C 104 36, 72 58, 40 56 C 12 54, 0 40, 14 22 C 20 15, 30 10, 42 9" />
+                </svg>
+              )}
+            </div>
+          ))}
+        </div>
+        <ul class="sr-only">
+          {diagram.links.map((l) => {
+            const n = (id: string) => diagram.entities.find((e) => e.id === id)?.name;
+            return <li>{n(l.from)} {l.fromCard} → {l.toCard} {n(l.to)}</li>;
+          })}
+        </ul>
+      </div>
+    )}
 
     {diagram.kind === 'matrix' && (
       <div class="matrix">
@@ -233,6 +264,108 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
     border-color: var(--accent);
   }
 
+  /* Entity diagram */
+  .model-before {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.64rem;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+  }
+  .erd {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      '. roomtype .'
+      'room . rate'
+      '. bookingroom .'
+      '. booking .';
+    gap: 2.6rem 1.5rem;
+    justify-items: center;
+    align-items: center;
+  }
+  .erd-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .erd-lines :global(line) {
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+  .erd-lines :global(text) {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    fill: var(--accent);
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .entity {
+    position: relative;
+    z-index: 1;
+    min-width: 9.5rem;
+    background: var(--card);
+    border: 1.3px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: 2px 2px 0 var(--line);
+    overflow: visible;
+  }
+  .entity-name {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--bg);
+    background: var(--ink);
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px 4px 0 0;
+  }
+  .entity-cols {
+    list-style: none;
+    padding: 0.35rem 0.6rem 0.4rem;
+  }
+  .entity-cols li {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.64rem;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .entity-note {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    font-style: italic;
+    color: var(--muted);
+    padding: 0.3rem 0.6rem 0.45rem;
+    max-width: 13rem;
+  }
+  .entity-cols + .entity-note {
+    padding-top: 0;
+  }
+  .entity.mark-pen { border-color: var(--accent); }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  :global(html.js) .entity {
+    opacity: 0;
+    translate: 0 6px;
+    transition: opacity 0.5s ease, translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--s, 0) * 140ms + 150ms);
+  }
+  :global(html.js) .diagram.drawn .entity { opacity: 1; translate: none; }
+  :global(html.js) .erd-lines { opacity: 0; transition: opacity 0.6s ease 0.9s; }
+  :global(html.js) .diagram.drawn .erd-lines { opacity: 1; }
+
   /* Matrix (double materiality) */
   .matrix {
     display: grid;
@@ -308,6 +441,16 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
     }
   }
   @media (max-width: 640px) {
+    .erd {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'roomtype roomtype'
+        'room rate'
+        'bookingroom bookingroom'
+        'booking booking';
+      gap: 2.6rem 0.8rem;
+    }
+    .entity { min-width: 0; max-width: 100%; }
     .lane { grid-template-columns: minmax(0, 1fr); }
     .lane-name { justify-self: start; }
     .flow {
@@ -335,6 +478,51 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
 </style>
 
 <script>
+  // Entity diagrams: draw a line between linked boxes, with the cardinality at each end.
+  const NS = 'http://www.w3.org/2000/svg';
+  type Box = { left: number; top: number; width: number; height: number };
+  const edge = (r: Box, tx: number, ty: number) => {
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const dx = tx - cx, dy = ty - cy;
+    const k = 1 / Math.max(Math.abs(dx) / (r.width / 2), Math.abs(dy) / (r.height / 2));
+    return { x: cx + dx * k, y: cy + dy * k };
+  };
+  // Offsets ignore the entrance animation, so lines land on the final boxes.
+  const box = (el: HTMLElement): Box => ({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight });
+  document.querySelectorAll<HTMLElement>('.erd').forEach((erd) => {
+    const svg = erd.querySelector('svg')!;
+    const links = JSON.parse(erd.dataset.links || '[]') as { from: string; to: string; fromCard: string; toCard: string }[];
+    const draw = () => {
+      if (!erd.offsetWidth) return;
+      svg.replaceChildren();
+      for (const l of links) {
+        const a = box(erd.querySelector<HTMLElement>(`[data-id="${l.from}"]`)!);
+        const b = box(erd.querySelector<HTMLElement>(`[data-id="${l.to}"]`)!);
+        const p = edge(a, b.left + b.width / 2, b.top + b.height / 2);
+        const q = edge(b, a.left + a.width / 2, a.top + a.height / 2);
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', String(p.x)); line.setAttribute('y1', String(p.y));
+        line.setAttribute('x2', String(q.x)); line.setAttribute('y2', String(q.y));
+        svg.append(line);
+        const len = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+        const ux = (q.x - p.x) / len, uy = (q.y - p.y) / len;
+        const along = Math.min(18, len / 3);
+        const put = (x: number, y: number, t: string) => {
+          const tx = document.createElementNS(NS, 'text');
+          tx.setAttribute('x', String(x - uy * 11));
+          tx.setAttribute('y', String(y + ux * 11 + 3.5));
+          tx.setAttribute('text-anchor', 'middle');
+          tx.textContent = t;
+          svg.append(tx);
+        };
+        put(p.x + ux * along, p.y + uy * along, l.fromCard);
+        put(q.x - ux * along, q.y - uy * along, l.toCard);
+      }
+    };
+    new ResizeObserver(draw).observe(erd);
+    draw();
+  });
+
   // Draw each diagram when it scrolls into view (or right away if motion is reduced).
   const diagrams = document.querySelectorAll<HTMLElement>('.diagram');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

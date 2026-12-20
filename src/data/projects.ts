@@ -49,6 +49,14 @@ export interface DiagramStep {
 export type Diagram =
   | { kind: 'flow'; steps: DiagramStep[]; caption: L }
   | { kind: 'compare'; lanes: { name: L; steps: DiagramStep[] }[]; caption: L }
+  | {
+      // Small entity diagram (after a refactoring); links are drawn between the boxes
+      kind: 'model';
+      before?: L;
+      entities: { id: string; name: string; cols?: string[]; note?: L; mark?: 'pen' }[];
+      links: { from: string; to: string; fromCard: string; toCard: string }[];
+      caption: L;
+    }
   | { kind: 'matrix'; x: L; y: L; cells: { both: L; impact: L; financial: L; none: L }; caption: L };
 
 export interface Project {
@@ -321,19 +329,21 @@ export const projects: Project[] = [
     // Redrawn diagrams only: no screenshots, logo, photos or client name.
     diagram: [
       {
-        kind: 'compare',
-        lanes: [
-          {
-            name: { en: 'Before', fr: 'Avant' },
-            steps: [{ label: { en: 'Room', fr: 'Room' }, note: { en: 'room attributes', fr: 'attributs de la chambre' } }],
-          },
-          {
-            name: { en: 'After', fr: 'Après' },
-            steps: [
-              { label: { en: 'RoomType', fr: 'RoomType' }, note: { en: 'room attributes', fr: 'attributs de la chambre' }, mark: 'pen' },
-              { label: { en: 'Room', fr: 'Room' }, note: { en: 'a physical room', fr: 'une chambre physique' } },
-            ],
-          },
+        kind: 'model',
+        before: { en: 'Before: the room attributes sat on each Room.', fr: 'Avant : les attributs étaient sur chaque Room.' },
+        entities: [
+          { id: 'roomtype', name: 'RoomType', note: { en: 'room attributes', fr: 'attributs de la chambre' }, mark: 'pen' },
+          { id: 'room', name: 'Room', cols: ['RoomNumber'] },
+          { id: 'rate', name: 'Rate', cols: ['Name', 'PricePerNight', 'MinNights', 'CancellationPolicy'] },
+          { id: 'bookingroom', name: 'BookingRoom', cols: ['PricePerNight', 'RateName', 'CancellationPolicy'], note: { en: 'copied from the Rate at booking time', fr: 'copiés du Rate au moment de la réservation' } },
+          { id: 'booking', name: 'Booking' },
+        ],
+        links: [
+          { from: 'roomtype', to: 'room', fromCard: '1', toCard: '0..n' },
+          { from: 'roomtype', to: 'rate', fromCard: '1', toCard: '0..n' },
+          { from: 'room', to: 'bookingroom', fromCard: '1', toCard: '0..n' },
+          { from: 'rate', to: 'bookingroom', fromCard: '1', toCard: '0..n' },
+          { from: 'booking', to: 'bookingroom', fromCard: '1', toCard: '1..n' },
         ],
         caption: {
           en: 'Data model refactoring: room attributes moved to room types through a data-preserving migration.',
