@@ -7,15 +7,15 @@ const { lang } = Astro.props;
 
 type Stop =
   | { kind: 'work'; start: string; period: string; title: string; org: string; hook: string; summary: string; parts: { title: string; period: string; stack: string[] }[] }
-  | { kind: 'education'; start: string; period: string; title: string; org: string }
+  | { kind: 'education'; start: string; period: string; title: string; org: string; text?: string; topics: string[] }
   | { kind: 'next'; start: string; period: string; title: string; text: string };
 
-// One horizontal timeline, oldest on the left, "what's next" at the end.
+// One horizontal timeline, most recent first: "what's next" on the left, then back in time.
 const stops: Stop[] = [
   ...experience.map((e) => ({ kind: 'work' as const, start: e.start, period: tr(e.period, lang), title: tr(e.role, lang), org: e.organisation, hook: tr(e.hook, lang), summary: tr(e.summary, lang), parts: e.parts.map((pt) => ({ title: tr(pt.title, lang), period: tr(pt.period, lang), stack: pt.stack })) })),
-  ...education.filter((e) => !e.spansTimeline).map((e) => ({ kind: 'education' as const, start: e.start, period: tr(e.period, lang), title: tr(e.programme, lang), org: tr(e.school, lang) })),
+  ...education.filter((e) => !e.spansTimeline).map((e) => ({ kind: 'education' as const, start: e.start, period: tr(e.period, lang), title: tr(e.programme, lang), org: tr(e.school, lang), text: e.text && tr(e.text, lang), topics: (e.topics ?? []).map((tp) => tr(tp, lang)) })),
   { kind: 'next' as const, start: nextStep.start, period: tr(nextStep.period, lang), title: tr(nextStep.title, lang), text: tr(nextStep.text, lang) },
-].sort((a, b) => a.start.localeCompare(b.start));
+].sort((a, b) => b.start.localeCompare(a.start));
 
 // Long programmes run under the whole timeline instead of being a single stop.
 const bands = education.filter((e) => e.spansTimeline);
@@ -80,6 +80,12 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
                 </details>
               </>
             )}
+            {stop.kind === 'education' && stop.text && <p class="hook">{stop.text}</p>}
+            {stop.kind === 'education' && stop.topics.length > 0 && (
+              <div class="tech-tags">
+                {stop.topics.map((tp) => <span>{tp}</span>)}
+              </div>
+            )}
             {stop.kind === 'next' && (
               <>
                 <p class="hook">{stop.text}</p>
@@ -131,10 +137,8 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
     window.addEventListener('resize', update);
     update();
 
-    let touched = false;
     buttons?.forEach((b) =>
       b.addEventListener('click', () => {
-        touched = true;
         viewport.scrollBy({ left: Number(b.dataset.dir) * step(), behavior: reduce ? 'auto' : 'smooth' });
       })
     );
@@ -154,7 +158,6 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
       cancelAnimationFrame(glide);
       dragging = true;
       moved = false;
-      touched = true;
       startX = lastX = e.clientX;
       lastT = performance.now();
       velocity = 0;
@@ -195,25 +198,14 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
         moved = false;
       }
     }, true);
-    viewport.addEventListener('wheel', () => (touched = true), { passive: true });
-    viewport.addEventListener('touchstart', () => (touched = true), { passive: true });
 
-    // When the timeline first comes into view: draw it, then glide to the most recent stops.
+    // When the timeline first comes into view: draw it. It starts on the left,
+    // where the most recent stops are, so there is nothing to scroll to.
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries[0].isIntersecting) return;
         section.classList.add('in-view');
         io.disconnect();
-        if (!reduce && window.innerWidth > 640) {
-          setTimeout(() => {
-            if (touched) return;
-            // Show the last three stops in full (most recent experience + what's next).
-            const all = viewport.querySelectorAll<HTMLElement>('.stop');
-            const target = all[Math.max(0, all.length - 3)];
-            const left = target ? target.offsetLeft - 24 : max();
-            viewport.scrollTo({ left: Math.min(left, max()), behavior: 'smooth' });
-          }, 1400);
-        }
       },
       { threshold: 0.35 }
     );

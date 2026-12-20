@@ -45,6 +45,7 @@ const labels = chart.points.map((p, i) => {
 ---
 <figure class="hero-chart" role="img" aria-label={tr(chart.label, lang)}>
   <figcaption class="legend" aria-hidden="true">
+    <span class="caveat">{tr(chart.caveat, lang)}</span>
     <span><i></i>{tr(chart.legendBuilt, lang)}</span>
     <span><i class="o"></i>{tr(chart.legendNext, lang)}</span>
   </figcaption>
@@ -57,7 +58,6 @@ const labels = chart.points.map((p, i) => {
         </linearGradient>
       </defs>
       <g class="grid">
-        {[80, 180, 280, 380].map((gy) => <line x1={X0} y1={gy} x2={X1} y2={gy} />)}
         {years.map((y) => <line x1={x(`${y}-01`)} y1="20" x2={x(`${y}-01`)} y2={Y0} />)}
       </g>
       <path class="axis" d={`M${X0} 20 V${Y0} H${X1}`} />
@@ -197,11 +197,17 @@ const labels = chart.points.map((p, i) => {
   .legend {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
     margin-bottom: 0.4rem;
-    gap: 1rem;
+    gap: 0.3rem 1rem;
     font-family: 'DM Mono', monospace;
     font-size: 0.66rem;
     color: var(--muted);
+  }
+  .caveat {
+    flex-basis: 100%;
+    text-align: right;
+    color: var(--ink);
   }
   .legend i {
     display: inline-block;
@@ -271,5 +277,6 @@ const labels = chart.points.map((p, i) => {
       color: var(--muted);
     }
     .legend { justify-content: flex-start; }
+    .caveat { text-align: left; }
   }
 </style>

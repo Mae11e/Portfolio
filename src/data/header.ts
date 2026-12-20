@@ -76,6 +76,8 @@ export const chart = {
   next: { month: '2027-09' },
   legendBuilt: { en: 'what I’ve built', fr: 'ce que j’ai construit' } as L,
   legendNext: { en: 'next: an internship', fr: 'ensuite : un stage' } as L,
+  // The curve is decorative: its height measures nothing.
+  caveat: { en: 'My path so far, not a metric', fr: 'Mon parcours, pas un indicateur' } as L,
   label: {
     en: 'Chart of my path from 2024 to 2027: audit reporting automation in 2024, Python plugins for NetBox in 2025, a semantic model and DAX in 2026, KPIs defined for Addee and a process mapped in BPMN at the end of 2026, then an internship from September 2027.',
     fr: 'Graphique de mon parcours de 2024 à 2027 : automatisation des rapports d’audit en 2024, plugins Python pour NetBox en 2025, un modèle sémantique et du DAX en 2026, des KPI définis pour Addee et un processus modélisé en BPMN fin 2026, puis un stage à partir de septembre 2027.',

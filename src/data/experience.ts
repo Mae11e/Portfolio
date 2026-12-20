@@ -27,6 +27,9 @@ export interface EducationItem {
   period: L;
   school: L;
   programme: L;
+  // Optional short line and topics shown on the card
+  text?: L;
+  topics?: L[];
   // true = shown as a bar under the whole timeline (long programme)
   spansTimeline?: boolean;
 }
@@ -101,6 +104,18 @@ export const education: EducationItem[] = [
     period: { en: 'Sep 2026 – Jun 2027', fr: 'sept. 2026 – juin 2027' },
     school: { en: 'HoGent · Ghent, Belgium', fr: 'HoGent · Gand, Belgique' },
     programme: { en: 'Applied Information Technology (Exchange Year)', fr: 'Applied Information Technology (année d’échange)' },
+    text: {
+      en: 'Learning how IT and business fit together, from process mapping to IT service management.',
+      fr: 'J’apprends comment l’IT et le business s’articulent, de la modélisation des processus à la gestion des services IT.',
+    },
+    topics: [
+      { en: 'BPMN', fr: 'BPMN' },
+      { en: 'IT-business alignment', fr: 'Alignement IT-business' },
+      { en: 'ITIL', fr: 'ITIL' },
+      { en: 'ERP', fr: 'ERP' },
+      { en: 'Scrum', fr: 'Scrum' },
+      { en: 'C# / .NET', fr: 'C# / .NET' },
+    ],
   },
   {
     start: '2023-10',

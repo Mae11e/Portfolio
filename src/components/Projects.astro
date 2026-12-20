@@ -28,8 +28,6 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     <span class="sec-mark" aria-hidden="true">01</span>
     <h2 class="section-title">{tr(ui.nav.projects, lang)}</h2>
   </div>
-  <p class="ai-note reveal">{tr(aiNote, lang)}</p>
-
   <div class="binder reveal">
     <div class="dividers" role="group" aria-label={tr(filterLabel, lang)}>
       <button type="button" class="filter active" data-filter="all" aria-pressed="true">{tr(allLabel, lang)} <span>{projects.length}</span></button>
@@ -108,7 +106,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                   <div class="shots">
                     {project.gallery.items.filter((it) => hasFile(it.file) && !it.wide).map((it, k) => (
                       <div class:list={['shot', { wide: it.wide }]} style={`--k:${k % 3}`}>
-                        {it.ai && <span class="ai-label small shot-ai">{aiLabel(it.ai)}</span>}
+                        {it.ai && !project.ai && <span class="ai-label small shot-ai">{aiLabel(it.ai)}</span>}
                         {it.href ? (
                           <a class="shot-link" href={it.href} target="_blank" rel="noopener" aria-label={`${tr(it.alt, lang)} (Instagram)`}><img class="flat" src={asset(it.file)} alt="" loading="lazy" /></a>
                         ) : it.kind === 'video' ? (
@@ -143,7 +141,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                       <span class="part-period">{tr(part.period, lang)}</span>
                     </div>
                     <h4>{tr(part.title, lang)}</h4>
-                    {part.ai && <span class="ai-label small">{aiLabel(part.ai)}</span>}
+                    {part.ai && !project.ai && <span class="ai-label small">{aiLabel(part.ai)}</span>}
                     <p class="part-hook">{tr(part.hook, lang)}</p>
                     {part.stack.length > 0 && (
                       <div class="tech-tags">
@@ -165,6 +163,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
       </div>
     </div>
   </div>
+  <p class="ai-note reveal">{tr(aiNote, lang)}</p>
 </section>
 
 <script>
@@ -285,7 +284,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     font-size: 0.85rem;
     color: var(--muted);
     line-height: 1.6;
-    margin: 0 0 2.5rem;
+    margin: 2.5rem 0 0;
     max-width: 720px;
   }
 
@@ -294,6 +293,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
+    margin-top: 2rem; /* room for the rings, now that the AI note sits at the end */
   }
   .page {
     grid-column: 1;
