@@ -31,7 +31,14 @@ const site = 'https://mae11e.github.io';
   <div class="scroll-progress" aria-hidden="true"></div>
   <slot />
   <script>
+    import Lenis from 'lenis';
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Smooth scrolling (skipped when the visitor prefers reduced motion).
+    // Anchor links glide too.
+    if (!reduce) {
+      new Lenis({ autoRaf: true, lerp: 0.1, anchors: true });
+    }
 
     // Reveal elements with .reveal when they scroll into view (once).
     const revealed = document.querySelectorAll('.reveal');
@@ -79,6 +86,37 @@ const site = 'https://mae11e.github.io';
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
+  /* Lenis takes over smooth scrolling when it runs */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: clip; }
+
+  /* Button label that rolls up on hover (the copy comes from data-text) */
+  .roll {
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+    vertical-align: top;
+    line-height: 1.35;
+  }
+  .roll > span {
+    display: inline-block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .roll::after {
+    content: attr(data-text) / '';
+    position: absolute;
+    left: 0;
+    top: 100%;
+    white-space: nowrap;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  a:hover .roll > span,
+  a:hover .roll::after,
+  a:focus-visible .roll > span,
+  a:focus-visible .roll::after {
+    transform: translateY(-100%);
+  }
 
   body {
     background: var(--bg);

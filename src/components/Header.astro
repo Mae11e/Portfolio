@@ -5,11 +5,29 @@ import { header } from '../data/header';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+
+// Title split into words, so each word can slide up from behind a mask on load.
+let n = 0;
+const segments = [
+  { text: tr(header.titleStart, lang), highlight: false },
+  { text: tr(header.highlight, lang), highlight: true },
+  { text: tr(header.titleEnd, lang), highlight: false },
+].map((seg) => ({
+  ...seg,
+  parts: seg.text.split(/(\s+)/).filter(Boolean).map((t) => (/^\s+$/.test(t) ? { space: true, t } : { space: false, t, i: n++ })),
+}));
+const cvLabel = tr(ui.downloadCv, lang);
+const projectsLabel = tr(ui.nav.projects, lang);
 ---
 <header id="home" class="header">
   <div class="header-inner">
     <p class="eyebrow enter" style="--d:0">Maëlle Mohr</p>
-    <h1 class="enter" style="--d:1">{tr(header.titleStart, lang)}<span class="highlight">{tr(header.highlight, lang)}</span>{tr(header.titleEnd, lang)}</h1>
+    <h1>
+      {segments.map((seg) => {
+        const words = seg.parts.map((p) => (p.space ? ' ' : <span class="w"><span style={`--w:${p.i}`}>{p.t}</span></span>));
+        return seg.highlight ? <span class="highlight">{words}</span> : words;
+      })}
+    </h1>
     <p class="bio enter" style="--d:2">{tr(header.bio, lang)}</p>
 
     <div class="next-steps enter" style="--d:3">
@@ -18,9 +36,9 @@ const { lang } = Astro.props;
     </div>
 
     <div class="links enter" style="--d:4">
-      <a href="https://www.linkedin.com/in/maëlle-mohr-8aa1442a3/" target="_blank" rel="noopener" class="link">LinkedIn</a>
-      <a href="#projects" class="link">{tr(ui.nav.projects, lang)}</a>
-      <a href={asset('Maelle_Resume.pdf')} download="Maelle_Mohr_Resume.pdf" class="link link-primary" data-goatcounter-click="download-cv" data-goatcounter-title="Download CV">{tr(ui.downloadCv, lang)} <span class="arrow" aria-hidden="true">↓</span></a>
+      <a href="https://www.linkedin.com/in/maëlle-mohr-8aa1442a3/" target="_blank" rel="noopener" class="link"><span class="roll" data-text="LinkedIn"><span>LinkedIn</span></span></a>
+      <a href="#projects" class="link"><span class="roll" data-text={projectsLabel}><span>{projectsLabel}</span></span></a>
+      <a href={asset('Maelle_Resume.pdf')} download="Maelle_Mohr_Resume.pdf" class="link link-primary" data-goatcounter-click="download-cv" data-goatcounter-title="Download CV"><span class="roll" data-text={cvLabel}><span>{cvLabel}</span></span> <span class="arrow" aria-hidden="true">↓</span></a>
       {lang === 'fr' && <span class="cv-note">{tr(ui.cvNote, lang)}</span>}
     </div>
   </div>
@@ -46,7 +64,7 @@ const { lang } = Astro.props;
     line-height: 1.25;
     margin: 0 0 1.5rem;
   }
-  h1 span {
+  h1 .highlight {
     color: var(--accent);
   }
   /* Highlighter stroke drawn behind "business-oriented" */
@@ -55,11 +73,28 @@ const { lang } = Astro.props;
     background-repeat: no-repeat;
     background-position: 0 88%;
     background-size: 100% 0.35em;
-    animation: highlight 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.9s both;
+    animation: highlight 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both;
   }
   @keyframes highlight {
     from { background-size: 0% 0.35em; }
     to   { background-size: 100% 0.35em; }
+  }
+  /* Title: each word slides up from behind a mask, one after another */
+  .w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .w > span {
+    display: inline-block;
+    animation: wordUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--w, 0) * 45ms + 180ms);
+  }
+  @keyframes wordUp {
+    from { transform: translateY(105%); }
+    to   { transform: none; }
   }
   /* Staggered entrance on load */
   .enter {

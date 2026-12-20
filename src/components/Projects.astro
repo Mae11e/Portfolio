@@ -59,7 +59,9 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
                   rel="noopener"
                   data-goatcounter-click={project.website.event}
                   data-goatcounter-title={tr(ui.visitWebsite, 'en') + ': ' + tr(project.title, 'en')}
-                >{tr(ui.visitWebsite, lang)} <span aria-hidden="true">↗</span></a>
+                >
+                  <span class="roll" data-text={tr(ui.visitWebsite, lang)}><span>{tr(ui.visitWebsite, lang)}</span></span> <span class="arrow" aria-hidden="true">↗</span>
+                </a>
               )}
             </div>
             {project.logo && (
@@ -409,10 +411,10 @@ const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).
     background: var(--accent);
     color: var(--bg);
   }
-  .visit-link span {
+  .visit-link .arrow {
     transition: transform 0.2s ease;
   }
-  .visit-link:hover span {
+  .visit-link:hover .arrow {
     transform: translate(2px, -2px);
   }
 

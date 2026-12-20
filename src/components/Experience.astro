@@ -73,7 +73,7 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
             {stop.kind === 'next' && (
               <>
                 <p class="hook">{stop.text}</p>
-                <a class="next-link" href="#contact">{tr(ui.experience.letsTalk, lang)}</a>
+                <a class="next-link" href="#contact"><span class="roll" data-text={tr(ui.experience.letsTalk, lang)}><span>{tr(ui.experience.letsTalk, lang)}</span></span></a>
               </>
             )}
           </article>
@@ -130,16 +130,24 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
     );
 
     // Drag to scroll with a mouse (touch already scrolls natively).
+    // On release, the timeline keeps gliding with the drag's momentum, then snaps.
     let dragging = false;
     let moved = false;
     let startX = 0;
     let startLeft = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let velocity = 0; // px per ms
+    let glide = 0;
     viewport.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse' || (e.target as HTMLElement).closest('summary, a, button')) return;
+      cancelAnimationFrame(glide);
       dragging = true;
       moved = false;
       touched = true;
-      startX = e.clientX;
+      startX = lastX = e.clientX;
+      lastT = performance.now();
+      velocity = 0;
       startLeft = viewport.scrollLeft;
       viewport.classList.add('dragging');
     });
@@ -148,11 +156,28 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
       const dx = e.clientX - startX;
       if (Math.abs(dx) > 3) moved = true;
       viewport.scrollLeft = startLeft - dx;
+      const now = performance.now();
+      const dt = now - lastT;
+      if (dt > 0) velocity = 0.8 * ((e.clientX - lastX) / dt) + 0.2 * velocity;
+      lastX = e.clientX;
+      lastT = now;
     });
     window.addEventListener('pointerup', () => {
       if (!dragging) return;
       dragging = false;
-      viewport.classList.remove('dragging');
+      // A pause before letting go means no throw.
+      if (reduce || performance.now() - lastT > 80 || Math.abs(velocity) < 0.05) {
+        viewport.classList.remove('dragging');
+        return;
+      }
+      let v = velocity * 16; // px per frame
+      const step = () => {
+        viewport.scrollLeft -= v;
+        v *= 0.92;
+        if (Math.abs(v) > 0.5) glide = requestAnimationFrame(step);
+        else viewport.classList.remove('dragging');
+      };
+      glide = requestAnimationFrame(step);
     });
     viewport.addEventListener('click', (e) => {
       if (moved) {
@@ -584,9 +609,6 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
     color: var(--accent);
     text-decoration: none;
     border-bottom: 1px solid var(--accent);
-  }
-  .next-link:hover {
-    letter-spacing: 0.02em;
   }
 
   details {
