@@ -163,6 +163,9 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
       linear-gradient(var(--ink), var(--ink)) left center / calc(100% - 4px) 1.3px no-repeat,
       conic-gradient(from 225deg at 100% 50%, var(--ink) 0 90deg, transparent 0) right center / 6px 8px no-repeat;
   }
+  .step:only-child {
+    flex: 0 1 calc(50% - var(--gap) / 2);
+  }
   .step-label {
     font-family: 'DM Sans', sans-serif;
     font-weight: 500;

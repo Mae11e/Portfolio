@@ -64,7 +64,7 @@ export interface Project {
   mascot?: string; // decorative illustration peeking over the card
   website?: { url: string; event: string };
   media?: { file?: string; alt: L };
-  diagram?: Diagram;
+  diagram?: Diagram | Diagram[];
   gallery?: Gallery;
   disclaimer?: L; // small line under the text (e.g. "not affiliated with…")
 }
@@ -318,6 +318,43 @@ export const projects: Project[] = [
       en: 'A booking platform and admin back-office for a boutique guesthouse, built and released to production by a team of six developers, with ops and a business analyst. I worked on the code and led one sprint.',
       fr: 'Une plateforme de réservation et un back-office pour une maison d’hôtes, développés et mis en production par une équipe de six développeurs, avec des ops et une business analyst. J’ai travaillé sur le code et mené un sprint.',
     },
+    // Redrawn diagrams only: no screenshots, logo, photos or client name.
+    diagram: [
+      {
+        kind: 'compare',
+        lanes: [
+          {
+            name: { en: 'Before', fr: 'Avant' },
+            steps: [{ label: { en: 'Room', fr: 'Room' }, note: { en: 'room attributes', fr: 'attributs de la chambre' } }],
+          },
+          {
+            name: { en: 'After', fr: 'Après' },
+            steps: [
+              { label: { en: 'RoomType', fr: 'RoomType' }, note: { en: 'room attributes', fr: 'attributs de la chambre' }, mark: 'pen' },
+              { label: { en: 'Room', fr: 'Room' }, note: { en: 'a physical room', fr: 'une chambre physique' } },
+            ],
+          },
+        ],
+        caption: {
+          en: 'Data model refactoring: room attributes moved to room types through a data-preserving migration.',
+          fr: 'Refonte du modèle de données : les attributs des chambres sont passés aux types de chambre, avec une migration qui conserve les données.',
+        },
+      },
+      {
+        kind: 'flow',
+        steps: [
+          { label: { en: 'Blazor WebAssembly', fr: 'Blazor WebAssembly' }, note: { en: 'UI', fr: 'interface' } },
+          { label: { en: 'API endpoints', fr: 'Endpoints de l’API' }, note: { en: 'FastEndpoints', fr: 'FastEndpoints' } },
+          { label: { en: 'Services', fr: 'Services' } },
+          { label: { en: 'EF Core', fr: 'EF Core' } },
+          { label: { en: 'PostgreSQL', fr: 'PostgreSQL' } },
+        ],
+        caption: {
+          en: 'Layered architecture: each layer has one job, from the Blazor UI to PostgreSQL.',
+          fr: 'Architecture en couches : chaque couche a un seul rôle, de l’interface Blazor jusqu’à PostgreSQL.',
+        },
+      },
+    ],
     parts: [
       {
         title: { en: 'Pricing & rooms', fr: 'Tarifs et chambres' },

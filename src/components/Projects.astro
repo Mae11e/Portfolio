@@ -102,7 +102,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
               </div>
 
               <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
-              {project.diagram && <Diagram diagram={project.diagram} lang={lang} />}
+              {project.diagram && [project.diagram].flat().map((d) => <Diagram diagram={d} lang={lang} />)}
               {project.gallery && project.gallery.items.some((it) => hasFile(it.file)) && (
                 <figure class="gallery">
                   <div class="shots">
