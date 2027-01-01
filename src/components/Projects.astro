@@ -124,11 +124,15 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                   </div>
                   {project.gallery.items.filter((it) => hasFile(it.file) && it.wide).map((it) => (
                     <div class="wide-shot">
-                      <a href={asset(it.file)} target="_blank" rel="noopener"><img src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" /></a>
+                      {it.kind === 'video' ? (
+                        <video src={asset(it.file)} poster={it.poster && asset(it.poster)} muted loop playsinline preload="none" aria-label={tr(it.alt, lang)} data-autoplay></video>
+                      ) : (
+                        <a href={asset(it.file)} target="_blank" rel="noopener"><img src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" /></a>
+                      )}
                       {it.note && <span class="shot-note">{tr(it.note, lang)}</span>}
                     </div>
                   ))}
-                  <figcaption><span class="stamp-tag">{tr(project.gallery.caption, lang)}</span></figcaption>
+                  {project.gallery.caption && <figcaption><span class="stamp-tag">{tr(project.gallery.caption, lang)}</span></figcaption>}
                 </figure>
               )}
 
@@ -637,7 +641,8 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     margin-top: 1.4rem;
     transform: rotate(-0.4deg);
   }
-  .wide-shot img {
+  .wide-shot img,
+  .wide-shot video {
     display: block;
     width: 100%;
     height: auto;

@@ -91,7 +91,7 @@ export interface Project {
 
 // A strip of screens (design mockups, short clips) shown on a project.
 export interface Gallery {
-  caption: L;
+  caption?: L;
   // Items whose file is missing from /public are skipped at build time.
   items: { file: string; kind: 'image' | 'video'; alt: L; poster?: string; note?: L; ai?: AiTool; href?: string; wide?: boolean }[];
 }
@@ -645,10 +645,13 @@ export const projects: Project[] = [
       },
     },
     gallery: {
-      caption: { en: 'Example on a general topic (reading a simple BPMN), not taken from any course', fr: 'Exemple sur une notion générale (lire un BPMN simple), sans contenu de cours' },
+      // Caption: to add from the validated texts.
       items: [
-        { file: 'media/revision-tools/bpmn-lesson.mp4', kind: 'video', poster: 'media/revision-tools/bpmn-lesson.jpg', alt: { en: 'Short animated lesson: why a closing AND gateway waits for every path', fr: 'Courte leçon animée : pourquoi une porte AND de fermeture attend tous les chemins' }, note: { en: 'Animated lesson · muted', fr: 'Leçon animée · sans le son' } },
-        { file: 'media/revision-tools/quiz-question.webp', kind: 'image', alt: { en: 'Quiz question “Why is this diagram wrong?” with the correction for each answer', fr: 'Question de QCM « Why is this diagram wrong? » avec la correction de chaque réponse' }, note: { en: 'Quiz question with its correction', fr: 'Question de QCM et sa correction' } },
+        { file: 'media/revision-tools/revision-teaser.mp4', kind: 'video', poster: 'media/revision-tools/revision-teaser-cover.webp', wide: true, alt: { en: '25-second overview of the learning system, from a course topic to the feed, a quiz and daily training.', fr: '25-second overview of the learning system, from a course topic to the feed, a quiz and daily training.' } },
+        { file: 'media/revision-tools/revision-feed.webp', kind: 'image', alt: { en: 'Phone screen of a swipeable study feed where a cartoon fox and owl explain what a database index is.', fr: 'Phone screen of a swipeable study feed where a cartoon fox and owl explain what a database index is.' } },
+        { file: 'media/revision-tools/revision-quiz.webp', kind: 'image', alt: { en: 'Quiz question about database indexes, with the correct answer in green and an explanation under every option.', fr: 'Quiz question about database indexes, with the correct answer in green and an explanation under every option.' } },
+        { file: 'media/revision-tools/revision-boss.webp', kind: 'image', alt: { en: 'Pixel-art boss fight where a fox battles a red kraken by answering database questions.', fr: 'Pixel-art boss fight where a fox battles a red kraken by answering database questions.' } },
+        { file: 'media/revision-tools/revision-daily.webp', kind: 'image', alt: { en: 'Daily training screen asking the player to put the steps of opening a web page in the right order.', fr: 'Daily training screen asking the player to put the steps of opening a web page in the right order.' } },
       ],
     },
     parts: [
