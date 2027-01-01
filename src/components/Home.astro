@@ -6,6 +6,7 @@ import Header from './Header.astro';
 import Projects from './Projects.astro';
 import Experience from './Experience.astro';
 import Contact from './Contact.astro';
+import Ask from './Ask.astro';
 import { ui, tr, type Lang } from '../i18n/ui';
 import { site } from '../data/site';
 
@@ -22,6 +23,7 @@ const { lang } = Astro.props;
     <p>{tr(ui.builtWith, lang)}</p>
     {site.goatcounterCode && <p>{tr(ui.statsNote, lang)}</p>}
   </footer>
+  <Ask lang={lang} />
 </Layout>
 
 <style>
@@ -35,4 +37,6 @@ const { lang } = Astro.props;
     font-size: 0.7rem;
     color: var(--muted);
   }
+  /* Room for the question button fixed at the bottom of the screen */
+  .site-footer { padding-bottom: 5rem; }
 </style>

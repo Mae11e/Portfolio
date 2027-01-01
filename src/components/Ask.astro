@@ -1,0 +1,256 @@
+---
+// "Ask me" helper: my character with ready-made questions and instant answers.
+// No AI, no server: every answer reuses text already on the site.
+import { ask } from '../data/ask';
+import { ui, tr, type Lang } from '../i18n/ui';
+import { asset } from '../lib/asset';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const badge = `${tr(ui.aiAssisted, lang)} · Claude`;
+const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === 'cv' ? asset(l.href) : l.href);
+---
+<div class="ask" data-ask>
+  <div class="ask-panel" id="ask-panel" role="dialog" aria-modal="false" aria-labelledby="ask-name" hidden>
+    <div class="ask-head">
+      <span class="ask-face" aria-hidden="true"><img src={asset(ask.illustration)} alt="" loading="lazy" /></span>
+      <div class="ask-who">
+        <strong id="ask-name">{ask.name}</strong>
+        <span class="ask-badge">{badge}</span>
+      </div>
+      <button type="button" class="ask-close" data-ask-close aria-label={tr(ask.close, lang)}>×</button>
+    </div>
+    <div class="ask-body" tabindex="-1">
+      <p class="bubble from-me">{tr(ask.greeting, lang)}</p>
+      <ul class="ask-questions">
+        {ask.items.map((it) => (
+          <li>
+            <button type="button" class="ask-q" aria-expanded="false" aria-controls={`ask-a-${it.id}`}>{tr(it.question, lang)}</button>
+            <div class="bubble from-me answer" id={`ask-a-${it.id}`} hidden>
+              <p>{tr(it.answer, lang)}</p>
+              <p class="ask-links">
+                {it.links.map((l) => (
+                  <a
+                    href={hrefOf(l)}
+                    data-ask-link
+                    {...(l.kind === 'external' ? { target: '_blank', rel: 'noopener' } : {})}
+                    {...(l.kind === 'cv' ? { download: 'Maelle_Mohr_Resume.pdf', hreflang: 'en' } : {})}
+                  >{tr(l.label, lang)} <span aria-hidden="true">{l.kind === 'external' ? '↗' : l.kind === 'cv' ? '↓' : '→'}</span></a>
+                ))}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <button type="button" class="ask-toggle" aria-expanded="false" aria-controls="ask-panel" data-goatcounter-click="ask-open">
+    <span class="ask-face big" aria-hidden="true"><img src={asset(ask.illustration)} alt="" /></span>
+    <span class="ask-label">{tr(ask.open, lang)}</span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ask]').forEach((root) => {
+    const toggle = root.querySelector<HTMLButtonElement>('.ask-toggle')!;
+    const panel = root.querySelector<HTMLElement>('.ask-panel')!;
+    const body = root.querySelector<HTMLElement>('.ask-body')!;
+    const setOpen = (open: boolean, focus = true) => {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      root.classList.toggle('is-open', open);
+      if (open && focus) body.focus({ preventScroll: true });
+      if (!open && focus) toggle.focus({ preventScroll: true });
+    };
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    root.querySelector('[data-ask-close]')?.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) setOpen(false);
+    });
+    // One answer open at a time.
+    const qs = [...root.querySelectorAll<HTMLButtonElement>('.ask-q')];
+    qs.forEach((q) =>
+      q.addEventListener('click', () => {
+        const wasOpen = q.getAttribute('aria-expanded') === 'true';
+        qs.forEach((o) => {
+          o.setAttribute('aria-expanded', 'false');
+          document.getElementById(o.getAttribute('aria-controls')!)!.hidden = true;
+        });
+        if (!wasOpen) {
+          q.setAttribute('aria-expanded', 'true');
+          const a = document.getElementById(q.getAttribute('aria-controls')!)!;
+          a.hidden = false;
+          a.scrollIntoView({ block: 'nearest' });
+        }
+      })
+    );
+    // Going to a section closes the panel so the page is visible.
+    // Listened on window in the capture phase: the projects binder stops
+    // clicks on its own links at the document level.
+    window.addEventListener(
+      'click',
+      (e) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-ask-link]');
+        if (a && root.contains(a) && (a.getAttribute('href') ?? '').startsWith('#')) setOpen(false, false);
+      },
+      true
+    );
+  });
+</script>
+
+<style>
+  .ask {
+    position: fixed;
+    right: 1.2rem;
+    bottom: 1.2rem;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.7rem;
+    font-family: 'DM Sans', sans-serif;
+    pointer-events: none;
+  }
+  .ask > * { pointer-events: auto; }
+  .ask-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.3rem 0.95rem 0.3rem 0.3rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.74rem;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--line);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ask-toggle:hover { transform: translateY(-2px); box-shadow: 3px 5px 0 var(--line); }
+  .ask-toggle:focus-visible,
+  .ask-q:focus-visible,
+  .ask-close:focus-visible,
+  .ask-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .is-open .ask-label { display: none; }
+  .is-open .ask-toggle { padding-right: 0.3rem; }
+
+  /* Round frame showing the head of the illustration */
+  .ask-face {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--accent-light);
+    border: 1.5px solid var(--ink);
+  }
+  .ask-face.big { width: 44px; height: 44px; }
+  .ask-face img {
+    position: absolute;
+    width: 140%;
+    left: -20%;
+    top: -14%;
+    max-width: none;
+  }
+
+  .ask-panel {
+    width: min(360px, calc(100vw - 2.4rem));
+    max-height: min(560px, calc(100vh - 8rem));
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 0 24px 40px -26px rgba(26, 24, 20, 0.55), 4px 4px 0 var(--line);
+    overflow: hidden;
+  }
+  .ask-panel[hidden] { display: none; }
+  :global(html.js) .ask-panel:not([hidden]) { animation: ask-in 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes ask-in { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .ask-panel:not([hidden]) { animation: none; }
+    .ask-toggle { transition: none; }
+  }
+  .ask-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.8rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ask-who { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  .ask-who strong { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 1.1rem; line-height: 1; }
+  .ask-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.03em;
+    color: var(--bg);
+    background: var(--accent);
+    padding: 0.15rem 0.45rem;
+    border-radius: 2px;
+    transform: rotate(-2deg);
+  }
+  .ask-close {
+    margin-left: auto;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .ask-body {
+    padding: 0.9rem;
+    overflow-y: auto;
+    outline: none;
+    overscroll-behavior: contain;
+  }
+  .bubble {
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px 12px 12px 3px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .bubble p { margin: 0; }
+  .ask-questions { list-style: none; margin: 0.8rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+  .ask-q {
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .ask-q:hover,
+  .ask-q[aria-expanded='true'] { background: var(--accent-light); }
+  .answer { margin-top: 0.45rem; }
+  .answer[hidden] { display: none; }
+  .ask-links { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin-top: 0.5rem !important; }
+  .ask-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+
+  @media (max-width: 560px) {
+    .ask { right: 0.8rem; bottom: 0.8rem; left: 0.8rem; }
+    .ask-panel { width: 100%; max-height: calc(100vh - 7rem); }
+  }
+  @media print { .ask { display: none; } }
+</style>
