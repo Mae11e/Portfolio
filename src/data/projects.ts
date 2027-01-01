@@ -645,7 +645,7 @@ export const projects: Project[] = [
       },
     },
     gallery: {
-      // Caption: to add from the validated texts.
+      caption: { en: 'Demo content: neutral topic, interface translated for this page.', fr: 'Contenu de démo : sujet neutre, interface traduite pour cette page.' },
       items: [
         { file: 'media/revision-tools/revision-teaser.mp4', kind: 'video', poster: 'media/revision-tools/revision-teaser-cover.webp', wide: true, alt: { en: '25-second overview of the learning system, from a course topic to the feed, a quiz and daily training.', fr: '25-second overview of the learning system, from a course topic to the feed, a quiz and daily training.' } },
         { file: 'media/revision-tools/revision-feed.webp', kind: 'image', alt: { en: 'Phone screen of a swipeable study feed where a cartoon fox and owl explain what a database index is.', fr: 'Phone screen of a swipeable study feed where a cartoon fox and owl explain what a database index is.' } },
