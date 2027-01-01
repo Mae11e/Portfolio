@@ -69,8 +69,10 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                     {project.categories.map((c) => <li>{tr(categories[c], lang)}</li>)}
                   </ul>
                   {project.ai && <span class="ai-label">{aiLabel(project.ai)}</span>}
+                  {project.status && <span class="stamp-tag status">{tr(project.status, lang)}</span>}
                   <p class="hook">{project.hookLead && <strong class="lead">{tr(project.hookLead, lang)} </strong>}{tr(project.hook, lang)}</p>
                   {project.role && <p class="hook role"><strong class="lead">{tr(project.role.lead, lang)} </strong>{tr(project.role.text, lang)}</p>}
+                  {project.limits && <p class="hook role"><strong class="lead">{tr(project.limits.lead, lang)} </strong>{tr(project.limits.text, lang)}</p>}
                   {project.stack && (
                     <div class="tech-tags project-stack">
                       {project.stack.map((tech) => <span>{tech}</span>)}
@@ -94,6 +96,11 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                         <p><strong class="lead">{tr(project.more.lead, lang)} </strong>{tr(project.more.text, lang)}</p>
                       </details>
                     </Fragment>
+                  )}
+                  {project.download && hasFile(project.download.file) && (
+                    <a class="visit-link download" href={asset(project.download.file)} download hreflang={project.download.hreflang}>
+                      {tr(project.download.label, lang)} <span class="arrow" aria-hidden="true">↓</span>
+                    </a>
                   )}
                   {project.website?.url && (
                     <a
@@ -162,7 +169,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                       {part.mascot && <img class="part-mascot" src={asset(part.mascot)} alt="" aria-hidden="true" loading="lazy" />}
                       <div class="part-top">
                         <span class="part-index">0{j + 1}</span>
-                        <span class="part-period">{tr(part.period, lang)}</span>
+                        {part.period && <span class="part-period">{tr(part.period, lang)}</span>}
                       </div>
                       <h4>{tr(part.title, lang)}</h4>
                       {part.ai && !project.ai && <span class="ai-label small">{aiLabel(part.ai)}</span>}
@@ -760,6 +767,8 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     padding: 0.15rem 0.5rem;
     transform: rotate(-1.5deg);
   }
+  .stamp-tag.status { margin-bottom: 0.7rem; vertical-align: middle; text-transform: none; }
+  .ai-label:has(+ .status) { margin-right: 0.6rem; }
   @media (max-width: 720px) {
     .shot img,
     .shot video { height: 240px; }
@@ -820,6 +829,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
   }
   .visit-link .arrow { transition: transform 0.2s ease; }
   .visit-link:hover .arrow { transform: translate(2px, -2px); }
+  .visit-link.download:hover .arrow { transform: translateY(2px); }
 
   /* Sub-blocks: one per area of the work, with its period and tools */
   .parts {

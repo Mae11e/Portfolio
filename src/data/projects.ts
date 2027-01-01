@@ -31,7 +31,7 @@ export type AiTool = 'claude' | 'claude-code';
 
 export interface ProjectPart {
   title: L;
-  period: L;
+  period?: L;
   hook: L;
   summary?: L;
   stack: string[];
@@ -76,6 +76,7 @@ export interface Project {
   categories: Category[];
   title: L;
   context: L;
+  status?: L; // small stamp next to the AI badge (e.g. work in progress)
   hook: L;
   summary?: L;
   // Optional richer layout (used by the learning system): a bold lead before the hook,
@@ -94,6 +95,8 @@ export interface Project {
   media?: { file?: string; alt: L };
   diagram?: Diagram | Diagram[];
   gallery?: Gallery;
+  limits?: { lead: L; text: L }; // what the work can’t say yet, always visible
+  download?: { file: string; label: L; hreflang?: string }; // file in /public, as a button
   disclaimer?: L; // small line under the text (e.g. "not affiliated with…")
 }
 
@@ -146,6 +149,80 @@ export const aiNote: { title: L; intro: L; items: { lead: L; text: L }[]; outro:
 };
 
 export const projects: Project[] = [
+  {
+    slug: 'cross-border-commute',
+    categories: ['data-bi'],
+    title: { en: 'Cross-Border Commute: Lorraine to Luxembourg', fr: 'Frontaliers : de la Lorraine au Luxembourg' },
+    context: { en: 'Personal data project · January 2027', fr: 'Projet data personnel · janvier 2027' },
+    status: { en: 'Work in progress (v1)', fr: 'En cours (v1)' },
+    hook: {
+      en: 'An Excel dashboard for someone in Lorraine weighing a job in Luxembourg or in France: how long they would spend in the car depending on where they live, what is really left of a higher salary once the commute is paid, and what studies say about commuting and well-being. Built on INSEE 2022 data covering about 106,000 Lorraine residents who work in Luxembourg.',
+      fr: 'Un dashboard Excel pour un habitant de Lorraine qui hésite entre un poste au Luxembourg et un poste en France : combien de temps il passerait en voiture selon sa commune, ce qui reste vraiment d’un meilleur salaire une fois le trajet payé, et ce que disent les études sur les trajets et le bien-être. Construit sur les données INSEE 2022, qui couvrent environ 106 000 Lorrains travaillant au Luxembourg.',
+    },
+    role: {
+      lead: { en: 'The brief I wrote.', fr: 'Le brief que j’ai écrit.' },
+      text: {
+        en: 'Before building anything, I wrote a short brief: who the dashboard is for, the three questions it must answer, the scope, and strict rules: no invented numbers, assumptions kept separate and editable, and a clear line between what is measured, estimated or only cited. Claude (Anthropic) helped check which questions the open data could really answer, then built the file from the brief.',
+        fr: 'Avant de construire quoi que ce soit, j’ai écrit un court brief : pour qui est le dashboard, les trois questions auxquelles il doit répondre, le périmètre, et des règles strictes : aucun chiffre inventé, des hypothèses séparées et modifiables, et une distinction claire entre ce qui est mesuré, estimé ou seulement cité. Claude (Anthropic) m’a aidée à vérifier à quelles questions les données ouvertes pouvaient vraiment répondre, puis a construit le fichier à partir du brief.',
+      },
+    },
+    limits: {
+      lead: { en: 'Limits.', fr: 'Limites.' },
+      text: {
+        en: 'v1. My commute times (about 45 min on average) are lower than published surveys (58 to 65 min), because traffic delays are only sourced on the A31. Next step: calibrate the delays on those surveys.',
+        fr: 'v1. Mes temps de trajet (environ 45 min en moyenne) sont plus bas que les enquêtes publiées (58 à 65 min), car les bouchons ne sont sourcés que sur l’A31. Prochaine étape : caler les retards sur ces enquêtes.',
+      },
+    },
+    ai: 'claude',
+    download: {
+      file: 'media/frontaliers/dashboard-frontaliers-lorrains.xlsx',
+      hreflang: 'fr',
+      label: { en: 'Download the Excel file (v1)', fr: 'Télécharger le fichier Excel (v1)' },
+    },
+    gallery: {
+      caption: { en: 'Screenshots of the Excel file, v1.', fr: 'Captures du fichier Excel, v1.' },
+      items: [
+        { file: 'media/frontaliers/frontaliers-trajets.webp', kind: 'image', alt: { en: 'Excel dashboard tab showing estimated car commute times to Luxembourg for the 15 Lorraine towns with the most cross-border workers.', fr: 'Excel dashboard tab showing estimated car commute times to Luxembourg for the 15 Lorraine towns with the most cross-border workers.' } },
+        { file: 'media/frontaliers/frontaliers-simulateur.webp', kind: 'image', alt: { en: 'Simulator tab comparing a job in Luxembourg and in France: net pay, car cost and hours spent commuting per year.', fr: 'Simulator tab comparing a job in Luxembourg and in France: net pay, car cost and hours spent commuting per year.' } },
+        { file: 'media/frontaliers/frontaliers-moral-sante.webp', kind: 'image', alt: { en: 'Well-being tab listing published studies on commuting and job satisfaction, each labelled as correlation or causation.', fr: 'Well-being tab listing published studies on commuting and job satisfaction, each labelled as correlation or causation.' } },
+        { file: 'media/frontaliers/frontaliers-methode.webp', kind: 'image', alt: { en: 'Method tab with automatic data checks and a list of sources, each tagged measured, estimated or cited.', fr: 'Method tab with automatic data checks and a list of sources, each tagged measured, estimated or cited.' } },
+      ],
+    },
+    parts: [
+      {
+        title: { en: 'Commute by town', fr: 'Trajets par commune' },
+        hook: {
+          en: 'Commute flows by town from INSEE, with distance and traffic delay estimated from visible assumptions. Filters by town, day and month.',
+          fr: 'Les flux domicile-travail par commune de l’INSEE, avec la distance et le retard dû aux bouchons estimés à partir d’hypothèses visibles. Filtres par commune, jour et mois.',
+        },
+        stack: ['Python', 'Excel', 'INSEE open data'],
+      },
+      {
+        title: { en: 'Job simulator', fr: 'Simulateur de poste' },
+        hook: {
+          en: 'Luxembourg or France: net pay, car cost, time in the car and what is left per hour of work and commute.',
+          fr: 'Luxembourg ou France : salaire net, coût de la voiture, temps en voiture et ce qui reste par heure de travail et de trajet.',
+        },
+        stack: ['Excel'],
+      },
+      {
+        title: { en: 'Well-being', fr: 'Bien-être' },
+        hook: {
+          en: 'Published studies only, cited and not recalculated, each labelled as correlation or causation.',
+          fr: 'Uniquement des études publiées, citées sans recalcul, chacune classée en corrélation ou causalité.',
+        },
+        stack: ['Literature review'],
+      },
+      {
+        title: { en: 'Method & checks', fr: 'Méthode et contrôles' },
+        hook: {
+          en: 'Every figure is tagged measured, estimated or cited. Automatic checks: no commute flow lost, and an average distance of 41 km against 42 km published by INSEE.',
+          fr: 'Chaque chiffre est marqué mesuré, estimé ou cité. Contrôles automatiques : aucun flux perdu, et une distance moyenne de 41 km contre 42 km publiés par l’INSEE.',
+        },
+        stack: ['Data quality'],
+      },
+    ],
+  },
   {
     slug: 'it-ops-dashboard',
     categories: ['data-bi'],
