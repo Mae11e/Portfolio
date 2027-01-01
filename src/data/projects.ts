@@ -79,7 +79,8 @@ export interface Project {
   hook: L;
   summary?: L;
   // Optional richer layout (used by the learning system): a bold lead before the hook,
-  // a second paragraph, project-level tools, a title above the parts and a "read more" list.
+  // a second paragraph, project-level tools, a title above the parts and a visible list
+  // (`more`: title and items are always shown, lead and text stay under "Read more").
   hookLead?: L;
   role?: { lead: L; text: L };
   stack?: string[];

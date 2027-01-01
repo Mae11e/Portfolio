@@ -84,14 +84,16 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                     </details>
                   )}
                   {project.more && (
-                    <details class="more">
-                      <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                    <Fragment>
                       <h4 class="more-title">{tr(project.more.title, lang)}</h4>
                       <ul class="more-list">
                         {project.more.items.map((item) => <li>{tr(item, lang)}</li>)}
                       </ul>
-                      <p><strong class="lead">{tr(project.more.lead, lang)} </strong>{tr(project.more.text, lang)}</p>
-                    </details>
+                      <details class="more">
+                        <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                        <p><strong class="lead">{tr(project.more.lead, lang)} </strong>{tr(project.more.text, lang)}</p>
+                      </details>
+                    </Fragment>
                   )}
                   {project.website?.url && (
                     <a
