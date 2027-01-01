@@ -7,8 +7,9 @@ interface Props {
   lang: Lang;
   title: string;
   description: string;
+  notFound?: boolean; // 404 page: not indexed, no canonical or language links
 }
-const { lang, title, description } = Astro.props;
+const { lang, title, description, notFound = false } = Astro.props;
 const site = 'https://mae11e.github.io';
 const pageUrl = site + homeUrl(lang);
 const ogImage = site + asset(`og-${lang}.png`);
@@ -22,11 +23,13 @@ const ogAlt = lang === 'fr'
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
   <meta name="description" content={description} />
+  {notFound ? <meta name="robots" content="noindex" /> : (
+  <Fragment>
   <link rel="alternate" hreflang="en" href={site + homeUrl('en')} />
   <link rel="alternate" hreflang="fr" href={site + homeUrl('fr')} />
   <link rel="alternate" hreflang="x-default" href={site + homeUrl('en')} />
   <link rel="canonical" href={pageUrl} />
-  <!-- Link previews (LinkedIn, Slack, X…) -->
+  {/* Link previews (LinkedIn, Slack, X…) */}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Maëlle Mohr" />
   <meta property="og:title" content={title} />
@@ -44,6 +47,8 @@ const ogAlt = lang === 'fr'
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={ogImage} />
   <meta name="twitter:image:alt" content={ogAlt} />
+  </Fragment>
+  )}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -185,7 +190,7 @@ const ogAlt = lang === 'fr'
     background: var(--paper);
     box-shadow: 2px 2px 0 var(--line);
     font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--ink);
     flex-shrink: 0;
   }
@@ -252,6 +257,7 @@ const ogAlt = lang === 'fr'
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       transition-delay: 0s !important;

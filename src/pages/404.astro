@@ -1,0 +1,129 @@
+---
+// Served by GitHub Pages for every unknown address, in any folder: one file for
+// both languages, and links that always start from the site's base path.
+import Layout from '../layouts/Layout.astro';
+import { homeUrl } from '../i18n/ui';
+
+const texts = [
+  { lang: 'en', title: 'This page fell off the chart', text: 'Dexter pushed the data point over the edge. Marley is asleep on the axis.', home: 'Back to home' },
+  { lang: 'fr', title: 'Cette page est tombée du graphique', text: 'Dexter a poussé la donnée dans le vide. Marley dort sur l’axe.', home: 'Retour à l’accueil' },
+] as const;
+---
+<Layout lang="en" title="404 — Maëlle Mohr" description={texts[0].title} notFound>
+  <main class="nf">
+    <svg class="scene" viewBox="0 0 800 400" aria-hidden="true">
+    <text x="660" y="130" text-anchor="middle" font-family="DM Serif Display,serif" font-size="120" fill="#E3DED3">404</text>
+    <path d="M60 30V350H770" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+    <path class="ln" pathLength="1" d="M60 262L190 236L310 206L390 190H560"/>
+    <g class="br"><g class="sk" fill="#8A6142">
+    <path d="M285 346C318 346 322 318 298 312" fill="none" stroke="#3B2A20" stroke-width="17"/><path d="M285 346C318 346 322 318 298 312" fill="none" stroke="#8A6142" stroke-width="11"/>
+    <path d="M112 348C108 292 168 272 220 278C274 284 300 314 292 348Z"/>
+    <path d="M196 281Q202 296 196 310M222 280Q230 297 224 313M247 287Q256 303 251 318" fill="none" stroke="#543824" stroke-width="6"/>
+    <path d="M96 300L94 274L116 288Q130 284 144 288L164 273L164 302C172 332 156 348 130 348C102 348 88 330 96 300Z"/>
+    <path d="M130 288V300M118 290L120 300M142 290L140 300" fill="none" stroke="#543824" stroke-width="5"/>
+    <path d="M106 320Q113 326 120 320M140 320Q147 326 154 320" fill="none"/><path d="M127 329H133L130 333Z" fill="#3B2A20"/></g></g>
+    <g class="cat"><g class="sk" fill="#9C8B78">
+    <g class="tl"><path d="M422 180C386 182 372 156 384 134" fill="none" stroke="#3B2A20" stroke-width="15"/><path d="M422 180C386 182 372 156 384 134" fill="none" stroke="#9C8B78" stroke-width="9"/></g>
+    <path d="M412 188C404 146 426 118 452 118C478 118 490 150 486 188Z"/>
+    <path d="M460 128C478 136 482 164 476 188H452C446 164 448 142 460 128Z" fill="var(--paper)"/>
+    <path d="M417 150L432 154M414 166L430 169" stroke="#5F5245" stroke-width="5"/>
+    <path d="M424 82L424 52L444 66Q459 62 474 66L494 52L494 84C500 110 484 126 459 126C434 126 418 110 424 82Z"/>
+    <path d="M459 92C446 98 442 112 450 124Q459 127 468 124C476 112 472 98 459 92Z" fill="var(--paper)" stroke="none"/>
+    <path d="M459 67V80M447 69L449 79M471 69L469 79" stroke="#5F5245" stroke-width="5" fill="none"/>
+    <ellipse cx="445" cy="93" rx="4.5" ry="6.5" fill="#3B2A20" stroke="none"/><ellipse cx="477" cy="93" rx="4.5" ry="6.5" fill="#3B2A20" stroke="none"/>
+    <path d="M456 103H464L460 108Z" fill="#3B2A20"/><path d="M460 108Q454 115 449 111M460 108Q466 115 471 111" fill="none" stroke-width="2.5"/>
+    <g class="paw"><path d="M474 150C492 150 506 158 518 168C528 177 518 188 506 183C494 178 482 176 472 172Z" fill="var(--paper)"/></g></g></g>
+    <g class="pt"><circle cx="544" cy="179" r="11" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"/></g>
+    </svg>
+    <div class="texts">
+      {texts.map((t) => {
+        const Title = t.lang === 'en' ? 'h1' : 'h2';
+        return (
+          <div lang={t.lang}>
+            <Title class="title">{t.title}</Title>
+            <p>{t.text}</p>
+            <a href={homeUrl(t.lang)} hreflang={t.lang}>{t.home}</a>
+          </div>
+        );
+      })}
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .nf {
+    min-height: 100vh;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+  .scene { display: block; width: 100%; height: auto; margin: 0 auto 1.5rem; }
+  .texts { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .title {
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .texts p { margin: 0.6rem 0 1.1rem; color: var(--muted); text-wrap: balance; }
+  .texts a {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+  .texts a:hover { opacity: 0.9; }
+  .texts a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 640px) {
+    .texts { grid-template-columns: 1fr; gap: 2.2rem; }
+  }
+
+  /* The scene plays once on load, in CSS only: the line is drawn, Dexter arrives
+     and pushes the last point, Marley keeps breathing. */
+  .sk { stroke: #3B2A20; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .ln {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    animation: draw 1.3s 0.1s ease-out backwards;
+  }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  .cat { animation: appear 0.4s 1.2s backwards; }
+  @keyframes appear { from { opacity: 0; } }
+  .paw { transform-origin: 478px 158px; animation: paw 1.5s 1.9s; }
+  @keyframes paw {
+    0%, 100% { transform: none; }
+    20% { transform: rotate(-22deg); }
+    35%, 45% { transform: rotate(0); }
+    65% { transform: rotate(-26deg); }
+    78% { transform: rotate(6deg) translateX(20px); }
+  }
+  .pt { animation: appear 0.2s 1.3s backwards, nudge 0.3s 2.35s, slide 1.5s 2.95s cubic-bezier(0.3, 0.6, 0.6, 1) forwards; }
+  .pt circle { animation: fall 1.5s 2.95s forwards; }
+  @keyframes nudge { 50% { translate: 5px 0; } }
+  @keyframes slide { to { translate: 118px 0; } }
+  @keyframes fall {
+    0% { transform: none; animation-timing-function: ease-in; }
+    45% { transform: translateY(160px); animation-timing-function: ease-out; }
+    62% { transform: translateY(105px); animation-timing-function: ease-in; }
+    80% { transform: translateY(160px); animation-timing-function: ease-out; }
+    88% { transform: translateY(145px); animation-timing-function: ease-in; }
+    100% { transform: translateY(160px); }
+  }
+  .br { transform-origin: 200px 348px; animation: breathe 3.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scale(1.015, 1.045); } }
+  .tl { transform-origin: 420px 176px; animation: tail 2.2s ease-in-out infinite; }
+  @keyframes tail { 50% { transform: rotate(9deg); } }
+</style>

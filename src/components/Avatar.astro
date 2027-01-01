@@ -1,0 +1,64 @@
+---
+// My character, drawn inline so her eyes and mouth can move.
+// Same drawing as public/media/me/maelle.svg. The eyes and the mouth sit outside
+// the "rough" filter, so moving them does not redraw the whole picture.
+// `id` keeps the filter id unique when she appears more than once on a page.
+interface Props { id: string }
+const { id } = Astro.props;
+const filterId = `rough-${id}`;
+---
+<svg class="avatar" viewBox="-250 -260 500 700" aria-hidden="true">
+  <defs>
+    <filter id={filterId}>
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" />
+      <feDisplacementMap in="SourceGraphic" scale="5" />
+    </filter>
+  </defs>
+  <g transform="translate(0,0) scale(1)" filter={`url(#${filterId})`}>
+  <g>
+  <path d="M-150 -60 C-170 -230 170 -230 150 -60 C170 80 175 230 185 330 L-185 330 C-175 230 -170 80 -150 -60Z" fill="#D9CCA8" stroke="#3B2A20" stroke-width="6" stroke-linejoin="round"/></g>
+  <g>
+  <path d="M-36 110 L-36 165 L36 165 L36 110" fill="#F2DCC6" stroke="#3B2A20" stroke-width="6"/>
+  <path d="M-230 420 C-225 250 -150 190 -40 165 L40 165 C150 190 225 250 230 420Z" fill="#9DB4CC" stroke="#3B2A20" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M-40 165 Q0 200 40 165" fill="none" stroke="#3B2A20" stroke-width="5"/></g>
+  <g>
+  <ellipse cx="-118" cy="10" rx="18" ry="28" fill="#F2DCC6" stroke="#3B2A20" stroke-width="5"/>
+  <ellipse cx="118" cy="10" rx="18" ry="28" fill="#F2DCC6" stroke="#3B2A20" stroke-width="5"/>
+  <circle cx="-120" cy="46" r="7" fill="#C9CED3" stroke="#3B2A20" stroke-width="3"/>
+  <circle cx="120" cy="46" r="7" fill="#C9CED3" stroke="#3B2A20" stroke-width="3"/>
+  <path d="M-112 -30 C-115 -150 115 -150 112 -30 C112 60 70 130 0 132 C-70 130 -112 60 -112 -30Z" fill="#F7E3CF" stroke="#3B2A20" stroke-width="6"/>
+  <circle cx="-62" cy="52" r="20" fill="#E7A4A4" opacity=".75"/>
+  <circle cx="62" cy="52" r="20" fill="#E7A4A4" opacity=".75"/>
+  <path d="M0 -118 C-60 -120 -120 -90 -122 -10 C-124 40 -128 120 -150 200 C-135 120 -112 20 -95 -40 C-75 -90 -35 -110 0 -118Z" fill="#D9CCA8" stroke="#3B2A20" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M0 -118 C60 -120 120 -90 122 -10 C124 40 128 120 150 200 C135 120 112 20 95 -40 C75 -90 35 -110 0 -118Z" fill="#D9CCA8" stroke="#3B2A20" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M-60 -95 C-100 -40 -110 60 -132 150 M60 -95 C100 -40 110 60 132 150 M-150 40 C-158 140 -165 220 -170 300 M150 40 C158 140 165 220 170 300" fill="none" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" opacity=".7"/></g></g>
+  <g class="eyes" data-eyes>
+    <g class="lids">
+      <ellipse cx="-42" cy="18" rx="9" ry="14" fill="#3B2A20" />
+      <ellipse cx="42" cy="18" rx="9" ry="14" fill="#3B2A20" />
+    </g>
+  </g>
+  <path class="smile" d="M-22 78 Q0 96 22 78" fill="none" stroke="#3B2A20" stroke-width="5" stroke-linecap="round" />
+  <path class="smile-open" d="M-28 72 Q0 112 28 72Z" fill="#B5524F" stroke="#3B2A20" stroke-width="5" stroke-linejoin="round" />
+</svg>
+
+<style>
+  .lids {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 4.6s infinite;
+  }
+  @keyframes blink {
+    0%, 94%, 100% { transform: scaleY(1); }
+    97% { transform: scaleY(0.08); }
+  }
+  .eyes { transition: transform 0.15s ease-out; }
+  /* She smiles when a parent marked .smiles is hovered or focused */
+  .smile-open { opacity: 0; }
+  :global(.smiles:focus-visible) .smile { opacity: 0; }
+  :global(.smiles:focus-visible) .smile-open { opacity: 1; }
+  @media (hover: hover) {
+    :global(.smiles:hover) .smile { opacity: 0; }
+    :global(.smiles:hover) .smile-open { opacity: 1; }
+  }
+</style>

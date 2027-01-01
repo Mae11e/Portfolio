@@ -134,6 +134,8 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
 
     {diagram.kind === 'scatter' && scatter && (
       <div class="scatter">
+        <div>
+        <p class="sc-mobile-label" aria-hidden="true">↑ {tr(diagram.y, lang)}</p>
         <svg class="sc-plot" viewBox={`0 0 ${SC.L + SC.W + 10} ${SC.T + SC.H + 44}`} role="img" aria-label={`${tr(diagram.y, lang)} / ${tr(diagram.x, lang)}`}>
           <rect class="sc-zone soft" x={SC.L} y={SC.T} width={scatter.tx - SC.L} height={scatter.ty - SC.T} />
           <rect class="sc-zone soft" x={scatter.tx} y={scatter.ty} width={SC.L + SC.W - scatter.tx} height={SC.T + SC.H - scatter.ty} />
@@ -157,6 +159,8 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
             </g>
           ))}
         </svg>
+        <p class="sc-mobile-label end" aria-hidden="true">{tr(diagram.x, lang)} →</p>
+        </div>
         <div class="sc-side">
           <p class="sc-summary">{tr(diagram.summary, lang)}</p>
           <p class="sc-key-title"><i class="sw cat-double"></i>{tr(catLabel.double, lang)}</p>
@@ -226,7 +230,7 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   .dg-head {
     grid-area: head;
     font-family: 'DM Mono', monospace;
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
@@ -259,7 +263,7 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   }
   .lane-name {
     font-family: 'DM Mono', monospace;
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     color: var(--accent);
     border: 1px solid var(--accent);
     border-radius: 3px;
@@ -312,7 +316,7 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   }
   .step-note {
     font-family: 'DM Mono', monospace;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     color: var(--muted);
   }
   .step-items {
@@ -323,7 +327,7 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   }
   .step-items li {
     font-family: 'DM Mono', monospace;
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     background: var(--accent-light);
     border-radius: 4px;
     padding: 0.1rem 0.4rem;
@@ -333,7 +337,7 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
     right: -8px;
     top: -12px;
     font-family: 'DM Mono', monospace;
-    font-size: 0.55rem;
+    font-size: 0.75rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--accent);
@@ -373,7 +377,7 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   /* Entity diagram */
   .model-before {
     font-family: 'DM Mono', monospace;
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     color: var(--muted);
     margin-bottom: 0.6rem;
   }
@@ -404,7 +408,7 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   }
   .erd-lines :global(text) {
     font-family: 'DM Mono', monospace;
-    font-size: 10px;
+    font-size: 12px;
     fill: var(--accent);
     paint-order: stroke;
     stroke: var(--paper);
@@ -424,7 +428,7 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   .entity-name {
     display: block;
     font-family: 'DM Mono', monospace;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     font-weight: 500;
     color: var(--bg);
     background: var(--ink);
@@ -437,14 +441,14 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   }
   .entity-cols li {
     font-family: 'DM Mono', monospace;
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     color: var(--ink);
     line-height: 1.6;
   }
   .entity-note {
     display: block;
     font-family: 'DM Sans', sans-serif;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-style: italic;
     color: var(--muted);
     padding: 0.3rem 0.6rem 0.45rem;
@@ -484,11 +488,19 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   .sc-zone.soft { opacity: 0.45; }
   .sc-axis { fill: none; stroke: var(--ink); stroke-width: 1.3; }
   .sc-threshold { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 4; }
-  .sc-tick text, .sc-tlabel { font-family: 'DM Mono', monospace; font-size: 9px; fill: var(--muted); }
+  .sc-tick text, .sc-tlabel { font-family: 'DM Mono', monospace; font-size: 12px; fill: var(--muted); }
   .sc-tlabel { fill: var(--accent); }
-  .sc-axis-label { font-family: 'DM Mono', monospace; font-size: 9.5px; fill: var(--muted); }
+  .sc-axis-label { font-family: 'DM Mono', monospace; font-size: 12px; fill: var(--muted); }
+  /* On phones the plot shrinks: the axis names become plain text around it */
+  .sc-mobile-label { display: none; font-family: 'DM Mono', monospace; font-size: 0.75rem; line-height: 1.4; color: var(--muted); }
+  .sc-mobile-label.end { text-align: right; }
+  @media (max-width: 720px) {
+    .sc-mobile-label { display: block; }
+    .sc-axis-label { display: none; }
+    .sc-tick text, .sc-tlabel { font-size: 18.5px; }
+  }
   .sc-pt circle { stroke-width: 1.3; }
-  .sc-pt text { font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 500; }
+  .sc-pt text { font-family: 'DM Mono', monospace; font-size: 11.4px; font-weight: 500; }
   .cat-double circle, i.cat-double { fill: var(--accent); stroke: var(--accent); background: var(--accent); }
   .cat-double text { fill: var(--bg); }
   .cat-impact circle, i.cat-impact { fill: var(--card); stroke: var(--accent); background: var(--card); border-color: var(--accent); }
@@ -508,16 +520,16 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
     vertical-align: -1px;
   }
   .sc-summary { font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--ink); line-height: 1.5; margin-bottom: 0.9rem; }
-  .sc-key-title { font-family: 'DM Mono', monospace; font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 0.35rem; }
+  .sc-key-title { font-family: 'DM Mono', monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 0.35rem; }
   .sc-key, .sc-all ol { list-style: none; display: grid; gap: 0.25rem; }
   .sc-key li, .sc-all li { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; line-height: 1.35; color: var(--ink); display: grid; grid-template-columns: 1.6rem 1fr; }
-  .sc-all em { font-style: normal; color: var(--muted); font-size: 0.72rem; }
-  .sc-n { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--accent); }
+  .sc-all em { font-style: normal; color: var(--muted); font-size: 0.75rem; }
+  .sc-n { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--accent); }
   .sc-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.9rem 0 0.6rem; }
-  .sc-legend li { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); }
+  .sc-legend li { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); }
   .sc-all { margin-top: 0.3rem; }
   .sc-all ol { margin-top: 0.5rem; }
-  .sc-note { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--muted); margin-top: 0.8rem; line-height: 1.5; }
+  .sc-note { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-top: 0.8rem; line-height: 1.5; }
   :global(html.js) .sc-pt { opacity: 0; transition: opacity 0.4s ease; transition-delay: calc(var(--s, 0) * 70ms + 200ms); }
   :global(html.js) .diagram.drawn .sc-pt { opacity: 1; }
 
@@ -532,14 +544,14 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
     writing-mode: vertical-rl;
     rotate: 180deg;
     font-family: 'DM Mono', monospace;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     color: var(--muted);
     text-align: center;
   }
   .axis-x {
     grid-column: 2;
     font-family: 'DM Mono', monospace;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     color: var(--muted);
     text-align: center;
   }
@@ -601,15 +613,16 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   }
   @media (max-width: 640px) {
     .erd {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       grid-template-areas:
         'roomtype roomtype'
         'room rate'
         'bookingroom bookingroom'
         'booking booking';
-      gap: 2.6rem 0.8rem;
+      gap: 2.6rem 0.5rem;
     }
     .entity { min-width: 0; max-width: 100%; }
+    .entity-name, .entity-cols { padding-inline: 0.35rem; }
     .lane { grid-template-columns: minmax(0, 1fr); }
     .lane-name { justify-self: start; }
     .flow {

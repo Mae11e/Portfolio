@@ -20,7 +20,6 @@ export const ask = {
   close: { en: 'Close', fr: 'Fermer' } as L,
   name: 'Maëlle',
   badge: { en: 'Quick answers · written by me', fr: 'Réponses rapides · écrites par moi' } as L,
-  illustration: 'media/me/maelle.svg',
   greeting: {
     en: 'Hi, I’m Maëlle. Pick a question and I’ll answer right away.',
     fr: 'Bonjour, je suis Maëlle. Choisissez une question, je réponds tout de suite.',

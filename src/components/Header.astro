@@ -47,6 +47,24 @@ const projectsLabel = tr(ui.nav.projects, lang);
   </div>
 </header>
 
+<script>
+  // Run the highlighter once: when the title has finished and "Next up" is on screen.
+  const next = document.querySelector('.next-steps');
+  const title = document.querySelector('.header h1');
+  if (next && title) {
+    const mark = () => next.classList.add('marked');
+    Promise.allSettled(title.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => {
+      if (!('IntersectionObserver' in window)) return mark();
+      const io = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        mark();
+        io.disconnect();
+      }, { threshold: 0.6 });
+      io.observe(next);
+    });
+  }
+</script>
+
 <style>
   .header {
     padding: 6.5rem 1.5rem 4rem;
@@ -76,6 +94,7 @@ const projectsLabel = tr(ui.nav.projects, lang);
   }
   h1 {
     font-family: 'DM Serif Display', serif;
+    font-weight: 400; /* the font only exists in 400 */
     font-size: clamp(2.1rem, 4vw, 3.1rem);
     color: var(--ink);
     line-height: 1.25;
@@ -159,6 +178,22 @@ const projectsLabel = tr(ui.nav.projects, lang);
     margin: 0.4rem 0 0;
     line-height: 1.6;
   }
+  /* Highlighter on the two facts that matter: what and when. Drawn once, after
+     the title (see the script); already there without JavaScript or motion. */
+  .next-steps :global(mark) {
+    color: inherit;
+    background: linear-gradient(#CFE0A9, #CFE0A9) no-repeat 0 62% / 100% 78%;
+    padding: 0.05em 0.12em;
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .next-steps:not(.marked) :global(mark) { background-size: 0% 78%; }
+    .next-steps.marked :global(mark) { animation: sweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .next-steps.marked :global(strong ~ strong mark) { animation-delay: 0.7s; }
+  }
+  @keyframes sweep { from { background-size: 0% 78%; } }
   .links {
     display: flex;
     gap: 1rem;

@@ -4,6 +4,7 @@
 import { ask } from '../data/ask';
 import { tr, type Lang } from '../i18n/ui';
 import { asset } from '../lib/asset';
+import Avatar from './Avatar.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -12,7 +13,7 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
 <div class="ask" data-ask>
   <div class="ask-panel" id="ask-panel" role="dialog" aria-modal="false" aria-labelledby="ask-name" hidden>
     <div class="ask-head">
-      <span class="ask-face" aria-hidden="true"><img src={asset(ask.illustration)} alt="" loading="lazy" /></span>
+      <span class="ask-face smiles" aria-hidden="true"><Avatar id="panel" /></span>
       <div class="ask-who">
         <strong id="ask-name">{ask.name}</strong>
         <span class="ask-badge">{tr(ask.badge, lang)}</span>
@@ -43,8 +44,8 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
       </ul>
     </div>
   </div>
-  <button type="button" class="ask-toggle" aria-expanded="false" aria-controls="ask-panel" data-goatcounter-click="ask-open">
-    <span class="ask-face big" aria-hidden="true"><img src={asset(ask.illustration)} alt="" /></span>
+  <button type="button" class="ask-toggle smiles" aria-label={tr(ask.open, lang)} aria-expanded="false" aria-controls="ask-panel" data-goatcounter-click="ask-open">
+    <span class="ask-face big" aria-hidden="true"><Avatar id="toggle" /></span>
     <span class="ask-label">{tr(ask.open, lang)}</span>
   </button>
 </div>
@@ -94,6 +95,21 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
       },
       true
     );
+    // Her eyes follow the pointer (never with reduced motion).
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const faces = [...root.querySelectorAll<SVGSVGElement>('.avatar')].map((svg) => ({ svg, eyes: svg.querySelector<SVGGElement>('[data-eyes]')! }));
+      window.addEventListener('pointermove', (e) => {
+        faces.forEach(({ svg, eyes }) => {
+          const r = svg.getBoundingClientRect();
+          if (!r.width) return; // closed panel
+          const dx = e.clientX - r.left - r.width / 2;
+          const dy = e.clientY - r.top - r.height * 0.4;
+          const d = Math.hypot(dx, dy) || 1;
+          const k = Math.min(1, d / 180);
+          eyes.style.transform = `translate(${(dx / d) * k * 13}px, ${(dy / d) * k * 9}px)`;
+        });
+      }, { passive: true });
+    }
   });
 </script>
 
@@ -121,7 +137,7 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
     background: var(--paper);
     color: var(--ink);
     font-family: 'DM Mono', monospace;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     cursor: pointer;
     box-shadow: 3px 3px 0 var(--line);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -147,11 +163,12 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
     border: 1.5px solid var(--ink);
   }
   .ask-face.big { width: 44px; height: 44px; }
-  .ask-face img {
+  .ask-face :global(.avatar) {
     position: absolute;
     width: 140%;
     left: -20%;
     top: -14%;
+    height: auto;
     max-width: none;
   }
 
@@ -176,19 +193,21 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
   .ask-head {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
-    padding: 0.8rem 0.9rem;
+    gap: 0.5rem;
+    padding: 0.8rem 0.7rem;
     border-bottom: 1px solid var(--line);
   }
   .ask-who { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
   .ask-who strong { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 1.1rem; line-height: 1; }
   .ask-badge {
     font-family: 'DM Mono', monospace;
-    font-size: 0.58rem;
-    letter-spacing: 0.03em;
+    font-size: 0.75rem;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+    text-wrap: balance;
     color: var(--bg);
     background: var(--accent);
-    padding: 0.15rem 0.45rem;
+    padding: 0.15rem 0.35rem;
     border-radius: 2px;
     transform: rotate(-2deg);
   }
@@ -241,7 +260,7 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
   .ask-links { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin-top: 0.5rem !important; }
   .ask-links a {
     font-family: 'DM Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--accent);
     text-decoration: none;
     border-bottom: 1px solid currentColor;
@@ -250,6 +269,9 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
   @media (max-width: 560px) {
     .ask { right: 0.8rem; bottom: 0.8rem; left: 0.8rem; }
     .ask-panel { width: 100%; max-height: calc(100vh - 7rem); }
+    /* Only her face when closed, so the button hides less of the page */
+    .ask-label { display: none; }
+    .ask-toggle { padding-right: 0.3rem; }
   }
   @media print { .ask { display: none; } }
 </style>
