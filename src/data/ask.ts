@@ -1,5 +1,5 @@
-// "Ask me" helper: a few ready-made questions with instant answers.
-// No AI and no server: every answer reuses text already on the site.
+// Questions chat: ready-made answers, picked with a button or found by keyword.
+// No AI and no server: every answer is written here.
 import type { L } from '../i18n/ui';
 
 export interface AskLink {
@@ -11,8 +11,11 @@ export interface AskLink {
 export interface AskItem {
   id: string;
   question: L;
+  // Words that lead a typed question to this answer: lower case, no accents.
+  keywords: { en: string[]; fr: string[] };
   answer: L;
   links: AskLink[];
+  next: string[]; // ids of the questions offered under the answer
 }
 
 export const ask = {
@@ -24,19 +27,41 @@ export const ask = {
     en: 'Hi, I’m Maëlle. Pick a question and I’ll answer right away.',
     fr: 'Bonjour, je suis Maëlle. Choisissez une question, je réponds tout de suite.',
   } as L,
+  placeholder: { en: 'Ask me something…', fr: 'Posez votre question…' } as L,
+  send: { en: 'Send', fr: 'Envoyer' } as L,
+  restart: { en: 'Start over', fr: 'Recommencer' } as L,
+  // Shown when a typed question has no known keyword.
+  fallback: {
+    answer: {
+      en: 'I don’t have a ready-made answer to that one. Ask me directly at maelle.mohr@epitech.eu, or pick a question below.',
+      fr: 'Je n’ai pas de réponse toute prête à ça. Écrivez-moi directement à maelle.mohr@epitech.eu, ou choisissez une question ci-dessous.',
+    },
+    next: ['looking', 'first-project', 'contact'],
+  },
   items: [
     {
       id: 'looking',
       question: { en: 'What are you looking for?', fr: 'Vous cherchez quoi ?' },
+      keywords: {
+        en: ['looking', 'internship', 'intern', 'job', 'position', 'role', 'offer', 'hiring', 'part-time', 'available', 'availability', 'when', 'start', 'dates'],
+        fr: ['cherche', 'stage', 'stagiaire', 'poste', 'offre', 'recrute', 'temps partiel', 'disponible', 'disponibilite', 'quand', 'debut', 'dates'],
+      },
       answer: {
         en: 'A part-time IT internship (data, BI or IT project management), from September 2027 to February 2028, ideally in Luxembourg.',
         fr: 'Un stage IT à temps partiel (data, BI ou gestion de projet IT), de septembre 2027 à février 2028, idéalement au Luxembourg.',
       },
-      links: [{ label: { en: 'Contact', fr: 'Contact' }, href: '#contact' }],
+      links: [
+        { label: { en: 'Contact', fr: 'Contact' }, href: '#contact' },
+      ],
+      next: ['first-project', 'data'],
     },
     {
       id: 'first-project',
       question: { en: 'Which project should I look at first?', fr: 'Quel projet regarder en premier ?' },
+      keywords: {
+        en: ['project', 'best', 'first', 'portfolio', 'show', 'example', 'work'],
+        fr: ['projet', 'meilleur', 'premier', 'montrer', 'exemple', 'travail', 'realisation'],
+      },
       answer: {
         en: 'RISE, a booking platform built with a team of six for a real client: I worked on the code, wrote tests that caught a real bug and led one sprint. For data, the dashboard from my last internship.',
         fr: 'RISE, une plateforme de réservation construite à six pour un vrai client : j’ai travaillé sur le code, écrit des tests qui ont trouvé un vrai bug et mené un sprint. Côté data, le dashboard de mon dernier stage.',
@@ -45,10 +70,31 @@ export const ask = {
         { label: { en: 'RISE', fr: 'RISE' }, href: '#rise' },
         { label: { en: 'The dashboard', fr: 'Le dashboard' }, href: '#it-ops-dashboard' },
       ],
+      next: ['rise', 'data'],
+    },
+    {
+      id: 'rise',
+      question: { en: 'Tell me more about RISE', fr: 'Parlez-moi de RISE' },
+      keywords: {
+        en: ['rise', 'booking', 'guesthouse', 'team', 'scrum', 'sprint', 'blazor', 'c#', '.net', 'dotnet', 'tests'],
+        fr: ['rise', 'reservation', 'equipe', 'scrum', 'sprint', 'blazor', 'c#', '.net', 'dotnet', 'tests'],
+      },
+      answer: {
+        en: 'A booking platform and admin back-office for a guesthouse, released to production at HoGent. I built pricing and room rules with a data-preserving migration, worked on the booking calendar, set up logging and integration tests, and led one sprint up to the client demo.',
+        fr: 'Une plateforme de réservation et son back-office pour une maison d’hôtes, mise en production à HoGent. J’ai construit les règles de prix et de chambres avec une migration qui garde les données, travaillé sur le calendrier de réservation, mis en place les logs et les tests d’intégration, et mené un sprint jusqu’à la démo client.',
+      },
+      links: [
+        { label: { en: 'RISE', fr: 'RISE' }, href: '#rise' },
+      ],
+      next: ['data', 'ai'],
     },
     {
       id: 'data',
       question: { en: 'What have you done in data?', fr: 'Qu’avez-vous fait en data ?' },
+      keywords: {
+        en: ['data', 'bi', 'power bi', 'powerbi', 'dashboard', 'fabric', 'dax', 'sql', 'python', 'etl', 'kpi', 'analytics', 'model'],
+        fr: ['data', 'donnees', 'bi', 'power bi', 'powerbi', 'dashboard', 'tableau de bord', 'fabric', 'dax', 'sql', 'python', 'etl', 'kpi', 'indicateur', 'modele'],
+      },
       answer: {
         en: 'During my last internship, I built a Power BI dashboard in Microsoft Fabric: the semantic model, most of the DAX measures and the pages. Before that: data imports and automated reports in Python, and SQL and Python ETL.',
         fr: 'Pendant mon dernier stage, j’ai construit un dashboard Power BI dans Microsoft Fabric : le modèle sémantique, la plupart des mesures DAX et les pages. Avant ça : des imports de données et rapports automatisés en Python, et du SQL et de l’ETL en Python.',
@@ -57,28 +103,77 @@ export const ask = {
         { label: { en: 'The dashboard', fr: 'Le dashboard' }, href: '#it-ops-dashboard' },
         { label: { en: 'Experience', fr: 'Parcours' }, href: '#experience' },
       ],
+      next: ['first-project', 'skills'],
     },
     {
-      id: 'now',
+      id: 'skills',
+      question: { en: 'Which tools do you use?', fr: 'Quels outils utilisez-vous ?' },
+      keywords: {
+        en: ['skills', 'tools', 'stack', 'technologies', 'tech', 'languages', 'programming', 'know'],
+        fr: ['competences', 'outils', 'stack', 'technologies', 'techno', 'langages', 'programmation', 'savez'],
+      },
+      answer: {
+        en: 'It depends on the project, so I show the tools on each one. Most often: Power BI, DAX, Microsoft Fabric, SQL and Python for data, and C# / .NET or React Native for the apps I worked on.',
+        fr: 'Ça dépend du projet, donc je montre les outils sur chacun. Le plus souvent : Power BI, DAX, Microsoft Fabric, SQL et Python pour la data, et C# / .NET ou React Native pour les applis sur lesquelles j’ai travaillé.',
+      },
+      links: [
+        { label: { en: 'Projects', fr: 'Projets' }, href: '#projects' },
+      ],
+      next: ['data', 'languages'],
+    },
+    {
+      id: 'where',
       question: { en: 'Where are you now?', fr: 'Où êtes-vous en ce moment ?' },
+      keywords: {
+        en: ['where', 'now', 'currently', 'study', 'studies', 'school', 'epitech', 'hogent', 'ghent', 'belgium', 'exchange'],
+        fr: ['ou', 'maintenant', 'actuellement', 'etudes', 'ecole', 'epitech', 'hogent', 'gand', 'belgique', 'echange'],
+      },
       answer: {
         en: 'On an exchange year at HoGent in Ghent, Belgium (2026–2027), learning how IT and business fit together, from process mapping to IT service management.',
         fr: 'En année d’échange à HoGent, à Gand (Belgique), en 2026–2027. J’apprends comment l’IT et le business s’articulent, de la modélisation des processus à la gestion des services IT.',
       },
-      links: [{ label: { en: 'Experience', fr: 'Parcours' }, href: '#experience' }],
+      links: [
+        { label: { en: 'Experience', fr: 'Parcours' }, href: '#experience' },
+      ],
+      next: ['looking', 'languages'],
+    },
+    {
+      id: 'languages',
+      question: { en: 'Which languages do you speak?', fr: 'Quelles langues parlez-vous ?' },
+      keywords: {
+        en: ['language', 'languages', 'speak', 'english', 'french', 'german', 'luxembourgish'],
+        fr: ['langue', 'langues', 'parlez', 'anglais', 'francais', 'allemand', 'luxembourgeois'],
+      },
+      answer: {
+        en: 'French (native) and English (professional level). My studies at HoGent are in English.',
+        fr: 'Français (langue maternelle) et anglais (niveau professionnel). Mes cours à HoGent sont en anglais.',
+      },
+      links: [],
+      next: ['looking', 'contact'],
     },
     {
       id: 'ai',
-      question: { en: 'Do you use AI?', fr: 'Vous utilisez l’IA ?' },
+      question: { en: 'Do you use AI?', fr: 'Utilisez-vous l’IA ?' },
+      keywords: {
+        en: ['ai', 'artificial intelligence', 'claude', 'chatgpt', 'llm', 'generated', 'assistant'],
+        fr: ['ia', 'intelligence artificielle', 'claude', 'chatgpt', 'llm', 'genere', 'assistant'],
+      },
       answer: {
         en: 'Yes, and I say where: projects marked “AI-assisted” name the tool, Claude or Claude Code (Anthropic). In every case, I designed, reviewed and tested the work, and I can explain it.',
         fr: 'Oui, et je le dis : les projets marqués « Assisté par IA » précisent l’outil, Claude ou Claude Code (Anthropic). Dans tous les cas, j’ai conçu, relu et testé le travail, et je sais l’expliquer.',
       },
-      links: [{ label: { en: 'Projects', fr: 'Projets' }, href: '#projects' }],
+      links: [
+        { label: { en: 'How I work with AI', fr: 'Ma façon de travailler avec l’IA' }, href: '#how-i-work-with-ai' },
+      ],
+      next: ['first-project', 'contact'],
     },
     {
       id: 'contact',
       question: { en: 'How can I reach you?', fr: 'Comment vous contacter ?' },
+      keywords: {
+        en: ['contact', 'reach', 'email', 'mail', 'linkedin', 'cv', 'resume', 'call', 'meet', 'interview'],
+        fr: ['contact', 'contacter', 'joindre', 'email', 'mail', 'linkedin', 'cv', 'appel', 'rencontrer', 'entretien'],
+      },
       answer: {
         en: 'By email at maelle.mohr@epitech.eu, or on LinkedIn. My CV is in English.',
         fr: 'Par e-mail à maelle.mohr@epitech.eu, ou sur LinkedIn. Mon CV est en anglais.',
@@ -88,6 +183,7 @@ export const ask = {
         { label: { en: 'LinkedIn', fr: 'LinkedIn' }, href: 'https://www.linkedin.com/in/maëlle-mohr-8aa1442a3/', kind: 'external' },
         { label: { en: 'Download CV', fr: 'CV (en anglais)' }, href: 'Maelle_Resume.pdf', kind: 'cv' },
       ],
+      next: ['looking'],
     },
   ] as AskItem[],
 };

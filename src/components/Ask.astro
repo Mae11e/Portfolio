@@ -1,6 +1,8 @@
 ---
-// "Ask me" helper: my character with ready-made questions and instant answers.
-// No AI, no server: every answer reuses text already on the site.
+// Questions chat: my character, ready-made questions and a text field.
+// No AI, no server: answers come from data/ask.ts, and what visitors type stays
+// in the page. Each answer is a <template> that the script copies into the thread,
+// so typed text is the only thing added by hand, always as plain text.
 import { ask } from '../data/ask';
 import { tr, type Lang } from '../i18n/ui';
 import { asset } from '../lib/asset';
@@ -9,8 +11,16 @@ import Avatar from './Avatar.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === 'cv' ? asset(l.href) : l.href);
+const byId = (id: string) => ask.items.find((it) => it.id === id)!;
+const replies = [...ask.items, { id: 'fallback', ...ask.fallback, links: [] as (typeof ask.items)[number]['links'] }];
+// Visitors may type in either language on either page.
+const candidates = ask.items.map((it) => ({
+  id: it.id,
+  questions: [it.question.en, it.question.fr],
+  keywords: [...new Set([...it.keywords.en, ...it.keywords.fr])],
+}));
 ---
-<div class="ask" data-ask>
+<div class="ask" data-ask data-candidates={JSON.stringify(candidates)}>
   <div class="ask-panel" id="ask-panel" role="dialog" aria-modal="false" aria-labelledby="ask-name" hidden>
     <div class="ask-head">
       <span class="ask-face smiles" aria-hidden="true"><Avatar id="panel" /></span>
@@ -20,37 +30,53 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
       </div>
       <button type="button" class="ask-close" data-ask-close aria-label={tr(ask.close, lang)}>×</button>
     </div>
-    <div class="ask-body" tabindex="-1">
-      <p class="bubble from-me">{tr(ask.greeting, lang)}</p>
-      <ul class="ask-questions">
-        {ask.items.map((it) => (
-          <li>
-            <button type="button" class="ask-q" aria-expanded="false" aria-controls={`ask-a-${it.id}`}>{tr(it.question, lang)}</button>
-            <div class="bubble from-me answer" id={`ask-a-${it.id}`} hidden>
-              <p>{tr(it.answer, lang)}</p>
-              <p class="ask-links">
-                {it.links.map((l) => (
-                  <a
-                    href={hrefOf(l)}
-                    data-ask-link
-                    {...(l.kind === 'external' ? { target: '_blank', rel: 'noopener' } : {})}
-                    {...(l.kind === 'cv' ? { download: 'Maelle_Mohr_Resume.pdf', hreflang: 'en' } : {})}
-                  >{tr(l.label, lang)} <span aria-hidden="true">{l.kind === 'external' ? '↗' : l.kind === 'cv' ? '↓' : '→'}</span></a>
-                ))}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
+    <div class="ask-body" tabindex="-1" data-lenis-prevent>
+      <p class="bubble">{tr(ask.greeting, lang)}</p>
+      <div class="ask-next">
+        {ask.items.map((it) => <button type="button" class="ask-q" data-ask-id={it.id}>{tr(it.question, lang)}</button>)}
+      </div>
+      <div class="ask-thread" role="log"></div>
     </div>
+    <form class="ask-form" autocomplete="off">
+      <input type="text" maxlength="200" enterkeyhint="send" aria-label={tr(ask.placeholder, lang)} placeholder={tr(ask.placeholder, lang)} />
+      <button type="submit">{tr(ask.send, lang)}</button>
+    </form>
+    <button type="button" class="ask-restart" hidden>{tr(ask.restart, lang)}</button>
   </div>
-  <button type="button" class="ask-toggle smiles" aria-label={tr(ask.open, lang)} aria-expanded="false" aria-controls="ask-panel" data-goatcounter-click="ask-open">
+  <template data-ask-mine><p class="bubble mine"></p></template>
+  {replies.map((r) => (
+    <template data-ask-reply={r.id}>
+      <div class="reply" tabindex="-1">
+        <div class="bubble">
+          <p>{tr(r.answer, lang)}</p>
+          {r.links.length > 0 && (
+            <p class="ask-links">
+              {r.links.map((l) => (
+                <a
+                  href={hrefOf(l)}
+                  data-ask-link
+                  {...(l.kind === 'external' ? { target: '_blank', rel: 'noopener' } : {})}
+                  {...(l.kind === 'cv' ? { download: 'Maelle_Mohr_Resume.pdf', hreflang: 'en' } : {})}
+                >{tr(l.label, lang)} <span aria-hidden="true">{l.kind === 'external' ? '↗' : l.kind === 'cv' ? '↓' : '→'}</span></a>
+              ))}
+            </p>
+          )}
+        </div>
+        <div class="ask-next">
+          {r.next.map((id) => <button type="button" class="ask-q" data-ask-id={id}>{tr(byId(id).question, lang)}</button>)}
+        </div>
+      </div>
+    </template>
+  ))}
+  <button type="button" class="ask-toggle smiles" aria-label={tr(ask.open, lang)} aria-expanded="false" aria-controls="ask-panel" data-goatcounter-click="ask-open" data-goatcounter-title={ask.open.en}>
     <span class="ask-face big" aria-hidden="true"><Avatar id="toggle" /></span>
     <span class="ask-label">{tr(ask.open, lang)}</span>
   </button>
 </div>
 
 <script>
+  import { bestMatch, type Candidate } from '../lib/match';
+
   document.querySelectorAll<HTMLElement>('[data-ask]').forEach((root) => {
     const toggle = root.querySelector<HTMLButtonElement>('.ask-toggle')!;
     const panel = root.querySelector<HTMLElement>('.ask-panel')!;
@@ -67,23 +93,50 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !panel.hidden) setOpen(false);
     });
-    // One answer open at a time.
-    const qs = [...root.querySelectorAll<HTMLButtonElement>('.ask-q')];
-    qs.forEach((q) =>
-      q.addEventListener('click', () => {
-        const wasOpen = q.getAttribute('aria-expanded') === 'true';
-        qs.forEach((o) => {
-          o.setAttribute('aria-expanded', 'false');
-          document.getElementById(o.getAttribute('aria-controls')!)!.hidden = true;
-        });
-        if (!wasOpen) {
-          q.setAttribute('aria-expanded', 'true');
-          const a = document.getElementById(q.getAttribute('aria-controls')!)!;
-          a.hidden = false;
-          a.scrollIntoView({ block: 'nearest' });
-        }
-      })
-    );
+    // The thread: questions on the right, answers on the left.
+    const thread = root.querySelector<HTMLElement>('.ask-thread')!;
+    const form = root.querySelector<HTMLFormElement>('.ask-form')!;
+    const input = form.querySelector('input')!;
+    const restart = root.querySelector<HTMLButtonElement>('.ask-restart')!;
+    const candidates: Candidate[] = JSON.parse(root.dataset.candidates!);
+    const copy = (selector: string) =>
+      (root.querySelector<HTMLTemplateElement>(selector)!.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+
+    const say = (question: string, id: string) => {
+      // Only the latest answer keeps its follow-up questions.
+      thread.querySelectorAll('.ask-next').forEach((el) => el.remove());
+      const mine = copy('[data-ask-mine]');
+      mine.textContent = question; // plain text, never HTML
+      const reply = copy(`[data-ask-reply="${id}"]`);
+      thread.append(mine, reply);
+      restart.hidden = false;
+      // Down to the last message, without pushing its question out of view.
+      const top = mine.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+      body.scrollTop = Math.min(body.scrollHeight, top - 12);
+      return reply;
+    };
+    body.addEventListener('click', (e) => {
+      const q = (e.target as HTMLElement).closest<HTMLElement>('[data-ask-id]');
+      // The clicked button may be gone: keyboard focus moves to the answer.
+      if (q) say(q.textContent ?? '', q.dataset.askId!).focus({ preventScroll: true });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim().slice(0, 200);
+      if (!text) return;
+      say(text, bestMatch(text, candidates) ?? 'fallback');
+      input.value = '';
+      input.focus({ preventScroll: true });
+      // Counts that a question was typed, never what it says.
+      (window as any).goatcounter?.count?.({ path: 'ask-typed', title: 'Question typed in the chat', event: true });
+    });
+    restart.addEventListener('click', () => {
+      thread.replaceChildren();
+      restart.hidden = true;
+      input.value = '';
+      body.scrollTop = 0;
+      body.focus({ preventScroll: true });
+    });
     // Going to a section closes the panel so the page is visible.
     // Listened on window in the capture phase: the projects binder stops
     // clicks on its own links at the document level.
@@ -146,6 +199,9 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
   .ask-toggle:focus-visible,
   .ask-q:focus-visible,
   .ask-close:focus-visible,
+  .ask-form input:focus-visible,
+  .ask-form button:focus-visible,
+  .ask-restart:focus-visible,
   .ask-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .is-open .ask-label { display: none; }
   .is-open .ask-toggle { padding-right: 0.3rem; }
@@ -174,7 +230,7 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
 
   .ask-panel {
     width: min(360px, calc(100vw - 2.4rem));
-    max-height: min(560px, calc(100vh - 8rem));
+    max-height: min(590px, calc(100vh - 8rem));
     display: flex;
     flex-direction: column;
     background: var(--paper);
@@ -224,6 +280,8 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
     cursor: pointer;
   }
   .ask-body {
+    flex: 1;
+    min-height: 0;
     padding: 0.9rem;
     overflow-y: auto;
     outline: none;
@@ -240,23 +298,76 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
     color: var(--ink);
   }
   .bubble p { margin: 0; }
-  .ask-questions { list-style: none; margin: 0.8rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+  .bubble.mine {
+    width: fit-content;
+    max-width: 85%;
+    margin-left: auto;
+    background: var(--accent);
+    border-color: var(--accent);
+    border-radius: 12px 12px 3px 12px;
+    color: var(--bg);
+    overflow-wrap: anywhere;
+  }
+  .ask-thread { display: flex; flex-direction: column; gap: 0.7rem; }
+  .ask-thread:not(:empty) { margin-top: 0.9rem; }
+  .reply { outline: none; }
+  .reply .bubble { margin-right: 1.5rem; }
+  .ask-next { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
   .ask-q {
-    width: 100%;
     text-align: left;
-    padding: 0.5rem 0.75rem;
+    padding: 0.4rem 0.75rem;
     border: 1px solid var(--accent);
-    border-radius: 999px;
+    border-radius: 16px;
     background: transparent;
     color: var(--accent);
     font-family: 'DM Sans', sans-serif;
     font-size: 0.85rem;
+    line-height: 1.35;
     cursor: pointer;
   }
-  .ask-q:hover,
-  .ask-q[aria-expanded='true'] { background: var(--accent-light); }
-  .answer { margin-top: 0.45rem; }
-  .answer[hidden] { display: none; }
+  .ask-q:hover { background: var(--accent-light); }
+  .ask-form {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.7rem;
+    border-top: 1px solid var(--line);
+  }
+  .ask-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+  }
+  .ask-form input::placeholder { color: var(--muted); opacity: 1; }
+  .ask-form button {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .ask-form button:hover { opacity: 0.9; }
+  .ask-restart {
+    align-self: center;
+    margin-bottom: 0.7rem;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .ask-restart[hidden] { display: none; }
+  .ask-restart:hover { color: var(--accent); border-bottom-color: var(--accent); }
   .ask-links { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin-top: 0.5rem !important; }
   .ask-links a {
     font-family: 'DM Mono', monospace;
@@ -268,10 +379,13 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
 
   @media (max-width: 560px) {
     .ask { right: 0.8rem; bottom: 0.8rem; left: 0.8rem; }
-    .ask-panel { width: 100%; max-height: calc(100vh - 7rem); }
+    .ask-panel { width: 100%; max-height: calc(100dvh - 7rem); }
     /* Only her face when closed, so the button hides less of the page */
     .ask-label { display: none; }
     .ask-toggle { padding-right: 0.3rem; }
+    .ask-form input { font-size: 16px; } /* below 16px, iPhones zoom in on the field */
   }
+  /* The chat needs JavaScript: without it, the Contact section does the job */
+  :global(html:not(.js)) .ask { display: none; }
   @media print { .ask { display: none; } }
 </style>
