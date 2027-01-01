@@ -152,12 +152,12 @@ export const projects: Project[] = [
     title: { en: 'IT Operations Dashboard', fr: 'Dashboard des opérations IT' },
     context: { en: 'Internship · 2026', fr: 'Stage · 2026' },
     hook: {
-      en: 'A Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels, built during my last internship.',
-      fr: 'Un dashboard Power BI dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service, réalisé pendant mon dernier stage.',
+      en: 'I delivered a Power BI dashboard in Microsoft Fabric, used at the end of my internship by the service delivery manager to monitor IT operations and service levels.',
+      fr: 'J’ai livré un dashboard Power BI dans Microsoft Fabric, utilisé à la fin de mon stage par le service delivery manager pour suivre les opérations IT et les niveaux de service.',
     },
     summary: {
-      en: 'During my last internship, I designed and built a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I built some semantic models from scratch and reworked others, wrote the DAX measures, checked the results with the people I was delivering to and documented the limits of the data.',
-      fr: 'Pendant mon dernier stage, j’ai conçu et construit un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai construit certains modèles sémantiques de zéro et retravaillé d’autres, écrit les mesures DAX, vérifié les résultats avec les personnes à qui je livrais le dashboard et documenté les limites des données.',
+      en: 'During my last internship, I delivered a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I built some semantic models from scratch and reworked others, wrote the DAX measures, checked the results with the people I was delivering to and documented the limits of the data.',
+      fr: 'Pendant mon dernier stage, j’ai livré un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai construit certains modèles sémantiques de zéro et retravaillé d’autres, écrit les mesures DAX, vérifié les résultats avec les personnes à qui je livrais le dashboard et documenté les limites des données.',
     },
     diagram: {
       kind: 'flow',
@@ -277,8 +277,8 @@ export const projects: Project[] = [
           fr: 'Les KPI et le dashboard Excel automatique derrière les contenus Instagram et TikTok d’Addee.',
         },
         summary: {
-          en: 'I own the social media KPIs for Addee. I defined a share-based reach rate as the main metric and built a self-updating Excel dashboard across Instagram and TikTok. Monthly reports explain each post’s goal and results, so the next month’s content is based on data. The dashboard follows each network by month and by theme (Progress, Behind the scenes, News, Health, Struggles, Community).',
-          fr: 'Je suis responsable des KPI réseaux sociaux d’Addee. J’ai défini un taux de diffusion basé sur les partages comme indicateur principal et construit un dashboard Excel qui se met à jour tout seul, pour Instagram et TikTok. Chaque mois, un bilan explique l’objectif et les résultats de chaque publication, pour que le contenu du mois suivant s’appuie sur les données. Le dashboard suit chaque réseau par mois et par thème (Progress, Behind the scenes, News, Health, Struggles, Community).',
+          en: 'I own the social media KPIs for Addee. I defined a share-based reach rate as the main metric and built a self-updating Excel dashboard across Instagram and TikTok. Monthly reports explain each post’s goal and results, so the next month’s content is based on data. The dashboard follows each network by month and by theme (Progress, Behind the scenes, News, Health, Struggles, Community). My monthly reports changed how we post: they showed that most people left our videos within the first seconds and that our long interview was far too long, so we moved to short reels with the hook right at the start and much shorter interviews, and I added early retention to the dashboard.',
+          fr: 'Je suis responsable des KPI réseaux sociaux d’Addee. J’ai défini un taux de diffusion basé sur les partages comme indicateur principal et construit un dashboard Excel qui se met à jour tout seul, pour Instagram et TikTok. Chaque mois, un bilan explique l’objectif et les résultats de chaque publication, pour que le contenu du mois suivant s’appuie sur les données. Le dashboard suit chaque réseau par mois et par thème (Progress, Behind the scenes, News, Health, Struggles, Community). Mes bilans mensuels ont changé notre façon de publier : ils montraient que la plupart des gens quittaient nos vidéos dès les premières secondes et que notre longue interview était bien trop longue. On est donc passés à des reels courts avec l’accroche dès le début et à des interviews bien plus courtes, et j’ai ajouté le suivi de la rétention au démarrage dans le dashboard.',
         },
         stack: ['Excel', 'CSV', 'Instagram Insights', 'TikTok Analytics'],
       },
@@ -303,8 +303,8 @@ export const projects: Project[] = [
     title: { en: 'Bidle', fr: 'Bidle' },
     context: { en: 'Personal project · 2026 – ongoing', fr: 'Projet perso · 2026 – en cours' },
     hook: {
-      en: 'A wellness app I’m building solo to help people with digestive issues find meals that suit them, without restrictive diets. A free private beta is planned for summer 2027.',
-      fr: 'Une app bien-être que je construis seule pour aider les personnes qui ont des troubles digestifs à trouver les repas qui leur conviennent, sans régime restrictif. Une bêta privée gratuite est prévue pour l’été 2027.',
+      en: 'A wellness app I’m building solo to help people with digestive issues find meals that suit them, without restrictive diets. The app already runs as a development build on my phone, with account creation and email verification, onboarding, a journal for meals and how you feel, and recipes filtered by diet and allergies, and its backend is tested automatically on every push. A free private beta is planned for summer 2027.',
+      fr: 'Une app bien-être que je construis seule pour aider les personnes qui ont des troubles digestifs à trouver les repas qui leur conviennent, sans régime restrictif. L’appli tourne déjà en version de développement sur mon téléphone, avec la création de compte et la vérification par e-mail, l’onboarding, un journal des repas et des ressentis et des recettes filtrées selon le régime et les allergies, et son backend est testé automatiquement à chaque push. Une bêta privée gratuite est prévue pour l’été 2027.',
     },
     ai: 'claude-code',
     logo: { file: 'logo_bidle.png', alt: 'Bidle logo' },
@@ -369,8 +369,8 @@ export const projects: Project[] = [
     title: { en: 'RISE: Booking Platform for a Real Client', fr: 'RISE : plateforme de réservation pour un vrai client' },
     context: { en: 'HoGent · Team project · Oct – Dec 2026', fr: 'HoGent · Projet d’équipe · oct. – déc. 2026' },
     hook: {
-      en: 'A booking platform and admin back-office for a boutique guesthouse, built and released to production by a team of six developers, with ops and a business analyst. I worked on the code and led one sprint.',
-      fr: 'Une plateforme de réservation et un back-office pour une maison d’hôtes, développés et mis en production par une équipe de six développeurs, avec des ops et une business analyst. J’ai travaillé sur le code et mené un sprint.',
+      en: 'A booking platform and admin back-office for a boutique guesthouse, built and released to production by a team of six developers, with ops and a business analyst. I worked on the code and led one sprint. The client gave very positive feedback at the final demo.',
+      fr: 'Une plateforme de réservation et un back-office pour une maison d’hôtes, développés et mis en production par une équipe de six développeurs, avec des ops et une business analyst. J’ai travaillé sur le code et mené un sprint. Le client a fait un retour très positif à la démo finale.',
     },
     // Redrawn diagrams only: no screenshots, logo, photos or client name.
     diagram: [
