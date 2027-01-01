@@ -186,7 +186,14 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
       </div>
     </div>
   </div>
-  <p class="ai-note reveal">{tr(aiNote, lang)}</p>
+  <div class="ai-note reveal">
+    <h3>{tr(aiNote.title, lang)}</h3>
+    <p>{tr(aiNote.intro, lang)}</p>
+    <ul>
+      {aiNote.items.map((item) => <li><strong>{tr(item.lead, lang)}</strong> {tr(item.text, lang)}</li>)}
+    </ul>
+    <p>{tr(aiNote.outro, lang)}</p>
+  </div>
 </section>
 
 <script>
@@ -304,12 +311,24 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
   }
   .ai-note {
     font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
-    color: var(--muted);
+    font-size: 0.95rem;
+    color: var(--ink);
     line-height: 1.6;
     margin: 2.5rem 0 0;
     max-width: 720px;
   }
+  .ai-note h3 {
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    margin: 0 0 0.6rem;
+  }
+  .ai-note p { margin: 0; }
+  .ai-note ul { margin: 0.7rem 0; padding-left: 1.1rem; }
+  .ai-note li { margin-bottom: 0.3rem; }
+  .ai-note li::marker { color: var(--accent); }
+  .ai-note strong { font-weight: 500; color: var(--accent); }
 
   /* ── Binder ── */
   .binder {

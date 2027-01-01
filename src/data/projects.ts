@@ -114,9 +114,35 @@ export const categories = {
 } satisfies Record<string, L>;
 export type Category = keyof typeof categories;
 
-export const aiNote: L = {
-  en: 'Using AI is part of development work today. Projects marked “AI-assisted” name the tool: Claude (Anthropic) for design and writing, Claude Code (Anthropic) for development. In every case, I designed, reviewed and tested the work, and I can explain it.',
-  fr: 'Utiliser l’IA fait aujourd’hui partie du travail de développement. Les projets marqués « Assisté par IA » précisent l’outil : Claude (Anthropic) pour la conception et la rédaction, Claude Code (Anthropic) pour le développement. Dans tous les cas, j’ai conçu, relu et testé le travail, et je sais l’expliquer.',
+// "How I work with AI" block, shown at the end of the Projects section.
+export const aiNote: { title: L; intro: L; items: { lead: L; text: L }[]; outro: L } = {
+  title: { en: 'How I work with AI', fr: 'Ma façon de travailler avec l’IA' },
+  intro: {
+    en: 'I use Claude (Anthropic) every day, with a few reusable workflows (“skills”) I wrote so the work stays consistent and checkable:',
+    fr: 'J’utilise Claude (Anthropic) au quotidien, avec quelques méthodes réutilisables (« skills ») que j’ai écrites pour que le travail reste cohérent et vérifiable :',
+  },
+  items: [
+    {
+      lead: { en: 'Scope before doing:', fr: 'Cadrer avant d’agir :' },
+      text: { en: 'ask for missing details first, do only what was asked, keep it simple.', fr: 'demander les détails manquants, faire seulement ce qui est demandé, rester simple.' },
+    },
+    {
+      lead: { en: 'Brief to dashboard:', fr: 'Du brief au dashboard :' },
+      text: { en: 'from a business question to a checked deliverable, with sources, assumptions and limits shown.', fr: 'd’une question business à un livrable vérifié, avec les sources, les hypothèses et les limites visibles.' },
+    },
+    {
+      lead: { en: 'Legal & security check:', fr: 'Vérification légale et sécurité :' },
+      text: { en: 'GDPR, required notices and secrets reviewed before anything goes online.', fr: 'RGPD, mentions obligatoires et secrets vérifiés avant toute mise en ligne.' },
+    },
+    {
+      lead: { en: 'Pull request review:', fr: 'Relecture de pull request :' },
+      text: { en: 'a verdict, a ranked list of issues and ready-to-paste comments before merging.', fr: 'un verdict, une liste de problèmes classés et des commentaires prêts à coller avant de fusionner.' },
+    },
+  ],
+  outro: {
+    en: 'I design, review and test the result, and I can explain every choice.',
+    fr: 'Je conçois, relis et teste le résultat, et je sais expliquer chaque choix.',
+  },
 };
 
 export const projects: Project[] = [
