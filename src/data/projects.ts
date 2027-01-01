@@ -78,6 +78,13 @@ export interface Project {
   context: L;
   hook: L;
   summary?: L;
+  // Optional richer layout (used by the learning system): a bold lead before the hook,
+  // a second paragraph, project-level tools, a title above the parts and a "read more" list.
+  hookLead?: L;
+  role?: { lead: L; text: L };
+  stack?: string[];
+  partsTitle?: L;
+  more?: { title: L; items: L[]; lead: L; text: L };
   parts: ProjectPart[];
   ai?: AiTool;
   logo?: { file: string; alt: string };
@@ -625,23 +632,47 @@ export const projects: Project[] = [
   {
     slug: 'revision-tools',
     categories: ['software'],
-    title: { en: 'AI-Assisted Revision Tools', fr: 'Outils de révision assistés par IA' },
-    context: { en: 'Personal project · Sep – Dec 2026', fr: 'Projet perso · sept. – déc. 2026' },
+    title: { en: 'AI-Assisted Learning System', fr: 'Système d’apprentissage assisté par IA' },
+    context: { en: 'Personal project · Product owner & designer · 2026–2027', fr: 'Projet personnel · Product owner & designer · 2026–2027' },
+    hookLead: { en: 'The problem.', fr: 'Le problème.' },
     hook: {
-      en: 'I designed a pipeline that turns course slides into quizzes and short animated videos with natural voices. I defined the requirements and the format, and tested everything on my own studying; the code was generated with Claude Code (Anthropic).',
-      fr: 'J’ai conçu une chaîne qui transforme des slides de cours en QCM et en courtes vidéos animées avec des voix naturelles. J’ai défini le besoin et le format, et tout testé sur mes propres révisions ; le code a été généré avec Claude Code (Anthropic).',
+      en: 'I had many exams to prepare during my exchange year, and long documents don’t hold my attention. Instead of forcing myself through them, I looked at what actually keeps me focused and built around it, so revising could work and even be a little enjoyable.',
+      fr: 'J’avais beaucoup d’examens à préparer pendant mon année d’échange, et les longs documents ne retiennent pas mon attention. Plutôt que de me forcer, j’ai observé ce qui me garde vraiment concentrée et j’ai construit autour, pour que réviser marche et soit même un peu agréable.',
+    },
+    role: {
+      lead: { en: 'My role.', fr: 'Mon rôle.' },
+      text: {
+        en: 'I defined the need from how I learn, set the priorities, tested every version on my own revision and gave feedback. Claude Code (Anthropic) wrote the code, and Claude generated the content from my courses.',
+        fr: 'J’ai défini le besoin à partir de ma façon d’apprendre, fixé les priorités, testé chaque version sur mes propres révisions et fait mes retours. Claude Code (Anthropic) a écrit le code, et Claude a généré le contenu à partir de mes cours.',
+      },
+    },
+    stack: ['HTML/CSS/JavaScript', 'Canvas', 'three.js', 'Python', 'Kokoro (TTS)', 'ffmpeg'],
+    more: {
+      title: { en: 'Design decisions', fr: 'Mes choix de conception' },
+      items: [
+        { en: 'Short and visual first: a few minutes per episode, characters, a bit of humour', fr: 'D’abord court et visuel : quelques minutes par épisode, des personnages, un peu d’humour' },
+        { en: 'Variety on purpose: the visual style keeps changing, so attention doesn’t drop', fr: 'De la variété exprès : le style visuel change souvent, pour que l’attention ne retombe pas' },
+        { en: 'No learning by position: options are shuffled and wrong answers look realistic', fr: 'Pas de réponses apprises par leur place : les options sont mélangées et les mauvaises réponses sont crédibles' },
+        { en: 'Technical words are explained from zero, with a 177-word glossary', fr: 'Les mots techniques sont expliqués depuis zéro, avec un glossaire de 177 mots' },
+        { en: 'Every piece is checked against the original course to catch gaps and errors', fr: 'Chaque contenu est comparé au cours d’origine pour repérer les oublis et les erreurs' },
+      ],
+      lead: { en: 'What I learned.', fr: 'Ce que j’ai appris.' },
+      text: {
+        en: 'How to turn a real user need into clear requirements for an AI, test its output critically, and improve a product in short iterations.',
+        fr: 'Transformer un vrai besoin utilisateur en consignes claires pour une IA, tester son travail avec un œil critique et améliorer un produit par petites itérations.',
+      },
     },
     ai: 'claude-code',
     diagram: {
       kind: 'flow',
       steps: [
-        { label: { en: 'Course slides', fr: 'Slides de cours' } },
-        { label: { en: 'Two formats', fr: 'Deux formats' }, items: [{ en: 'Quizzes', fr: 'QCM' }, { en: 'Short animated videos', fr: 'Courtes vidéos animées' }] },
-        { label: { en: 'Tested on my own studying', fr: 'Testé sur mes révisions' }, mark: 'pen' },
+        { label: { en: 'Course material', fr: 'Supports de cours' } },
+        { label: { en: 'Three formats', fr: 'Trois formats' }, items: [{ en: 'Feed', fr: 'Fil' }, { en: 'Videos', fr: 'Vidéos' }, { en: 'Daily training', fr: 'Entraînement quotidien' }] },
+        { label: { en: 'Tested on my own revision', fr: 'Testé sur mes révisions' }, mark: 'pen' },
       ],
       caption: {
-        en: 'One course, two ways to review it: questions to test yourself, and a short video to watch.',
-        fr: 'Un cours, deux façons de le réviser : des questions pour se tester, et une courte vidéo à regarder.',
+        en: 'One course, three ways to review it: short episodes to scroll, videos to watch and daily questions that come back at the right time.',
+        fr: 'Un cours, trois façons de le réviser : des épisodes courts à faire défiler, des vidéos à regarder et des questions qui reviennent au bon moment.',
       },
     },
     gallery: {
@@ -654,24 +685,43 @@ export const projects: Project[] = [
         { file: 'media/revision-tools/revision-daily.webp', kind: 'image', alt: { en: 'Daily training screen asking the player to put the steps of opening a web page in the right order.', fr: 'Daily training screen asking the player to put the steps of opening a web page in the right order.' } },
       ],
     },
+    partsTitle: { en: 'What I built, with AI.', fr: 'Ce que j’ai construit, avec l’IA.' },
     parts: [
       {
-        title: { en: 'Quizzes', fr: 'QCM' },
-        period: { en: 'Sep – Dec 2026', fr: 'sept. – déc. 2026' },
+        title: { en: 'Feed & games', fr: 'Fil et jeux' },
+        period: { en: '2026–2027', fr: '2026–2027' },
         hook: {
-          en: 'Quizzes built from the course slides.',
-          fr: 'Des QCM construits à partir des slides de cours.',
+          en: 'A swipeable mobile feed, TikTok style, for two subjects: 168 short animated episodes, 12 boss fights and 7 mini-games.',
+          fr: 'Un fil mobile à faire défiler, façon TikTok, pour deux matières : 168 courts épisodes animés, 12 « boss fights » et 7 mini-jeux.',
         },
-        stack: ['HTML/JS'],
+        stack: ['HTML/CSS/JavaScript', 'Canvas'],
       },
       {
-        title: { en: 'Narrated videos', fr: 'Vidéos commentées' },
-        period: { en: 'Sep – Dec 2026', fr: 'sept. – déc. 2026' },
+        title: { en: 'Videos', fr: 'Vidéos' },
+        period: { en: '2026–2027', fr: '2026–2027' },
         hook: {
-          en: 'Short animated videos with neutral synthetic voices.',
-          fr: 'De courtes vidéos animées avec des voix de synthèse neutres.',
+          en: '48 animated videos of 4 to 11 minutes, with two recurring characters, covering four exams.',
+          fr: '48 vidéos animées de 4 à 11 minutes, avec deux personnages récurrents, pour quatre examens.',
         },
-        stack: ['Python', 'Kokoro', 'Piper', 'edge-tts', 'ffmpeg'],
+        stack: ['Python', 'Kokoro (TTS)', 'ffmpeg'],
+      },
+      {
+        title: { en: 'Quizzes', fr: 'Quiz' },
+        period: { en: '2026–2027', fr: '2026–2027' },
+        hook: {
+          en: 'Quizzes for seven subjects.',
+          fr: 'Des quiz pour sept matières.',
+        },
+        stack: ['HTML/CSS/JavaScript'],
+      },
+      {
+        title: { en: 'Daily training', fr: 'Entraînement quotidien' },
+        period: { en: '2026–2027', fr: '2026–2027' },
+        hook: {
+          en: 'A daily training mode with spaced repetition: questions come back after 1, 2, 4 and 7 days, and a mistake comes back the next day.',
+          fr: 'Un entraînement quotidien avec répétition espacée : les questions reviennent après 1, 2, 4 et 7 jours, et une erreur revient le lendemain.',
+        },
+        stack: ['HTML/CSS/JavaScript'],
       },
     ],
   },

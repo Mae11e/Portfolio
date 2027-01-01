@@ -69,12 +69,28 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                     {project.categories.map((c) => <li>{tr(categories[c], lang)}</li>)}
                   </ul>
                   {project.ai && <span class="ai-label">{aiLabel(project.ai)}</span>}
-                  <p class="hook">{tr(project.hook, lang)}</p>
+                  <p class="hook">{project.hookLead && <strong class="lead">{tr(project.hookLead, lang)} </strong>}{tr(project.hook, lang)}</p>
+                  {project.role && <p class="hook role"><strong class="lead">{tr(project.role.lead, lang)} </strong>{tr(project.role.text, lang)}</p>}
+                  {project.stack && (
+                    <div class="tech-tags project-stack">
+                      {project.stack.map((tech) => <span>{tech}</span>)}
+                    </div>
+                  )}
                   {project.disclaimer && <p class="disclaimer">{tr(project.disclaimer, lang)}</p>}
                   {project.summary && (
                     <details>
                       <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
                       <p>{tr(project.summary, lang)}</p>
+                    </details>
+                  )}
+                  {project.more && (
+                    <details class="more">
+                      <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                      <h4 class="more-title">{tr(project.more.title, lang)}</h4>
+                      <ul class="more-list">
+                        {project.more.items.map((item) => <li>{tr(item, lang)}</li>)}
+                      </ul>
+                      <p><strong class="lead">{tr(project.more.lead, lang)} </strong>{tr(project.more.text, lang)}</p>
                     </details>
                   )}
                   {project.website?.url && (
@@ -136,6 +152,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                 </figure>
               )}
 
+              {project.partsTitle && <p class="parts-title">{tr(project.partsTitle, lang)}</p>}
               <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
                 {project.parts.map((part, j) => (
                   <div class="part" style={`--j:${j}`}>
@@ -538,6 +555,40 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     max-width: 38rem;
   }
 
+  .hook .lead,
+  details .lead {
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .hook.role { margin-top: 0.8rem; }
+  .project-stack { margin-top: 1rem; }
+  .more-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0.9rem 0 0.5rem;
+  }
+  .more-list {
+    margin: 0 0 0.9rem;
+    padding-left: 1.1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .more-list li { margin-bottom: 0.3rem; }
+  .more-list li::marker { color: var(--accent); }
+  .parts-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 1.8rem 0 -0.4rem;
+  }
   .disclaimer {
     font-family: 'DM Mono', monospace;
     font-size: 0.66rem;
