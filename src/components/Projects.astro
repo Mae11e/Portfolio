@@ -155,31 +155,33 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
               )}
 
               {project.partsTitle && <p class="parts-title">{tr(project.partsTitle, lang)}</p>}
-              <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
-                {project.parts.map((part, j) => (
-                  <div class="part" style={`--j:${j}`}>
-                    {part.mascot && <img class="part-mascot" src={asset(part.mascot)} alt="" aria-hidden="true" loading="lazy" />}
-                    <div class="part-top">
-                      <span class="part-index">0{j + 1}</span>
-                      <span class="part-period">{tr(part.period, lang)}</span>
-                    </div>
-                    <h4>{tr(part.title, lang)}</h4>
-                    {part.ai && !project.ai && <span class="ai-label small">{aiLabel(part.ai)}</span>}
-                    <p class="part-hook">{tr(part.hook, lang)}</p>
-                    {part.stack.length > 0 && (
-                      <div class="tech-tags">
-                        {part.stack.map((tech) => <span>{tech}</span>)}
+              {project.parts.length > 0 && (
+                <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
+                  {project.parts.map((part, j) => (
+                    <div class="part" style={`--j:${j}`}>
+                      {part.mascot && <img class="part-mascot" src={asset(part.mascot)} alt="" aria-hidden="true" loading="lazy" />}
+                      <div class="part-top">
+                        <span class="part-index">0{j + 1}</span>
+                        <span class="part-period">{tr(part.period, lang)}</span>
                       </div>
-                    )}
-                    {part.summary && (
-                      <details>
-                        <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
-                        <p>{tr(part.summary, lang)}</p>
-                      </details>
-                    )}
-                  </div>
-                ))}
-              </div>
+                      <h4>{tr(part.title, lang)}</h4>
+                      {part.ai && !project.ai && <span class="ai-label small">{aiLabel(part.ai)}</span>}
+                      <p class="part-hook">{tr(part.hook, lang)}</p>
+                      {part.stack.length > 0 && (
+                        <div class="tech-tags">
+                          {part.stack.map((tech) => <span>{tech}</span>)}
+                        </div>
+                      )}
+                      {part.summary && (
+                        <details>
+                          <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                          <p>{tr(part.summary, lang)}</p>
+                        </details>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </article>
           );
         })}

@@ -10,6 +10,11 @@ export const header = {
     en: 'I like digging into data until I understand what it’s saying. During my last internship, I built a dashboard on real, not always tidy, data, and I loved it.',
     fr: 'J’aime fouiller dans les données jusqu’à comprendre ce qu’elles racontent. Pendant mon dernier stage, j’ai construit un dashboard sur des données bien réelles, pas toujours propres, et j’ai adoré ça.',
   } as L,
+  // Small label under the bio, links to the Experience section.
+  track: {
+    en: '3 internships at BCE, Luxembourg (2024–2026)',
+    fr: '3 stages chez BCE, au Luxembourg (2024–2026)',
+  } as L,
   nextUp: {
     en: 'Looking for a <strong><mark>part-time IT internship</mark>: data, BI, IT project management or development</strong>, <strong><mark>September 2027 – February 2028</mark></strong>, ideally in Luxembourg. Until then: exchange year at <strong>HoGent</strong>, Ghent, Belgium (2026–2027).',
     fr: 'Je cherche un <strong><mark>stage IT à temps partiel</mark> : data, BI, gestion de projet IT ou développement</strong>, de <strong><mark>septembre 2027 à février 2028</mark></strong>, idéalement au Luxembourg. D’ici là : année d’échange à <strong>HoGent</strong>, Gand, Belgique (2026–2027).',

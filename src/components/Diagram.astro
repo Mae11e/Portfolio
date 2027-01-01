@@ -61,7 +61,7 @@ const scatter = diagram.kind === 'scatter' ? (() => {
     });
   }
   const ticks = [0, 5, 10, 15, 20, 25];
-  return { placed, ticks, tx: sx(t), ty: sy(t), double: placed.filter((p) => p.cat === 'double').sort((a, b) => a.n - b.n), others: placed.filter((p) => p.cat !== 'double').sort((a, b) => a.n - b.n), cat };
+  return { placed, ticks, tx: sx(t), ty: sy(t), double: placed.filter((p) => p.cat === 'double').sort((a, b) => a.n - b.n), cat };
 })() : null;
 const catLabel: Record<Cat, { en: string; fr: string }> = {
   double: { en: 'Double material', fr: 'Double matérialité' },
@@ -69,7 +69,6 @@ const catLabel: Record<Cat, { en: string; fr: string }> = {
   financial: { en: 'Financially material only', fr: 'Matériel financièrement seulement' },
   none: { en: 'Not material', fr: 'Pas matériel' },
 };
-const allTopics = { en: 'The other 14 topics', fr: 'Les 14 autres sujets' };
 const lanes: { name?: string; steps: DiagramStep[] }[] =
   diagram.kind === 'flow' ? [{ steps: diagram.steps }] : diagram.kind === 'compare' ? diagram.lanes.map((l) => ({ name: tr(l.name, lang), steps: l.steps })) : [];
 ---
@@ -170,12 +169,6 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
           <ul class="sc-legend">
             {(['impact', 'financial', 'none'] as Cat[]).map((c) => <li><i class:list={['sw', `cat-${c}`]}></i>{tr(catLabel[c], lang)}</li>)}
           </ul>
-          <details class="sc-all">
-            <summary>{tr(allTopics, lang)}</summary>
-            <ol>
-              {scatter.others.map((p) => <li><span class="sc-n">{p.n}</span>{tr(p.name, lang)} <em>· {tr(catLabel[p.cat], lang)}</em></li>)}
-            </ol>
-          </details>
           <p class="sc-note">{tr(diagram.note, lang)}</p>
         </div>
       </div>
@@ -521,14 +514,11 @@ const lanes: { name?: string; steps: DiagramStep[] }[] =
   }
   .sc-summary { font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--ink); line-height: 1.5; margin-bottom: 0.9rem; }
   .sc-key-title { font-family: 'DM Mono', monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 0.35rem; }
-  .sc-key, .sc-all ol { list-style: none; display: grid; gap: 0.25rem; }
-  .sc-key li, .sc-all li { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; line-height: 1.35; color: var(--ink); display: grid; grid-template-columns: 1.6rem 1fr; }
-  .sc-all em { font-style: normal; color: var(--muted); font-size: 0.75rem; }
+  .sc-key { list-style: none; display: grid; gap: 0.25rem; }
+  .sc-key li { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; line-height: 1.35; color: var(--ink); display: grid; grid-template-columns: 1.6rem 1fr; }
   .sc-n { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--accent); }
   .sc-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.9rem 0 0.6rem; }
   .sc-legend li { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); }
-  .sc-all { margin-top: 0.3rem; }
-  .sc-all ol { margin-top: 0.5rem; }
   .sc-note { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-top: 0.8rem; line-height: 1.5; }
   :global(html.js) .sc-pt { opacity: 0; transition: opacity 0.4s ease; transition-delay: calc(var(--s, 0) * 70ms + 200ms); }
   :global(html.js) .diagram.drawn .sc-pt { opacity: 1; }

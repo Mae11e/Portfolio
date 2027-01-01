@@ -140,8 +140,8 @@ export const aiNote: { title: L; intro: L; items: { lead: L; text: L }[]; outro:
     },
   ],
   outro: {
-    en: 'I design, review and test the result, and I can explain every choice.',
-    fr: 'Je conçois, relis et teste le résultat, et je sais expliquer chaque choix.',
+    en: 'I design, review and test the result, and I can explain the key choices.',
+    fr: 'Je conçois, relis et teste le résultat, et je sais expliquer les choix importants.',
   },
 };
 
@@ -555,8 +555,8 @@ export const projects: Project[] = [
     title: { en: 'Double Materiality Analysis: Zalando', fr: 'Analyse de double matérialité : Zalando' },
     context: { en: 'HoGent · Team of four · Nov – Dec 2026', fr: 'HoGent · Équipe de quatre · nov. – déc. 2026' },
     hook: {
-      en: 'In an international team of four, I worked on a double materiality assessment of Zalando following CSRD logic. It taught me how ESG reporting turns stakeholder views into structured, comparable data.',
-      fr: 'Dans une équipe internationale de quatre, j’ai travaillé sur une analyse de double matérialité de Zalando selon la logique de la CSRD. J’y ai appris comment le reporting ESG transforme l’avis des parties prenantes en données structurées et comparables.',
+      en: 'In an international team of four, I worked on a double materiality assessment of Zalando following CSRD logic. It taught me how ESG reporting turns stakeholder views into structured, comparable data. I represented employees and value-chain workers, scored their topics and presented the team’s results.',
+      fr: 'Dans une équipe internationale de quatre, j’ai travaillé sur une analyse de double matérialité de Zalando selon la logique de la CSRD. J’y ai appris comment le reporting ESG transforme l’avis des parties prenantes en données structurées et comparables. J’ai représenté les salariés et les travailleurs de la chaîne de valeur, noté leurs sujets et présenté les résultats de l’équipe.',
     },
     disclaimer: {
       en: 'Student project based on public sources. Not affiliated with Zalando.',
@@ -605,56 +605,7 @@ export const projects: Project[] = [
         fr: 'Les scores sont notre propre évaluation d’étudiants, basée sur des sources publiques. Sans lien avec Zalando.',
       },
     },
-    parts: [
-      {
-        title: { en: 'Speaking for employees', fr: 'La voix des salariés' },
-        period: { en: 'Nov – Dec 2026', fr: 'nov. – déc. 2026' },
-        hook: {
-          en: 'I represented employees and value-chain workers.',
-          fr: 'J’ai représenté les salariés et les travailleurs de la chaîne de valeur.',
-        },
-        summary: {
-          en: 'Each member of the team represented one stakeholder group. Mine was employees and value-chain workers: what matters to them, and how Zalando’s activity affects them.',
-          fr: 'Chaque membre de l’équipe représentait un groupe de parties prenantes. Le mien : les salariés et les travailleurs de la chaîne de valeur, ce qui compte pour eux et comment l’activité de Zalando les touche.',
-        },
-        stack: [],
-      },
-      {
-        title: { en: 'Scoring the topics', fr: 'Noter les enjeux' },
-        period: { en: 'Nov – Dec 2026', fr: 'nov. – déc. 2026' },
-        hook: {
-          en: 'Impact and financial materiality, scored topic by topic.',
-          fr: 'Matérialité d’impact et matérialité financière, notées enjeu par enjeu.',
-        },
-        summary: {
-          en: 'I scored my stakeholders’ sustainability topics on both sides of double materiality, impact and financial, and suggested adding SDG 6 (clean water) to the topics we tracked.',
-          fr: 'J’ai noté les enjeux de durabilité de mes parties prenantes des deux côtés de la double matérialité, impact et financier, et proposé d’ajouter l’ODD 6 (eau propre) aux enjeux suivis.',
-        },
-        stack: ['Double materiality', 'CSRD', 'Scoring', 'SDGs'],
-      },
-      {
-        title: { en: 'Benchmark', fr: 'Benchmark' },
-        period: { en: 'Nov – Dec 2026', fr: 'nov. – déc. 2026' },
-        hook: {
-          en: 'How Zalando compares with ASOS, Vinted and Boozt.',
-          fr: 'Comment Zalando se situe face à ASOS, Vinted et Boozt.',
-        },
-        summary: {
-          en: 'We compared Zalando’s approach with other online fashion players (ASOS, Vinted, Boozt) to see where it leads and where it lags.',
-          fr: 'Nous avons comparé l’approche de Zalando à celle d’autres acteurs de la mode en ligne (ASOS, Vinted, Boozt) pour voir où il est en avance et où il est en retard.',
-        },
-        stack: ['Competitive analysis'],
-      },
-      {
-        title: { en: 'Presenting the results', fr: 'Présenter les résultats' },
-        period: { en: 'Dec 2026', fr: 'déc. 2026' },
-        hook: {
-          en: 'I presented the team’s final results.',
-          fr: 'J’ai présenté les résultats finaux de l’équipe.',
-        },
-        stack: [],
-      },
-    ],
+    parts: [],
   },
   {
     slug: 'revision-tools',
@@ -663,8 +614,8 @@ export const projects: Project[] = [
     context: { en: 'Personal project · Product owner & designer · 2026–2027', fr: 'Projet personnel · Product owner & designer · 2026–2027' },
     hookLead: { en: 'The problem.', fr: 'Le problème.' },
     hook: {
-      en: 'I had many exams to prepare during my exchange year, and long documents don’t hold my attention. Instead of forcing myself through them, I looked at what actually keeps me focused and built around it, so revising could work and even be a little enjoyable.',
-      fr: 'J’avais beaucoup d’examens à préparer pendant mon année d’échange, et les longs documents ne retiennent pas mon attention. Plutôt que de me forcer, j’ai observé ce qui me garde vraiment concentrée et j’ai construit autour, pour que réviser marche et soit même un peu agréable.',
+      en: 'I had many exams to prepare during my exchange year, and I learn best with short, visual formats. So I looked at what actually keeps me focused and built around it, so revising could work and even be a little enjoyable.',
+      fr: 'J’avais beaucoup d’examens à préparer pendant mon année d’échange, et j’apprends mieux avec des formats courts et visuels. J’ai donc observé ce qui me garde vraiment concentrée et j’ai construit autour, pour que réviser marche et soit même un peu agréable.',
     },
     role: {
       lead: { en: 'My role.', fr: 'Mon rôle.' },
