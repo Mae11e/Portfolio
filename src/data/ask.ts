@@ -19,6 +19,7 @@ export const ask = {
   open: { en: 'Any questions?', fr: 'Une question ?' } as L,
   close: { en: 'Close', fr: 'Fermer' } as L,
   name: 'Maëlle',
+  badge: { en: 'Quick answers · written by me', fr: 'Réponses rapides · écrites par moi' } as L,
   illustration: 'media/me/maelle.svg',
   greeting: {
     en: 'Hi, I’m Maëlle. Pick a question and I’ll answer right away.',
@@ -35,11 +36,23 @@ export const ask = {
       links: [{ label: { en: 'Contact', fr: 'Contact' }, href: '#contact' }],
     },
     {
+      id: 'first-project',
+      question: { en: 'Which project should I look at first?', fr: 'Quel projet regarder en premier ?' },
+      answer: {
+        en: 'RISE, a booking platform built with a team of six for a real client: I worked on the code, wrote tests that caught a real bug and led one sprint. For data, the dashboard from my last internship.',
+        fr: 'RISE, une plateforme de réservation construite à six pour un vrai client : j’ai travaillé sur le code, écrit des tests qui ont trouvé un vrai bug et mené un sprint. Côté data, le dashboard de mon dernier stage.',
+      },
+      links: [
+        { label: { en: 'RISE', fr: 'RISE' }, href: '#rise' },
+        { label: { en: 'The dashboard', fr: 'Le dashboard' }, href: '#it-ops-dashboard' },
+      ],
+    },
+    {
       id: 'data',
       question: { en: 'What have you done in data?', fr: 'Qu’avez-vous fait en data ?' },
       answer: {
-        en: 'During my last internship, I built a Power BI dashboard in Microsoft Fabric: the semantic model, most of the DAX measures and the pages. Before that: Python plugins for NetBox, SQL and Python ETL.',
-        fr: 'Pendant mon dernier stage, j’ai construit un dashboard Power BI dans Microsoft Fabric : le modèle sémantique, la plupart des mesures DAX et les pages. Avant ça : des plugins Python pour NetBox, du SQL et de l’ETL en Python.',
+        en: 'During my last internship, I built a Power BI dashboard in Microsoft Fabric: the semantic model, most of the DAX measures and the pages. Before that: data imports and automated reports in Python, and SQL and Python ETL.',
+        fr: 'Pendant mon dernier stage, j’ai construit un dashboard Power BI dans Microsoft Fabric : le modèle sémantique, la plupart des mesures DAX et les pages. Avant ça : des imports de données et rapports automatisés en Python, et du SQL et de l’ETL en Python.',
       },
       links: [
         { label: { en: 'The dashboard', fr: 'Le dashboard' }, href: '#it-ops-dashboard' },

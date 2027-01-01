@@ -2,12 +2,11 @@
 // "Ask me" helper: my character with ready-made questions and instant answers.
 // No AI, no server: every answer reuses text already on the site.
 import { ask } from '../data/ask';
-import { ui, tr, type Lang } from '../i18n/ui';
+import { tr, type Lang } from '../i18n/ui';
 import { asset } from '../lib/asset';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const badge = `${tr(ui.aiAssisted, lang)} · Claude`;
 const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === 'cv' ? asset(l.href) : l.href);
 ---
 <div class="ask" data-ask>
@@ -16,7 +15,7 @@ const hrefOf = (l: (typeof ask.items)[number]['links'][number]) => (l.kind === '
       <span class="ask-face" aria-hidden="true"><img src={asset(ask.illustration)} alt="" loading="lazy" /></span>
       <div class="ask-who">
         <strong id="ask-name">{ask.name}</strong>
-        <span class="ask-badge">{badge}</span>
+        <span class="ask-badge">{tr(ask.badge, lang)}</span>
       </div>
       <button type="button" class="ask-close" data-ask-close aria-label={tr(ask.close, lang)}>×</button>
     </div>
