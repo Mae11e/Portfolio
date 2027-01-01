@@ -156,8 +156,8 @@ export const projects: Project[] = [
       fr: 'Un dashboard Power BI dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service, réalisé pendant mon dernier stage.',
     },
     summary: {
-      en: 'During my last internship, I designed and built a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I reworked the semantic model, wrote most of the DAX measures, checked the results with the people I was delivering to and documented the limits of the data.',
-      fr: 'Pendant mon dernier stage, j’ai conçu et construit un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai retravaillé le modèle sémantique, écrit la plupart des mesures DAX, vérifié les résultats avec les personnes à qui je livrais le dashboard et documenté les limites des données.',
+      en: 'During my last internship, I designed and built a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I built some semantic models from scratch and reworked others, wrote the DAX measures, checked the results with the people I was delivering to and documented the limits of the data.',
+      fr: 'Pendant mon dernier stage, j’ai conçu et construit un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai construit certains modèles sémantiques de zéro et retravaillé d’autres, écrit les mesures DAX, vérifié les résultats avec les personnes à qui je livrais le dashboard et documenté les limites des données.',
     },
     diagram: {
       kind: 'flow',
@@ -178,8 +178,8 @@ export const projects: Project[] = [
         title: { en: 'Semantic model', fr: 'Modèle sémantique' },
         period: { en: '2026', fr: '2026' },
         hook: {
-          en: 'I started from an existing model and reworked it into my own, cleaning it up so the dashboard rests on a clean base.',
-          fr: 'Je suis partie d’un modèle existant et je l’ai retravaillé pour en faire le mien, en le nettoyant pour que le dashboard repose sur une base propre.',
+          en: 'I built some models from scratch and reworked others.',
+          fr: 'J’ai construit certains modèles de zéro et retravaillé d’autres.',
         },
         stack: ['Microsoft Fabric', 'SQL'],
       },
@@ -187,8 +187,8 @@ export const projects: Project[] = [
         title: { en: 'DAX measures', fr: 'Mesures DAX' },
         period: { en: '2026', fr: '2026' },
         hook: {
-          en: 'Most of the measures did not exist yet: I wrote most of them and redid others.',
-          fr: 'La plupart des mesures n’existaient pas encore : j’en ai écrit la majorité et refait d’autres.',
+          en: 'I wrote the DAX measures, including rewriting older ones.',
+          fr: 'J’ai écrit les mesures DAX, y compris en réécrivant d’anciennes.',
         },
         stack: ['DAX'],
       },
@@ -681,7 +681,7 @@ export const projects: Project[] = [
         { en: 'Variety on purpose: the visual style keeps changing, so attention doesn’t drop', fr: 'De la variété exprès : le style visuel change souvent, pour que l’attention ne retombe pas' },
         { en: 'No learning by position: options are shuffled and wrong answers look realistic', fr: 'Pas de réponses apprises par leur place : les options sont mélangées et les mauvaises réponses sont crédibles' },
         { en: 'Technical words are explained from zero, with a 177-word glossary', fr: 'Les mots techniques sont expliqués depuis zéro, avec un glossaire de 177 mots' },
-        { en: 'Every piece is checked against the original course to catch gaps and errors', fr: 'Chaque contenu est comparé au cours d’origine pour repérer les oublis et les erreurs' },
+        { en: 'Each course was turned into a list of key points, and the videos were checked against it several times', fr: 'Chaque cours a été transformé en liste de points clés, et les vidéos ont été comparées à cette liste plusieurs fois' },
       ],
       lead: { en: 'What I learned.', fr: 'Ce que j’ai appris.' },
       text: {

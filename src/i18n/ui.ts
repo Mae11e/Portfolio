@@ -64,9 +64,10 @@ export const ui = {
     studying: { en: 'Studying', fr: 'Études' },
     studyingValue: { en: 'EPITECH, exchange year at HoGent (Ghent, Belgium)', fr: 'EPITECH, année d’échange à HoGent (Gand, Belgique)' },
     lookingFor: { en: 'Looking for', fr: 'Je cherche' },
+    lookingForValue: { en: 'Part-time IT internship: data, BI, IT project management or development', fr: 'Stage IT à temps partiel : data, BI, gestion de projet IT ou développement' },
     ideallyIn: { en: 'Ideally in', fr: 'Idéalement au' },
     interests: { en: 'Interests', fr: 'Domaines' },
-    interestsValue: { en: 'Data & BI · IT project management', fr: 'Data & BI · gestion de projet IT' },
+    interestsValue: { en: 'Data & BI · IT project management · development', fr: 'Data & BI · gestion de projet IT · développement' },
     text: {
       en: 'Feel free to reach out — I’m happy to talk about data, projects, or opportunities.',
       fr: 'N’hésitez pas à me contacter : je suis toujours partante pour parler data, projets ou opportunités.',

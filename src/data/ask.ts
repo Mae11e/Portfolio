@@ -47,8 +47,8 @@ export const ask = {
         fr: ['cherche', 'stage', 'stagiaire', 'poste', 'offre', 'recrute', 'temps partiel', 'disponible', 'disponibilite', 'quand', 'debut', 'dates'],
       },
       answer: {
-        en: 'A part-time IT internship (data, BI or IT project management), from September 2027 to February 2028, ideally in Luxembourg.',
-        fr: 'Un stage IT à temps partiel (data, BI ou gestion de projet IT), de septembre 2027 à février 2028, idéalement au Luxembourg.',
+        en: 'A part-time IT internship: data, BI, IT project management or development, from September 2027 to February 2028, ideally in Luxembourg.',
+        fr: 'Un stage IT à temps partiel : data, BI, gestion de projet IT ou développement, de septembre 2027 à février 2028, idéalement au Luxembourg.',
       },
       links: [
         { label: { en: 'Contact', fr: 'Contact' }, href: '#contact' },
@@ -63,12 +63,12 @@ export const ask = {
         fr: ['projet', 'meilleur', 'premier', 'montrer', 'exemple', 'travail', 'realisation'],
       },
       answer: {
-        en: 'RISE, a booking platform built with a team of six for a real client: I worked on the code, wrote tests that caught a real bug and led one sprint. For data, the dashboard from my last internship.',
-        fr: 'RISE, une plateforme de réservation construite à six pour un vrai client : j’ai travaillé sur le code, écrit des tests qui ont trouvé un vrai bug et mené un sprint. Côté data, le dashboard de mon dernier stage.',
+        en: 'It depends on the role: for data, the dashboard from my last internship; for development, RISE, a booking platform built with a team of six for a real client.',
+        fr: 'Ça dépend du poste : pour la data, le dashboard de mon dernier stage ; pour le développement, RISE, une plateforme de réservation construite à six pour un vrai client.',
       },
       links: [
-        { label: { en: 'RISE', fr: 'RISE' }, href: '#rise' },
         { label: { en: 'The dashboard', fr: 'Le dashboard' }, href: '#it-ops-dashboard' },
+        { label: { en: 'RISE', fr: 'RISE' }, href: '#rise' },
       ],
       next: ['rise', 'data'],
     },
@@ -96,8 +96,8 @@ export const ask = {
         fr: ['data', 'donnees', 'bi', 'power bi', 'powerbi', 'dashboard', 'tableau de bord', 'fabric', 'dax', 'sql', 'python', 'etl', 'kpi', 'indicateur', 'modele'],
       },
       answer: {
-        en: 'During my last internship, I built a Power BI dashboard in Microsoft Fabric: the semantic model, most of the DAX measures and the pages. Before that: data imports and automated reports in Python, and SQL and Python ETL.',
-        fr: 'Pendant mon dernier stage, j’ai construit un dashboard Power BI dans Microsoft Fabric : le modèle sémantique, la plupart des mesures DAX et les pages. Avant ça : des imports de données et rapports automatisés en Python, et du SQL et de l’ETL en Python.',
+        en: 'During my last internship, I built a Power BI dashboard in Microsoft Fabric: the semantic models, the DAX measures and the pages. Before that: data imports and automated reports in Python, and SQL and Python ETL.',
+        fr: 'Pendant mon dernier stage, j’ai construit un dashboard Power BI dans Microsoft Fabric : les modèles sémantiques, les mesures DAX et les pages. Avant ça : des imports de données et rapports automatisés en Python, et du SQL et de l’ETL en Python.',
       },
       links: [
         { label: { en: 'The dashboard', fr: 'Le dashboard' }, href: '#it-ops-dashboard' },
