@@ -164,10 +164,10 @@ export const aiNote: { title: L; start: L; intro: L; items: { lead: L; text: L }
 export const upcoming: { categories: Category[]; title: L; text: L; status: L; tags: Tag[] }[] = [
   {
     categories: ['business'],
-    title: { en: 'Analysis of an administrative process', fr: 'Analyse d’une démarche administrative' },
+    title: { en: 'Process analysis: registering as an EU student in Ghent', fr: 'Analyse de processus : l’inscription des étudiants européens à Gand' },
     text: {
-      en: 'From the current journey to a simpler one (BPMN As-Is/To-Be, user stories, KPIs). Due early February 2027.',
-      fr: 'Du parcours actuel à un processus simplifié (BPMN As-Is/To-Be, user stories, indicateurs). Fin prévue début février 2027.',
+      en: 'I’m analysing a process I went through myself: getting an EU student residence card in Ghent. On the official website, it takes 5 steps and 3 documents. In practice, it took me 4 full applications and at least 16 interactions. Next: current and target process in BPMN, user stories and KPIs. Due early February 2027.',
+      fr: 'J’analyse une démarche que j’ai vécue : obtenir sa carte de séjour d’étudiant européen à Gand. Sur le site officiel, c’est 5 étapes et 3 documents. En pratique, il m’a fallu 4 demandes complètes et au moins 16 échanges. Prochaines étapes : processus actuel et cible en BPMN, user stories et indicateurs. Fin prévue début février 2027.',
     },
     status: { en: 'Ongoing', fr: 'En cours' },
     tags: ['Business analysis', 'BPMN'],

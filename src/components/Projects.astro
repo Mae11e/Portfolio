@@ -93,7 +93,7 @@ const num = (p: Project) => String([...featured, ...others].indexOf(p) + 1).padS
                   <span class="file-num">{String(projects.length + i + 1).padStart(3, '0')}</span>
                   <span class="soon-stamp">{tr(item.status, lang)}</span>
                 </div>
-                <h4>{tr(item.title, lang)}</h4>
+                <h4>{keep(tr(item.title, lang))}</h4>
                 <p>{keep(tr(item.text, lang))}</p>
                 <ul class="compact-tags">
                   {item.tags.map((t) => <li>{tagLabel(t)}</li>)}
