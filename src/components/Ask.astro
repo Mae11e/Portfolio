@@ -377,6 +377,13 @@ const candidates = ask.items.map((it) => ({
     border-bottom: 1px solid currentColor;
   }
 
+  /* Laptops: only her face, in the free strip beside the page. The label comes
+     back on hover and keyboard focus. */
+  @media (min-width: 901px) and (max-width: 1519px) {
+    .ask { right: 0.6rem; }
+    .ask:not(.is-open) .ask-toggle:not(:hover, :focus-visible) { padding-right: 0.3rem; }
+    .ask:not(.is-open) .ask-toggle:not(:hover, :focus-visible) .ask-label { display: none; }
+  }
   @media (max-width: 560px) {
     .ask { right: 0.8rem; bottom: 0.8rem; left: 0.8rem; }
     .ask-panel { width: 100%; max-height: calc(100dvh - 7rem); }

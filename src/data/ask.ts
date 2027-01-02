@@ -63,8 +63,8 @@ export const ask = {
         fr: ['projet', 'meilleur', 'premier', 'montrer', 'exemple', 'travail', 'realisation'],
       },
       answer: {
-        en: 'It depends on the role: for data, the dashboard from my last internship; for development, RISE, a booking platform built with a team of six for a real client.',
-        fr: 'Ça dépend du poste : pour la data, le dashboard de mon dernier stage ; pour le développement, RISE, une plateforme de réservation construite à six pour un vrai client.',
+        en: 'It depends on the role: for data, the dashboard from my last internship; for product work, RISE, a booking platform built with a team of six for a real client.',
+        fr: 'Ça dépend du poste : pour la data, le dashboard de mon dernier stage ; pour le côté produit, RISE, une plateforme de réservation construite à six pour un vrai client.',
       },
       links: [
         { label: { en: 'The dashboard', fr: 'Le dashboard' }, href: '#it-ops-dashboard' },
@@ -80,8 +80,8 @@ export const ask = {
         fr: ['rise', 'reservation', 'equipe', 'scrum', 'sprint', 'blazor', 'c#', '.net', 'dotnet', 'tests'],
       },
       answer: {
-        en: 'A booking platform and admin back-office for a guesthouse, released to production at HoGent. I built pricing and room rules with a data-preserving migration, worked on the booking calendar, set up logging and integration tests, and led one sprint up to the client demo.',
-        fr: 'Une plateforme de réservation et son back-office pour une maison d’hôtes, mise en production à HoGent. J’ai construit les règles de prix et de chambres avec une migration qui garde les données, travaillé sur le calendrier de réservation, mis en place les logs et les tests d’intégration, et mené un sprint jusqu’à la démo client.',
+        en: 'A booking platform and admin back-office for a guesthouse, released to production at HoGent by a team of six developers. I worked mainly on the product side: design choices, the needs of the client and their guests, business rules and GDPR. I also led one sprint and its review.',
+        fr: 'Une plateforme de réservation et son back-office pour une maison d’hôtes, mise en production à HoGent par une équipe de six développeurs. J’ai surtout travaillé côté produit : choix de design, besoins du client et de ses voyageurs, règles métier et RGPD. J’ai aussi mené un sprint et sa review.',
       },
       links: [
         { label: { en: 'RISE', fr: 'RISE' }, href: '#rise' },
@@ -96,8 +96,8 @@ export const ask = {
         fr: ['data', 'donnees', 'bi', 'power bi', 'powerbi', 'dashboard', 'tableau de bord', 'fabric', 'dax', 'sql', 'python', 'etl', 'kpi', 'indicateur', 'modele'],
       },
       answer: {
-        en: 'During my last internship, I built a Power BI dashboard in Microsoft Fabric: the semantic models, the DAX measures and the pages. Before that: data imports and automated reports in Python, and SQL and Python ETL.',
-        fr: 'Pendant mon dernier stage, j’ai construit un dashboard Power BI dans Microsoft Fabric : les modèles sémantiques, les mesures DAX et les pages. Avant ça : des imports de données et rapports automatisés en Python, et du SQL et de l’ETL en Python.',
+        en: 'My last internship: I joined the Data & AI team during the migration to Microsoft Fabric and followed the whole set-up with external consultants. I built the semantic model, some parts from scratch and others rebuilt from existing ones, and wrote the DAX measures. I explored the source tables myself to find the data behind each KPI. I delivered a Power BI dashboard to the service delivery manager, and built other Power BI reports for colleagues who asked. Before that: data imports and automated reports in Python, and SQL and Python ETL.',
+        fr: 'Mon dernier stage : j’ai rejoint l’équipe Data & IA pendant la migration vers Microsoft Fabric et j’ai suivi toute la mise en place avec les consultants externes. J’ai construit le modèle sémantique, certaines parties de zéro et d’autres refaites à partir de l’existant, et écrit les mesures DAX. J’ai exploré moi-même les tables sources pour retrouver les données de chaque KPI. J’ai livré un dashboard Power BI au service delivery manager, et fait d’autres rapports Power BI pour des collègues qui en avaient besoin. Avant ça : des imports de données et rapports automatisés en Python, et du SQL et de l’ETL en Python.',
       },
       links: [
         { label: { en: 'The dashboard', fr: 'Le dashboard' }, href: '#it-ops-dashboard' },
@@ -159,8 +159,8 @@ export const ask = {
         fr: ['ia', 'intelligence artificielle', 'claude', 'chatgpt', 'llm', 'genere', 'assistant'],
       },
       answer: {
-        en: 'Yes, and I say where: projects marked “AI-assisted” name the tool, Claude or Claude Code (Anthropic). In every case, I designed, reviewed and tested the work, and I can explain it.',
-        fr: 'Oui, et je le dis : les projets marqués « Assisté par IA » précisent l’outil, Claude ou Claude Code (Anthropic). Dans tous les cas, j’ai conçu, relu et testé le travail, et je sais l’expliquer.',
+        en: 'Yes, and I say where: projects marked “AI-assisted” name the tool, Claude or Claude Code (Anthropic). Each project says who did what, between Claude and me.',
+        fr: 'Oui, et je le dis : les projets marqués « Assisté par IA » précisent l’outil, Claude ou Claude Code (Anthropic). Chaque projet précise qui a fait quoi, entre Claude et moi.',
       },
       links: [
         { label: { en: 'How I work with AI', fr: 'Ma façon de travailler avec l’IA' }, href: '#how-i-work-with-ai' },

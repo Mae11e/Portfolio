@@ -114,6 +114,11 @@ const ogAlt = lang === 'fr'
     --card: #FFFFFF;
     --paper: #FFFDF8;
     --matcha: #8FAE5B;
+    --page: 1160px; /* width of every section */
+  }
+  /* Laptops: keep a free strip on the right for the chat button */
+  @media (min-width: 901px) {
+    :root { --page: min(1160px, calc(100vw - 108px)); }
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }

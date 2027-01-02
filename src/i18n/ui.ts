@@ -62,7 +62,12 @@ export const ui = {
   contact: {
     role: { en: 'Computer science student · data & IT', fr: 'Étudiante en informatique · data & IT' },
     studying: { en: 'Studying', fr: 'Études' },
-    studyingValue: { en: 'EPITECH, exchange year at HoGent (Ghent, Belgium)', fr: 'EPITECH, année d’échange à HoGent (Gand, Belgique)' },
+    studyingValue: {
+      en: 'EPITECH: 5-year programme (RNCP level 7), currently in year 4. Exchange year at HoGent (Ghent, Belgium)',
+      fr: 'EPITECH : programme en 5 ans (RNCP niveau 7), actuellement en 4e année. Année d’échange à HoGent (Gand, Belgique)',
+    },
+    languages: { en: 'Languages', fr: 'Langues' },
+    languagesValue: { en: 'French (native) · English (B2/C1)', fr: 'Français (natif) · anglais (B2/C1)' },
     lookingFor: { en: 'Looking for', fr: 'Je cherche' },
     lookingForValue: {
       en: 'Part-time IT internship: data, BI, IT project management or development. 3 days a week (Mon\u2060–\u2060Wed), ',

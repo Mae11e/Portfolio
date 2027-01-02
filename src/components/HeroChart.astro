@@ -178,6 +178,7 @@ const labels = chart.points.map((p, i) => {
   .ann.side-above { --ty: -100%; }
   .ann.side-below { --ty: 0%; }
   .ann.align-start { --tx: -0.45rem; }
+  .ann.align-inset { --tx: -1.7rem; } /* near the right edge: shifted back inside */
   .ann.align-center { --tx: -50%; }
   .ann.align-end { --tx: calc(-100% + 0.45rem); }
   .ann { transform: translate(var(--tx), var(--ty)); }
@@ -235,7 +236,7 @@ const labels = chart.points.map((p, i) => {
   .key {
     display: none;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 720px), (min-width: 901px) and (max-width: 1100px) {
     .ann,
     .leader { display: none; }
     .plot { margin-bottom: 1.6rem; }

@@ -30,7 +30,7 @@ export interface ChartPoint {
   detail: L;
   href: string;
   side: 'above' | 'below';
-  align: 'start' | 'center' | 'end';
+  align: 'start' | 'inset' | 'center' | 'end';
 }
 
 export const chart = {
@@ -67,7 +67,7 @@ export const chart = {
       detail: { en: 'Addee · social media', fr: 'Addee · réseaux sociaux' },
       href: '#addee',
       side: 'below',
-      align: 'start',
+      align: 'inset',
     },
     {
       month: '2026-12',

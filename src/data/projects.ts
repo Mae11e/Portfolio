@@ -113,7 +113,7 @@ export const categories = {
   business: { en: 'Business', fr: 'Business' },
   marketing: { en: 'Marketing', fr: 'Marketing' },
   product: { en: 'Product', fr: 'Produit' },
-  software: { en: 'Software', fr: 'Software' },
+  software: { en: 'Software', fr: 'Logiciel' },
 } satisfies Record<string, L>;
 export type Category = keyof typeof categories;
 
@@ -150,8 +150,8 @@ export const aiNote: { title: L; start: L; intro: L; items: { lead: L; text: L }
     },
   ],
   outro: {
-    en: 'I design, review and test the result, and I can explain the key choices.',
-    fr: 'Je conçois, relis et teste le résultat, et je sais expliquer les choix importants.',
+    en: 'I frame the need, check the result and ask Claude to explain its choices so I understand them.',
+    fr: 'Je cadre le besoin, je vérifie le résultat et je demande à Claude d’expliquer ses choix pour les comprendre.',
   },
 };
 
@@ -162,12 +162,8 @@ export const projects: Project[] = [
     title: { en: 'IT Operations Dashboard', fr: 'Dashboard des opérations IT' },
     context: { en: 'Internship · 2026', fr: 'Stage · 2026' },
     hook: {
-      en: 'I delivered a Power BI dashboard in Microsoft Fabric, used at the end of my internship by the service delivery manager to monitor IT operations and service levels. I followed the whole migration to Microsoft Fabric alongside external consultants.',
-      fr: 'J’ai livré un dashboard Power BI dans Microsoft Fabric, utilisé à la fin de mon stage par le service delivery manager pour suivre les opérations IT et les niveaux de service. J’ai suivi toute la migration vers Microsoft Fabric avec des consultants externes.',
-    },
-    summary: {
-      en: 'During my last internship, I delivered a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I built some semantic models from scratch and reworked others, wrote the DAX measures and checked the results with the people I was delivering to.',
-      fr: 'Pendant mon dernier stage, j’ai livré un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai construit certains modèles sémantiques de zéro et retravaillé d’autres, écrit les mesures DAX et vérifié les résultats avec les personnes à qui je livrais le dashboard.',
+      en: 'I joined the Data & AI team during the migration to Microsoft Fabric and followed the whole set-up with external consultants. I built the semantic model, some parts from scratch and others rebuilt from existing ones, and wrote the DAX measures. I explored the source tables myself to find the data behind each KPI. I delivered a Power BI dashboard to the service delivery manager, and built other Power BI reports for colleagues who asked.',
+      fr: 'J’ai rejoint l’équipe Data & IA pendant la migration vers Microsoft Fabric et j’ai suivi toute la mise en place avec les consultants externes. J’ai construit le modèle sémantique, certaines parties de zéro et d’autres refaites à partir de l’existant, et écrit les mesures DAX. J’ai exploré moi-même les tables sources pour retrouver les données de chaque KPI. J’ai livré un dashboard Power BI au service delivery manager, et fait d’autres rapports Power BI pour des collègues qui en avaient besoin.',
     },
     diagram: {
       kind: 'flow',
@@ -188,8 +184,8 @@ export const projects: Project[] = [
         title: { en: 'Semantic model', fr: 'Modèle sémantique' },
         period: { en: '2026', fr: '2026' },
         hook: {
-          en: 'I built some models from scratch and reworked others.',
-          fr: 'J’ai construit certains modèles de zéro et retravaillé d’autres.',
+          en: 'I built some parts from scratch and rebuilt others from existing ones.',
+          fr: 'J’ai construit certaines parties de zéro et refait d’autres à partir de l’existant.',
         },
         stack: ['Microsoft Fabric', 'SQL'],
       },
@@ -215,8 +211,8 @@ export const projects: Project[] = [
         title: { en: 'Checks', fr: 'Vérifications' },
         period: { en: '2026', fr: '2026' },
         hook: {
-          en: 'I checked the results with those same people. I explored the source tables myself to find the data behind each KPI, and kept adjusting the measures until they matched what the manager needed.',
-          fr: 'J’ai vérifié les résultats avec ces mêmes personnes. J’ai exploré moi-même les tables sources pour retrouver les données de chaque KPI, puis ajusté les mesures jusqu’à ce qu’elles correspondent au besoin du manager.',
+          en: 'I checked the results with those same people, and kept adjusting the measures until they matched what the manager needed.',
+          fr: 'J’ai vérifié les résultats avec ces mêmes personnes, puis ajusté les mesures jusqu’à ce qu’elles correspondent au besoin du manager.',
         },
         stack: [],
       },
@@ -228,9 +224,10 @@ export const projects: Project[] = [
     title: { en: 'RISE: Booking Platform for a Real Client', fr: 'RISE : plateforme de réservation pour un vrai client' },
     context: { en: 'HoGent · Team project · Oct – Dec 2026', fr: 'HoGent · Projet d’équipe · oct. – déc. 2026' },
     hook: {
-      en: 'A booking platform and admin back-office for a boutique guesthouse, built and released to production by a team of six developers, with ops and a business analyst. I worked on the code and led one sprint. The client gave very positive feedback at the final demo.',
-      fr: 'Une plateforme de réservation et un back-office pour une maison d’hôtes, développés et mis en production par une équipe de six développeurs, avec des ops et une business analyst. J’ai travaillé sur le code et mené un sprint. Le client a fait un retour très positif à la démo finale.',
+      en: 'A booking platform and admin back-office for a boutique guesthouse, built and released to production by a team of six developers, with ops and a business analyst. I worked mainly on the product side: design choices, the needs of the client and their guests, business rules and GDPR. I led one sprint and its review. The whole team presented the final demo, and the client gave very positive feedback.',
+      fr: 'Une plateforme de réservation et un back-office pour une maison d’hôtes, développés et mis en production par une équipe de six développeurs, avec des ops et une business analyst. J’ai surtout travaillé côté produit : choix de design, besoins du client et de ses voyageurs, règles métier et RGPD. J’ai mené un sprint et sa review. Toute l’équipe a présenté la démo finale, et le client a fait un retour très positif.',
     },
+    ai: 'claude-code',
     // Redrawn diagrams only: no screenshots, logo, photos or client name.
     diagram: [
       {
@@ -279,25 +276,23 @@ export const projects: Project[] = [
           fr: 'Les règles de prix et de chambres côté admin, avec une migration du schéma qui conserve les données.',
         },
         summary: {
-          en: 'On the admin side, I built the pricing rules (minimum nights, an editable cancellation policy, price per night) and the management of room types and physical rooms, including a schema migration that preserved the existing data.',
-          fr: 'Côté admin, j’ai développé les règles tarifaires (nombre minimum de nuits, politique d’annulation modifiable, prix par nuit) et la gestion des types de chambre et des chambres physiques, avec une migration du schéma qui conserve les données existantes.',
+          en: 'On the admin side, the team built the pricing rules (minimum nights, an editable cancellation policy, price per night) and the management of room types and physical rooms, including a schema migration that preserved the existing data. I worked on the business rules.',
+          fr: 'Côté admin, l’équipe a développé les règles tarifaires (nombre minimum de nuits, politique d’annulation modifiable, prix par nuit) et la gestion des types de chambre et des chambres physiques, avec une migration du schéma qui conserve les données existantes. J’ai travaillé sur les règles métier.',
         },
         stack: ['C# / .NET', 'ASP.NET Core', 'FastEndpoints', 'EF Core', 'PostgreSQL', 'FluentValidation'],
-        ai: 'claude-code',
       },
       {
-        title: { en: 'Guest experience', fr: 'Côté client' },
+        title: { en: 'Guest experience', fr: 'Côté voyageurs' },
         period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
         hook: {
           en: 'The booking calendar, the home page and invoice copies for guests.',
           fr: 'Le calendrier de réservation, la page d’accueil et les duplicatas de facture.',
         },
         summary: {
-          en: 'On the guest side, I worked on the booking calendar and the home page in Blazor, and added the option to get a copy of an invoice.',
-          fr: 'Côté client, j’ai travaillé sur le calendrier de réservation et la page d’accueil en Blazor, et ajouté la possibilité d’obtenir un duplicata de facture.',
+          en: 'On the guest side, the team built the booking calendar and the home page in Blazor, and the option to get a copy of an invoice. I worked on the design choices and on what guests need.',
+          fr: 'Côté voyageurs, l’équipe a développé le calendrier de réservation et la page d’accueil en Blazor, et la possibilité d’obtenir un duplicata de facture. J’ai travaillé sur les choix de design et les besoins des voyageurs.',
         },
         stack: ['Blazor WASM', 'C# / .NET'],
-        ai: 'claude-code',
       },
       {
         title: { en: 'Quality & releases', fr: 'Qualité et mises en production' },
@@ -307,22 +302,21 @@ export const projects: Project[] = [
           fr: 'On nous a demandé d’utiliser l’IA sur ce projet, donc nous nous sommes concentrés sur ce qui demande encore une personne : les tests, les règles métier et le RGPD.',
         },
         summary: {
-          en: 'I set up structured logging (Serilog to Loki) and wrote integration tests with Testcontainers. I also did code reviews and handled production releases.',
-          fr: 'J’ai mis en place des logs structurés (Serilog vers Loki) et écrit des tests d’intégration avec Testcontainers. J’ai aussi fait des revues de code et géré des mises en production.',
+          en: 'The team set up structured logging (Serilog to Loki), wrote integration tests with Testcontainers, reviewed the code and handled production releases.',
+          fr: 'L’équipe a mis en place des logs structurés (Serilog vers Loki), écrit des tests d’intégration avec Testcontainers, relu le code et géré les mises en production.',
         },
         stack: ['Serilog', 'Loki', 'xUnit', 'Testcontainers', 'GitHub Actions'],
-        ai: 'claude-code',
       },
       {
-        title: { en: 'Sprint Project Lead', fr: 'Project Lead d’un sprint' },
+        title: { en: 'Sprint Project Lead', fr: 'Cheffe de projet sur un sprint' },
         period: { en: 'Nov 2026', fr: 'nov. 2026' },
         hook: {
-          en: 'Led one sprint, from backlog review to the client demo.',
-          fr: 'J’ai mené un sprint, de la revue du backlog à la démo client.',
+          en: 'Led one sprint, from the backlog to the sprint review.',
+          fr: 'J’ai mené un sprint, du backlog à la review.',
         },
         summary: {
-          en: 'Served as Project Lead for one sprint in a six-developer Scrum team: I reviewed the backlog against the actual codebase, prioritised by client value and split the work by domain to reduce conflicts. I also prepared and presented the end-of-sprint review to the client with a live demo.',
-          fr: 'Project Lead pendant un sprint dans une équipe Scrum de six développeurs : j’ai confronté le backlog au code réel, priorisé selon la valeur pour le client et découpé le travail par domaine pour limiter les conflits. J’ai aussi préparé et présenté la review de fin de sprint au client, avec une démo en direct.',
+          en: 'Served as Project Lead for one sprint in a six-developer Scrum team: I compared the backlog with what had actually been built and re-prioritised with the team. I split the work by domain to reduce conflicts. I also prepared and presented the end-of-sprint review to the client with a live demo.',
+          fr: 'Cheffe de projet pendant un sprint dans une équipe Scrum de six développeurs : j’ai confronté le backlog à ce qui était réellement codé et réajusté les priorités avec l’équipe. J’ai découpé le travail par domaine pour limiter les conflits. J’ai aussi préparé et présenté la review de fin de sprint au client, avec une démo en direct.',
         },
         stack: ['Scrum', 'Jira', 'Confluence'],
       },
@@ -333,7 +327,7 @@ export const projects: Project[] = [
     categories: ['data-bi'],
     title: { en: 'Cross-Border Commute: Lorraine to Luxembourg', fr: 'Frontaliers : de la Lorraine au Luxembourg' },
     context: { en: 'Personal data project · January 2027', fr: 'Projet data personnel · janvier 2027' },
-    status: { en: 'Work in progress (v1)', fr: 'En cours (v1)' },
+    status: { en: 'Ongoing (v1)', fr: 'En cours (v1)' },
     hook: {
       en: 'An Excel dashboard for someone in Lorraine weighing a job in Luxembourg or in France: how long they would spend in the car depending on where they live, what is really left of a higher salary once the commute is paid, and what studies say about commuting and well-being. Built on INSEE 2022 data covering about 106,000 Lorraine residents who work in Luxembourg.',
       fr: 'Un dashboard Excel pour un habitant de Lorraine qui hésite entre un poste au Luxembourg et un poste en France : combien de temps il passerait en voiture selon sa commune, ce qui reste vraiment d’un meilleur salaire une fois le trajet payé, et ce que disent les études sur les trajets et le bien-être. Construit sur les données INSEE 2022, qui couvrent environ 106 000 Lorrains travaillant au Luxembourg.',
@@ -341,8 +335,8 @@ export const projects: Project[] = [
     role: {
       lead: { en: 'The brief I wrote.', fr: 'Le brief que j’ai écrit.' },
       text: {
-        en: 'Before building anything, I wrote a short brief: who the dashboard is for, the three questions it must answer, the scope, and strict rules: no invented numbers, assumptions kept separate and editable, and a clear line between what is measured, estimated or only cited. Claude (Anthropic) helped check which questions the open data could really answer, then built the file from the brief.',
-        fr: 'Avant de construire quoi que ce soit, j’ai écrit un court brief : pour qui est le dashboard, les trois questions auxquelles il doit répondre, le périmètre, et des règles strictes : aucun chiffre inventé, des hypothèses séparées et modifiables, et une distinction claire entre ce qui est mesuré, estimé ou seulement cité. Claude (Anthropic) m’a aidée à vérifier à quelles questions les données ouvertes pouvaient vraiment répondre, puis a construit le fichier à partir du brief.',
+        en: 'Before building anything, I wrote a short brief: who the dashboard is for, the three questions it must answer, the scope, and strict rules: no invented numbers, assumptions kept separate and editable, and a clear line between what is measured, estimated or only cited. Claude (Anthropic) helped check which questions the open data could really answer. Claude built the file. I framed the business question, checked the results and asked Claude to explain its choices. This is a first version, and it will be improved.',
+        fr: 'Avant de construire quoi que ce soit, j’ai écrit un court brief : pour qui est le dashboard, les trois questions auxquelles il doit répondre, le périmètre, et des règles strictes : aucun chiffre inventé, des hypothèses séparées et modifiables, et une distinction claire entre ce qui est mesuré, estimé ou seulement cité. Claude (Anthropic) m’a aidée à vérifier à quelles questions les données ouvertes pouvaient vraiment répondre. Claude a construit le fichier. J’ai cadré la question métier, vérifié les résultats et demandé à Claude d’expliquer ses choix. C’est une première version, elle sera améliorée.',
       },
     },
     limits: {
@@ -406,7 +400,7 @@ export const projects: Project[] = [
     slug: 'addee',
     categories: ['data-bi', 'marketing', 'product', 'software'],
     title: { en: 'Addee', fr: 'Addee' },
-    context: { en: 'School project (EPITECH EIP) · Mar 2026 – present', fr: 'Projet d’école (EPITECH EIP) · mars 2026 – aujourd’hui' },
+    context: { en: 'School project (EPITECH EIP) · Mar 2026 – ongoing', fr: 'Projet d’école (EPITECH EIP) · mars 2026 – en cours' },
     hook: {
       en: 'A smoking cessation app built by a 5-person student venture spread across four countries. I help coordinate the team and run data analyses for marketing.',
       fr: 'Une app d’aide à l’arrêt du tabac, créée par une mini-entreprise de 5 étudiants répartis dans quatre pays. J’aide à coordonner l’équipe et je fais les analyses de données pour le marketing.',
@@ -426,7 +420,7 @@ export const projects: Project[] = [
     parts: [
       {
         title: { en: 'Team coordination', fr: 'Coordination de l’équipe' },
-        period: { en: '2026 – present', fr: '2026 – aujourd’hui' },
+        period: { en: '2026 – ongoing', fr: '2026 – en cours' },
         hook: {
           en: 'Five students in four countries, one shared plan.',
           fr: 'Cinq étudiants dans quatre pays, un plan commun.',
@@ -439,7 +433,7 @@ export const projects: Project[] = [
       },
       {
         title: { en: 'App screens', fr: 'Écrans de l’app' },
-        period: { en: '2026 – present', fr: '2026 – aujourd’hui' },
+        period: { en: '2026 – ongoing', fr: '2026 – en cours' },
         hook: {
           en: 'Team project of 5. I worked on the screen mockups and the front-end (React Native, TypeScript): smoke-free counter, journal and plant screen. In development, not yet released.',
           fr: 'Projet d’équipe de 5. J’ai travaillé sur les maquettes des écrans et le front-end (React Native, TypeScript) : compteur sans tabac, journal et écran de la plante. En développement, pas encore sortie.',
@@ -461,7 +455,7 @@ export const projects: Project[] = [
       },
       {
         title: { en: 'Social media dashboard', fr: 'Dashboard réseaux sociaux' },
-        period: { en: 'Oct 2026 – present', fr: 'oct. 2026 – aujourd’hui' },
+        period: { en: 'Oct 2026 – ongoing', fr: 'oct. 2026 – en cours' },
         hook: {
           en: 'The KPIs and self-updating Excel dashboard behind Addee’s Instagram and TikTok content.',
           fr: 'Les KPI et le dashboard Excel automatique derrière les contenus Instagram et TikTok d’Addee.',
