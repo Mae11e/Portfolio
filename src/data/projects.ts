@@ -8,8 +8,10 @@
 // - slug:        short id, also the media folder name (public/media/<slug>/)
 // - categories:  domains (one or more), used for the labels and the filters
 // - context:     small label above the title (type of project, period)
-// - hook:        one or two sentences shown on the card
-// - summary:     optional full text, shown under "Read more"
+// - featured:    true for the files shown first; the others are compact cards
+// - card:        the sentence on a compact card
+// - brief:       context, my role and the result: the only text shown without a click
+// - hook:        full description, under "Read more" with everything that follows
 // - parts:       sub-boxes { title, period, hook, summary?, stack, ai? }
 // - ai:          "AI-assisted" badge naming the tool:
 //                'claude'      = Claude (Anthropic), design and writing
@@ -77,11 +79,13 @@ export interface Project {
   title: L;
   context: L;
   status?: L; // small stamp next to the AI badge (e.g. work in progress)
+  featured?: boolean; // "Featured projects" (open file); the others are compact cards
+  card?: L; // the sentence on a compact card
+  brief: { context: L; role: L; result: L }; // always visible; everything below is under "Read more"
   hook: L;
   summary?: L;
   // Optional richer layout (used by the learning system): a bold lead before the hook,
-  // a second paragraph, project-level tools, a title above the parts and a visible list
-  // (`more`: title and items are always shown, lead and text stay under "Read more").
+  // a second paragraph, project-level tools, a title above the parts and a list.
   hookLead?: L;
   role?: { lead: L; text: L };
   stack?: Tag[];
@@ -95,7 +99,7 @@ export interface Project {
   media?: { file?: string; alt: L };
   diagram?: Diagram | Diagram[];
   gallery?: Gallery;
-  limits?: { lead: L; text: L }; // what the work can’t say yet, always visible
+  limits?: { lead: L; text: L }; // what the work can’t say yet
   download?: { file: string; label: L; hreflang?: string }; // file in /public, as a button
   disclaimer?: L; // small line under the text (e.g. "not affiliated with…")
 }
@@ -161,6 +165,12 @@ export const projects: Project[] = [
     categories: ['data-bi'],
     title: { en: 'IT Operations Dashboard', fr: 'Dashboard des opérations IT' },
     context: { en: 'Internship · 2026', fr: 'Stage · 2026' },
+    featured: true,
+    brief: {
+      context: { en: 'Internship in the Data & AI team, during the migration to Microsoft Fabric.', fr: 'Stage dans l’équipe Data & IA, pendant la migration vers Microsoft Fabric.' },
+      role: { en: 'I built the semantic model and wrote the DAX measures.', fr: 'J’ai construit le modèle sémantique et écrit les mesures DAX.' },
+      result: { en: 'A Power BI dashboard delivered to the service delivery manager, and other reports for colleagues.', fr: 'Un dashboard Power BI livré au service delivery manager, et d’autres rapports pour des collègues.' },
+    },
     hook: {
       en: 'I joined the Data & AI team during the migration to Microsoft Fabric and followed the whole set-up with external consultants. I built the semantic model, some parts from scratch and others rebuilt from existing ones, and wrote the DAX measures. I explored the source tables myself to find the data behind each KPI. I delivered a Power BI dashboard to the service delivery manager, and built other Power BI reports for colleagues who asked.',
       fr: 'J’ai rejoint l’équipe Data & IA pendant la migration vers Microsoft Fabric et j’ai suivi toute la mise en place avec les consultants externes. J’ai construit le modèle sémantique, certaines parties de zéro et d’autres refaites à partir de l’existant, et écrit les mesures DAX. J’ai exploré moi-même les tables sources pour retrouver les données de chaque KPI. J’ai livré un dashboard Power BI au service delivery manager, et fait d’autres rapports Power BI pour des collègues qui en avaient besoin.',
@@ -223,6 +233,12 @@ export const projects: Project[] = [
     categories: ['software', 'product', 'business'],
     title: { en: 'RISE: Booking Platform for a Real Client', fr: 'RISE : plateforme de réservation pour un vrai client' },
     context: { en: 'HoGent · Team project · Oct – Dec 2026', fr: 'HoGent · Projet d’équipe · oct. – déc. 2026' },
+    featured: true,
+    brief: {
+      context: { en: 'A booking platform built by a team of six for a real client, a guesthouse.', fr: 'Une plateforme de réservation faite à six pour un vrai client, une maison d’hôtes.' },
+      role: { en: 'Mainly product: design, client and guest needs, business rules, GDPR. I led one sprint and its review.', fr: 'Surtout côté produit : design, besoins du client et des voyageurs, règles métier, RGPD. J’ai mené un sprint et sa review.' },
+      result: { en: 'Released to production, with very positive client feedback at the final demo.', fr: 'Mise en production, et un retour très positif du client à la démo finale.' },
+    },
     hook: {
       en: 'A booking platform and admin back-office for a boutique guesthouse, built and released to production by a team of six developers, with ops and a business analyst. I worked mainly on the product side: design choices, the needs of the client and their guests, business rules and GDPR. I led one sprint and its review. The whole team presented the final demo, and the client gave very positive feedback.',
       fr: 'Une plateforme de réservation et un back-office pour une maison d’hôtes, développés et mis en production par une équipe de six développeurs, avec des ops et une business analyst. J’ai surtout travaillé côté produit : choix de design, besoins du client et de ses voyageurs, règles métier et RGPD. J’ai mené un sprint et sa review. Toute l’équipe a présenté la démo finale, et le client a fait un retour très positif.',
@@ -323,11 +339,103 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'itba-service-desk',
+    categories: ['business'],
+    title: { en: 'IT-Business Alignment: IT Service Desk Diagnosis', fr: 'Alignement IT-Business : diagnostic d’un service desk' },
+    context: { en: 'HoGent · Individual assignment · Oct – Dec 2026', fr: 'HoGent · Devoir individuel · oct. – déc. 2026' },
+    featured: true,
+    brief: {
+      context: { en: 'How a real IT support team handles complex incidents.', fr: 'Comment une vraie équipe de support IT gère les incidents complexes.' },
+      role: { en: 'I ran the interview, mapped the process in BPMN and linked the issues to business needs.', fr: 'J’ai mené l’entretien, modélisé le processus en BPMN et relié les problèmes aux besoins de l’entreprise.' },
+      result: { en: 'An ITIL-based support model with a phased plan.', fr: 'Un modèle de support basé sur ITIL, avec un plan par étapes.' },
+    },
+    hook: {
+      en: 'I analysed how a real IT support team handles complex incidents. Based on an interview with a practitioner, I mapped the process in BPMN, linked the issues to business needs and proposed an ITIL-based support model with a phased plan. The company stays anonymous.',
+      fr: 'J’ai analysé la façon dont une vraie équipe de support IT gère les incidents complexes. À partir d’un entretien avec une personne du métier, j’ai modélisé le processus en BPMN, relié les problèmes aux besoins de l’entreprise et proposé un modèle de support basé sur ITIL, avec un plan par étapes. L’entreprise reste anonyme.',
+    },
+    ai: 'claude',
+    diagram: {
+      kind: 'flow',
+      steps: [
+        { label: { en: 'Listen', fr: 'Écouter' }, note: { en: 'interview', fr: 'entretien' }, mark: 'pen' },
+        { label: { en: 'Map what really happens', fr: 'Cartographier le réel' }, note: { en: 'BPMN As-Is', fr: 'BPMN As-Is' } },
+        { label: { en: 'Link to the business', fr: 'Relier au business' }, note: { en: 'Business Model Canvas', fr: 'Business Model Canvas' } },
+        { label: { en: 'Propose', fr: 'Proposer' }, note: { en: 'BPMN To-Be · ITIL', fr: 'BPMN To-Be · ITIL' } },
+        { label: { en: 'Plan', fr: 'Planifier' }, note: { en: 'WBS · Gantt · risks', fr: 'WBS · Gantt · risques' } },
+      ],
+      caption: {
+        en: 'My way in: listen first, draw what really happens, link it to what the business needs, and only then propose a change and a plan people can follow.',
+        fr: 'Ma façon de faire : écouter d’abord, dessiner ce qui se passe vraiment, le relier aux besoins de l’entreprise, et seulement ensuite proposer un changement et un plan que l’on peut suivre.',
+      },
+    },
+    parts: [
+      {
+        title: { en: 'Stakeholder interview', fr: 'Entretien avec le terrain' },
+        period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
+        hook: {
+          en: 'Everything started from a real conversation with the people running the service desk.',
+          fr: 'Tout est parti d’une vraie discussion avec les personnes qui font tourner le service desk.',
+        },
+        summary: {
+          en: 'I prepared and conducted an interview with a practitioner (kept anonymous) to understand how support really works day to day, before drawing any conclusion.',
+          fr: 'J’ai préparé et mené un entretien avec une personne du métier (restée anonyme) pour comprendre comment le support fonctionne vraiment au quotidien, avant de tirer la moindre conclusion.',
+        },
+        stack: [],
+      },
+      {
+        title: { en: 'Process mapping', fr: 'Cartographie des processus' },
+        period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
+        hook: {
+          en: 'The current process in BPMN, to make the bottlenecks visible.',
+          fr: 'Le processus actuel en BPMN, pour rendre les points de blocage visibles.',
+        },
+        summary: {
+          en: 'I mapped the current incident process in BPMN (As-Is), then the target process (To-Be), and used a Business Model Canvas to link the IT problems to what the business actually needs.',
+          fr: 'J’ai modélisé le processus actuel de gestion des incidents en BPMN (As-Is), puis le processus cible (To-Be), et utilisé un Business Model Canvas pour relier les problèmes IT aux vrais besoins de l’entreprise.',
+        },
+        stack: ['BPMN (As-Is / To-Be)', 'Business Model Canvas'],
+      },
+      {
+        title: { en: 'Recommendation', fr: 'Recommandation' },
+        period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
+        hook: {
+          en: 'An ITIL-based support model, rolled out step by step.',
+          fr: 'Un modèle de support basé sur ITIL, déployé par étapes.',
+        },
+        summary: {
+          en: 'I proposed an ITIL-based support model (incident categories, priorities and SLAs), chose what to do first and why, and planned a phased rollout.',
+          fr: 'J’ai proposé un modèle de support basé sur ITIL (catégories d’incidents, priorités et SLA), choisi par quoi commencer et pourquoi, et prévu un déploiement par étapes.',
+        },
+        stack: ['ITIL'],
+      },
+      {
+        title: { en: 'Roadmap & deliverables', fr: 'Feuille de route et livrables' },
+        period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
+        hook: {
+          en: 'A plan management can follow, and a short brief they can actually read.',
+          fr: 'Un plan que la direction peut suivre, et une note courte qu’elle peut vraiment lire.',
+        },
+        summary: {
+          en: 'I planned the rollout with a WBS, a Gantt chart and a risk log, and delivered a full report plus a two-to-three-page brief for management. I redid the visuals and rewrote the report with my own views. I used Claude (Anthropic) as a writing assistant and declared it in the report’s AI usage section.',
+          fr: 'J’ai planifié le déploiement avec un WBS, un diagramme de Gantt et un registre des risques, et livré un rapport complet ainsi qu’une note de deux à trois pages pour la direction. J’ai refait les visuels et réécrit le rapport avec mes propres avis. J’ai utilisé Claude (Anthropic) comme assistant de rédaction, et je l’ai déclaré dans la section « AI usage » du rapport.',
+        },
+        stack: ['WBS', 'Gantt', { en: 'Risk log', fr: 'Registre des risques' }],
+        ai: 'claude',
+      },
+    ],
+  },
+  {
     slug: 'cross-border-commute',
     categories: ['data-bi'],
     title: { en: 'Cross-Border Commute: Lorraine to Luxembourg', fr: 'Frontaliers : de la Lorraine au Luxembourg' },
     context: { en: 'Personal data project · January 2027', fr: 'Projet data personnel · janvier 2027' },
     status: { en: 'Ongoing (v1)', fr: 'En cours (v1)' },
+    card: { en: 'An Excel dashboard to compare a job in Luxembourg and in France: I framed the business question and checked the results.', fr: 'Un dashboard Excel pour comparer un poste au Luxembourg et en France : j’ai cadré la question métier et vérifié les résultats.' },
+    brief: {
+      context: { en: 'An Excel dashboard for someone in Lorraine weighing a job in Luxembourg or in France.', fr: 'Un dashboard Excel pour un habitant de Lorraine qui hésite entre un poste au Luxembourg et en France.' },
+      role: { en: 'I framed the business question and checked the results. Claude built the file.', fr: 'J’ai cadré la question métier et vérifié les résultats. Claude a construit le fichier.' },
+      result: { en: 'A first version to download, built on INSEE 2022 data.', fr: 'Une première version à télécharger, construite sur les données INSEE 2022.' },
+    },
     hook: {
       en: 'An Excel dashboard for someone in Lorraine weighing a job in Luxembourg or in France: how long they would spend in the car depending on where they live, what is really left of a higher salary once the commute is paid, and what studies say about commuting and well-being. Built on INSEE 2022 data covering about 106,000 Lorraine residents who work in Luxembourg.',
       fr: 'Un dashboard Excel pour un habitant de Lorraine qui hésite entre un poste au Luxembourg et un poste en France : combien de temps il passerait en voiture selon sa commune, ce qui reste vraiment d’un meilleur salaire une fois le trajet payé, et ce que disent les études sur les trajets et le bien-être. Construit sur les données INSEE 2022, qui couvrent environ 106 000 Lorrains travaillant au Luxembourg.',
@@ -401,6 +509,12 @@ export const projects: Project[] = [
     categories: ['data-bi', 'marketing', 'product', 'software'],
     title: { en: 'Addee', fr: 'Addee' },
     context: { en: 'School project (EPITECH EIP) · Mar 2026 – ongoing', fr: 'Projet d’école (EPITECH EIP) · mars 2026 – en cours' },
+    card: { en: 'A smoking cessation app built by five students: I help coordinate the team and run data analyses for marketing.', fr: 'Une app d’aide à l’arrêt du tabac créée par cinq étudiants : j’aide à coordonner l’équipe et je fais les analyses de données pour le marketing.' },
+    brief: {
+      context: { en: 'A smoking cessation app built by five students spread across four countries.', fr: 'Une app d’aide à l’arrêt du tabac, créée par cinq étudiants répartis dans quatre pays.' },
+      role: { en: 'I help coordinate the team and run data analyses for marketing.', fr: 'J’aide à coordonner l’équipe et je fais les analyses de données pour le marketing.' },
+      result: { en: 'I publish the content and adjust it each month based on my reports. The app is in development, not yet released.', fr: 'Je publie les contenus et je les ajuste chaque mois d’après mes bilans. L’app est en développement, pas encore sortie.' },
+    },
     hook: {
       en: 'A smoking cessation app built by a 5-person student venture spread across four countries. I help coordinate the team and run data analyses for marketing.',
       fr: 'Une app d’aide à l’arrêt du tabac, créée par une mini-entreprise de 5 étudiants répartis dans quatre pays. J’aide à coordonner l’équipe et je fais les analyses de données pour le marketing.',
@@ -486,6 +600,12 @@ export const projects: Project[] = [
     categories: ['product', 'software'],
     title: { en: 'Bidle', fr: 'Bidle' },
     context: { en: 'Personal project · 2026 – ongoing', fr: 'Projet perso · 2026 – en cours' },
+    card: { en: 'A wellness app I’m building solo to help people with digestive issues find meals that suit them.', fr: 'Une app bien-être que je construis seule pour aider les personnes qui ont des troubles digestifs à trouver les repas qui leur conviennent.' },
+    brief: {
+      context: { en: 'A wellness app to help people with digestive issues find meals that suit them.', fr: 'Une app bien-être pour trouver des repas adaptés à ses troubles digestifs.' },
+      role: { en: 'I’m building it solo: product scoping, architecture and GDPR.', fr: 'Je la construis seule : cadrage produit, architecture et RGPD.' },
+      result: { en: 'It runs as a development build on my phone. A free private beta is planned for summer 2027.', fr: 'Elle tourne en version de développement sur mon téléphone. Bêta privée gratuite prévue pour l’été 2027.' },
+    },
     hook: {
       en: 'A wellness app I’m building solo to help people with digestive issues find meals that suit them, without restrictive diets. The app already runs as a development build on my phone, with account creation and email verification, onboarding, a journal for meals and how you feel, and recipes filtered by diet and allergies, and its backend is tested automatically on every push. A free private beta is planned for summer 2027.',
       fr: 'Une app bien-être que je construis seule pour aider les personnes qui ont des troubles digestifs à trouver les repas qui leur conviennent, sans régime restrictif. L’appli tourne déjà en version de développement sur mon téléphone, avec la création de compte et la vérification par e-mail, l’onboarding, un journal des repas et des ressentis et des recettes filtrées selon le régime et les allergies, et son backend est testé automatiquement à chaque push. Une bêta privée gratuite est prévue pour l’été 2027.',
@@ -548,148 +668,16 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: 'itba-service-desk',
-    categories: ['business'],
-    title: { en: 'IT-Business Alignment: IT Service Desk Diagnosis', fr: 'Alignement IT-Business : diagnostic d’un service desk' },
-    context: { en: 'HoGent · Individual assignment · Oct – Dec 2026', fr: 'HoGent · Devoir individuel · oct. – déc. 2026' },
-    hook: {
-      en: 'I analysed how a real IT support team handles complex incidents. Based on an interview with a practitioner, I mapped the process in BPMN, linked the issues to business needs and proposed an ITIL-based support model with a phased plan. The company stays anonymous.',
-      fr: 'J’ai analysé la façon dont une vraie équipe de support IT gère les incidents complexes. À partir d’un entretien avec une personne du métier, j’ai modélisé le processus en BPMN, relié les problèmes aux besoins de l’entreprise et proposé un modèle de support basé sur ITIL, avec un plan par étapes. L’entreprise reste anonyme.',
-    },
-    ai: 'claude',
-    diagram: {
-      kind: 'flow',
-      steps: [
-        { label: { en: 'Listen', fr: 'Écouter' }, note: { en: 'interview', fr: 'entretien' }, mark: 'pen' },
-        { label: { en: 'Map what really happens', fr: 'Cartographier le réel' }, note: { en: 'BPMN As-Is', fr: 'BPMN As-Is' } },
-        { label: { en: 'Link to the business', fr: 'Relier au business' }, note: { en: 'Business Model Canvas', fr: 'Business Model Canvas' } },
-        { label: { en: 'Propose', fr: 'Proposer' }, note: { en: 'BPMN To-Be · ITIL', fr: 'BPMN To-Be · ITIL' } },
-        { label: { en: 'Plan', fr: 'Planifier' }, note: { en: 'WBS · Gantt · risks', fr: 'WBS · Gantt · risques' } },
-      ],
-      caption: {
-        en: 'My way in: listen first, draw what really happens, link it to what the business needs, and only then propose a change and a plan people can follow.',
-        fr: 'Ma façon de faire : écouter d’abord, dessiner ce qui se passe vraiment, le relier aux besoins de l’entreprise, et seulement ensuite proposer un changement et un plan que l’on peut suivre.',
-      },
-    },
-    parts: [
-      {
-        title: { en: 'Stakeholder interview', fr: 'Entretien avec le terrain' },
-        period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
-        hook: {
-          en: 'Everything started from a real conversation with the people running the service desk.',
-          fr: 'Tout est parti d’une vraie discussion avec les personnes qui font tourner le service desk.',
-        },
-        summary: {
-          en: 'I prepared and conducted an interview with a practitioner (kept anonymous) to understand how support really works day to day, before drawing any conclusion.',
-          fr: 'J’ai préparé et mené un entretien avec une personne du métier (restée anonyme) pour comprendre comment le support fonctionne vraiment au quotidien, avant de tirer la moindre conclusion.',
-        },
-        stack: [],
-      },
-      {
-        title: { en: 'Process mapping', fr: 'Cartographie des processus' },
-        period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
-        hook: {
-          en: 'The current process in BPMN, to make the bottlenecks visible.',
-          fr: 'Le processus actuel en BPMN, pour rendre les points de blocage visibles.',
-        },
-        summary: {
-          en: 'I mapped the current incident process in BPMN (As-Is), then the target process (To-Be), and used a Business Model Canvas to link the IT problems to what the business actually needs.',
-          fr: 'J’ai modélisé le processus actuel de gestion des incidents en BPMN (As-Is), puis le processus cible (To-Be), et utilisé un Business Model Canvas pour relier les problèmes IT aux vrais besoins de l’entreprise.',
-        },
-        stack: ['BPMN (As-Is / To-Be)', 'Business Model Canvas'],
-      },
-      {
-        title: { en: 'Recommendation', fr: 'Recommandation' },
-        period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
-        hook: {
-          en: 'An ITIL-based support model, rolled out step by step.',
-          fr: 'Un modèle de support basé sur ITIL, déployé par étapes.',
-        },
-        summary: {
-          en: 'I proposed an ITIL-based support model (incident categories, priorities and SLAs), chose what to do first and why, and planned a phased rollout.',
-          fr: 'J’ai proposé un modèle de support basé sur ITIL (catégories d’incidents, priorités et SLA), choisi par quoi commencer et pourquoi, et prévu un déploiement par étapes.',
-        },
-        stack: ['ITIL'],
-      },
-      {
-        title: { en: 'Roadmap & deliverables', fr: 'Feuille de route et livrables' },
-        period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
-        hook: {
-          en: 'A plan management can follow, and a short brief they can actually read.',
-          fr: 'Un plan que la direction peut suivre, et une note courte qu’elle peut vraiment lire.',
-        },
-        summary: {
-          en: 'I planned the rollout with a WBS, a Gantt chart and a risk log, and delivered a full report plus a two-to-three-page brief for management. I redid the visuals and rewrote the report with my own views. I used Claude (Anthropic) as a writing assistant and declared it in the report’s AI usage section.',
-          fr: 'J’ai planifié le déploiement avec un WBS, un diagramme de Gantt et un registre des risques, et livré un rapport complet ainsi qu’une note de deux à trois pages pour la direction. J’ai refait les visuels et réécrit le rapport avec mes propres avis. J’ai utilisé Claude (Anthropic) comme assistant de rédaction, et je l’ai déclaré dans la section « AI usage » du rapport.',
-        },
-        stack: ['WBS', 'Gantt', { en: 'Risk log', fr: 'Registre des risques' }],
-        ai: 'claude',
-      },
-    ],
-  },
-  {
-    slug: 'zalando-materiality',
-    categories: ['business'],
-    title: { en: 'Double Materiality Analysis: Zalando', fr: 'Analyse de double matérialité : Zalando' },
-    context: { en: 'HoGent · Team of four · Nov – Dec 2026', fr: 'HoGent · Équipe de quatre · nov. – déc. 2026' },
-    hook: {
-      en: 'In an international team of four, I worked on a double materiality assessment of Zalando following CSRD logic. It taught me how ESG reporting turns stakeholder views into structured, comparable data. I represented employees and value-chain workers, scored their topics and presented the team’s results.',
-      fr: 'Dans une équipe internationale de quatre, j’ai travaillé sur une analyse de double matérialité de Zalando selon la logique de la CSRD. J’y ai appris comment le reporting ESG transforme l’avis des parties prenantes en données structurées et comparables. J’ai représenté les salariés et les travailleurs de la chaîne de valeur, noté leurs sujets et présenté les résultats de l’équipe.',
-    },
-    disclaimer: {
-      en: 'Student project based on public sources. Not affiliated with Zalando.',
-      fr: 'Projet étudiant basé sur des sources publiques. Sans lien avec Zalando.',
-    },
-    diagram: {
-      kind: 'scatter',
-      x: { en: 'Financial materiality (magnitude × likelihood)', fr: 'Matérialité financière (ampleur × probabilité)' },
-      y: { en: 'Impact materiality (severity × likelihood)', fr: 'Matérialité d’impact (gravité × probabilité)' },
-      max: 25,
-      threshold: 20,
-      points: [
-        { n: 1, fm: 25, im: 25, name: { en: 'GHG emissions and energy use', fr: 'Émissions de GES et énergie' } },
-        { n: 7, fm: 25, im: 25, name: { en: 'Circular economy, returns and textile waste', fr: 'Économie circulaire, retours et déchets textiles' } },
-        { n: 14, fm: 20, im: 25, name: { en: 'Living wages and purchasing practices', fr: 'Salaires décents et pratiques d’achat' } },
-        { n: 3, fm: 20, im: 20, name: { en: 'Last-mile delivery: air quality and driver conditions', fr: 'Livraison du dernier kilomètre : qualité de l’air et conditions des livreurs' } },
-        { n: 8, fm: 20, im: 20, name: { en: 'Overconsumption, fast fashion and impulse debt', fr: 'Surconsommation, fast fashion et dette d’achats impulsifs' } },
-        { n: 9, fm: 20, im: 20, name: { en: 'Workplace health, safety, workload and mental health', fr: 'Santé et sécurité au travail, charge de travail et santé mentale' } },
-        { n: 18, fm: 20, im: 20, name: { en: 'Data privacy, cybersecurity and accountable AI', fr: 'Données personnelles, cybersécurité et IA responsable' } },
-        { n: 21, fm: 20, im: 20, name: { en: 'Accessible and inclusive shopping (+)', fr: 'Shopping accessible et inclusif (+)' } },
-        { n: 5, fm: 16, im: 25, name: { en: 'Water use and pollution in textile production', fr: 'Consommation d’eau et pollution dans la production textile' } },
-        { n: 4, fm: 15, im: 20, name: { en: 'Chemicals, microplastics and pollution', fr: 'Produits chimiques, microplastiques et pollution' } },
-        { n: 6, fm: 12, im: 20, name: { en: 'Biodiversity, land use and animal welfare', fr: 'Biodiversité, usage des sols et bien-être animal' } },
-        { n: 11, fm: 25, im: 16, name: { en: 'Automation, AI at work and reskilling (+/−)', fr: 'Automatisation, IA au travail et reconversion (+/−)' } },
-        { n: 10, fm: 20, im: 16, name: { en: 'Temporary and agency work and job security', fr: 'Travail temporaire, intérim et sécurité de l’emploi' } },
-        { n: 16, fm: 20, im: 16, name: { en: 'Supply-chain transparency and EU due diligence', fr: 'Transparence de la chaîne d’approvisionnement et devoir de vigilance européen' } },
-        { n: 17, fm: 20, im: 16, name: { en: 'Greenwashing and consumer protection', fr: 'Greenwashing et protection des consommateurs' } },
-        { n: 19, fm: 20, im: 16, name: { en: 'Fairness towards partner brands and local economic contribution (+)', fr: 'Équité envers les marques partenaires et contribution à l’économie locale (+)' } },
-        { n: 2, fm: 15, im: 16, name: { en: 'Physical climate risks and heat stress', fr: 'Risques climatiques physiques et stress thermique' } },
-        { n: 12, fm: 16, im: 12, name: { en: 'Diversity, inclusion and pay equity', fr: 'Diversité, inclusion et égalité salariale' } },
-        { n: 13, fm: 12, im: 16, name: { en: 'Worker representation and grievance mechanisms', fr: 'Représentation des salariés et mécanismes de réclamation' } },
-        { n: 15, fm: 15, im: 15, name: { en: 'Forced and child labour and factory safety', fr: 'Travail forcé, travail des enfants et sécurité des usines' } },
-        { n: 20, fm: 16, im: 15, name: { en: 'Product safety and seller screening', fr: 'Sécurité des produits et contrôle des vendeurs' } },
-        { n: 22, fm: 10, im: 6, name: { en: 'Business integrity and board accountability', fr: 'Intégrité des affaires et responsabilité du conseil d’administration' } },
-      ],
-      summary: {
-        en: '16 of 22 topics are material, 8 of them on both sides. A score of 20 or more on either axis makes a topic material.',
-        fr: '16 sujets sur 22 sont matériels, dont 8 des deux côtés. Un score de 20 ou plus sur l’un des axes rend un sujet matériel.',
-      },
-      note: {
-        en: 'Topics with the same score are placed side by side. (+) positive impact, (+/−) positive and negative.',
-        fr: 'Les sujets qui ont le même score sont placés côte à côte. (+) impact positif, (+/−) positif et négatif.',
-      },
-      caption: {
-        en: 'Scores are our own student assessment, based on public sources. Not affiliated with Zalando.',
-        fr: 'Les scores sont notre propre évaluation d’étudiants, basée sur des sources publiques. Sans lien avec Zalando.',
-      },
-    },
-    parts: [],
-  },
-  {
     slug: 'revision-tools',
     categories: ['software'],
     title: { en: 'AI-Assisted Learning System', fr: 'Système d’apprentissage assisté par IA' },
     context: { en: 'Personal project · Product owner & designer · 2026–2027', fr: 'Projet personnel · Product owner & designer · 2026–2027' },
+    card: { en: 'Short, visual formats to prepare my exams: I defined the need and tested every version, Claude Code wrote the code.', fr: 'Des formats courts et visuels pour préparer mes examens : j’ai défini le besoin et testé chaque version, Claude Code a écrit le code.' },
+    brief: {
+      context: { en: 'I had many exams to prepare, and I learn best with short, visual formats.', fr: 'J’avais beaucoup d’examens à préparer, et j’apprends mieux avec des formats courts et visuels.' },
+      role: { en: 'I defined the need, set the priorities and tested every version. Claude Code wrote the code, Claude generated the content.', fr: 'J’ai défini le besoin, fixé les priorités et testé chaque version. Claude Code a écrit le code, Claude a généré le contenu.' },
+      result: { en: 'A mobile feed, 48 videos, quizzes and daily training.', fr: 'Un fil mobile, 48 vidéos, des quiz et un entraînement quotidien.' },
+    },
     hookLead: { en: 'The problem.', fr: 'Le problème.' },
     hook: {
       en: 'I had many exams to prepare during my exchange year, and I learn best with short, visual formats. So I looked at what actually keeps me focused and built around it, so revising could work and even be a little enjoyable.',
@@ -780,5 +768,69 @@ export const projects: Project[] = [
         stack: ['HTML/CSS/JavaScript'],
       },
     ],
+  },
+  {
+    slug: 'zalando-materiality',
+    categories: ['business'],
+    title: { en: 'Double Materiality Analysis: Zalando', fr: 'Analyse de double matérialité : Zalando' },
+    context: { en: 'HoGent · Team of four · Nov – Dec 2026', fr: 'HoGent · Équipe de quatre · nov. – déc. 2026' },
+    card: { en: 'A double materiality assessment by a team of four: I represented employees and value-chain workers and presented the results.', fr: 'Une analyse de double matérialité faite à quatre : j’ai représenté les salariés et les travailleurs de la chaîne de valeur, et présenté les résultats.' },
+    brief: {
+      context: { en: 'A double materiality assessment of Zalando (CSRD logic), in an international team of four.', fr: 'Une analyse de double matérialité de Zalando (logique CSRD), dans une équipe internationale de quatre.' },
+      role: { en: 'I represented employees and value-chain workers, scored their topics and presented the results.', fr: 'J’ai représenté les salariés et les travailleurs de la chaîne de valeur, noté leurs sujets et présenté les résultats.' },
+      result: { en: '16 of 22 topics are material, 8 of them on both sides.', fr: '16 sujets sur 22 sont matériels, dont 8 des deux côtés.' },
+    },
+    hook: {
+      en: 'In an international team of four, I worked on a double materiality assessment of Zalando following CSRD logic. It taught me how ESG reporting turns stakeholder views into structured, comparable data. I represented employees and value-chain workers, scored their topics and presented the team’s results.',
+      fr: 'Dans une équipe internationale de quatre, j’ai travaillé sur une analyse de double matérialité de Zalando selon la logique de la CSRD. J’y ai appris comment le reporting ESG transforme l’avis des parties prenantes en données structurées et comparables. J’ai représenté les salariés et les travailleurs de la chaîne de valeur, noté leurs sujets et présenté les résultats de l’équipe.',
+    },
+    disclaimer: {
+      en: 'Student project based on public sources. Not affiliated with Zalando.',
+      fr: 'Projet étudiant basé sur des sources publiques. Sans lien avec Zalando.',
+    },
+    diagram: {
+      kind: 'scatter',
+      x: { en: 'Financial materiality (magnitude × likelihood)', fr: 'Matérialité financière (ampleur × probabilité)' },
+      y: { en: 'Impact materiality (severity × likelihood)', fr: 'Matérialité d’impact (gravité × probabilité)' },
+      max: 25,
+      threshold: 20,
+      points: [
+        { n: 1, fm: 25, im: 25, name: { en: 'GHG emissions and energy use', fr: 'Émissions de GES et énergie' } },
+        { n: 7, fm: 25, im: 25, name: { en: 'Circular economy, returns and textile waste', fr: 'Économie circulaire, retours et déchets textiles' } },
+        { n: 14, fm: 20, im: 25, name: { en: 'Living wages and purchasing practices', fr: 'Salaires décents et pratiques d’achat' } },
+        { n: 3, fm: 20, im: 20, name: { en: 'Last-mile delivery: air quality and driver conditions', fr: 'Livraison du dernier kilomètre : qualité de l’air et conditions des livreurs' } },
+        { n: 8, fm: 20, im: 20, name: { en: 'Overconsumption, fast fashion and impulse debt', fr: 'Surconsommation, fast fashion et dette d’achats impulsifs' } },
+        { n: 9, fm: 20, im: 20, name: { en: 'Workplace health, safety, workload and mental health', fr: 'Santé et sécurité au travail, charge de travail et santé mentale' } },
+        { n: 18, fm: 20, im: 20, name: { en: 'Data privacy, cybersecurity and accountable AI', fr: 'Données personnelles, cybersécurité et IA responsable' } },
+        { n: 21, fm: 20, im: 20, name: { en: 'Accessible and inclusive shopping (+)', fr: 'Shopping accessible et inclusif (+)' } },
+        { n: 5, fm: 16, im: 25, name: { en: 'Water use and pollution in textile production', fr: 'Consommation d’eau et pollution dans la production textile' } },
+        { n: 4, fm: 15, im: 20, name: { en: 'Chemicals, microplastics and pollution', fr: 'Produits chimiques, microplastiques et pollution' } },
+        { n: 6, fm: 12, im: 20, name: { en: 'Biodiversity, land use and animal welfare', fr: 'Biodiversité, usage des sols et bien-être animal' } },
+        { n: 11, fm: 25, im: 16, name: { en: 'Automation, AI at work and reskilling (+/−)', fr: 'Automatisation, IA au travail et reconversion (+/−)' } },
+        { n: 10, fm: 20, im: 16, name: { en: 'Temporary and agency work and job security', fr: 'Travail temporaire, intérim et sécurité de l’emploi' } },
+        { n: 16, fm: 20, im: 16, name: { en: 'Supply-chain transparency and EU due diligence', fr: 'Transparence de la chaîne d’approvisionnement et devoir de vigilance européen' } },
+        { n: 17, fm: 20, im: 16, name: { en: 'Greenwashing and consumer protection', fr: 'Greenwashing et protection des consommateurs' } },
+        { n: 19, fm: 20, im: 16, name: { en: 'Fairness towards partner brands and local economic contribution (+)', fr: 'Équité envers les marques partenaires et contribution à l’économie locale (+)' } },
+        { n: 2, fm: 15, im: 16, name: { en: 'Physical climate risks and heat stress', fr: 'Risques climatiques physiques et stress thermique' } },
+        { n: 12, fm: 16, im: 12, name: { en: 'Diversity, inclusion and pay equity', fr: 'Diversité, inclusion et égalité salariale' } },
+        { n: 13, fm: 12, im: 16, name: { en: 'Worker representation and grievance mechanisms', fr: 'Représentation des salariés et mécanismes de réclamation' } },
+        { n: 15, fm: 15, im: 15, name: { en: 'Forced and child labour and factory safety', fr: 'Travail forcé, travail des enfants et sécurité des usines' } },
+        { n: 20, fm: 16, im: 15, name: { en: 'Product safety and seller screening', fr: 'Sécurité des produits et contrôle des vendeurs' } },
+        { n: 22, fm: 10, im: 6, name: { en: 'Business integrity and board accountability', fr: 'Intégrité des affaires et responsabilité du conseil d’administration' } },
+      ],
+      summary: {
+        en: '16 of 22 topics are material, 8 of them on both sides. A score of 20 or more on either axis makes a topic material.',
+        fr: '16 sujets sur 22 sont matériels, dont 8 des deux côtés. Un score de 20 ou plus sur l’un des axes rend un sujet matériel.',
+      },
+      note: {
+        en: 'Topics with the same score are placed side by side. (+) positive impact, (+/−) positive and negative.',
+        fr: 'Les sujets qui ont le même score sont placés côte à côte. (+) impact positif, (+/−) positif et négatif.',
+      },
+      caption: {
+        en: 'Scores are our own student assessment, based on public sources. Not affiliated with Zalando.',
+        fr: 'Les scores sont notre propre évaluation d’étudiants, basée sur des sources publiques. Sans lien avec Zalando.',
+      },
+    },
+    parts: [],
   },
 ];

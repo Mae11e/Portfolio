@@ -1,28 +1,32 @@
 ---
-// Projects as a ring binder: an index of files on the left, the open file on
-// the right, and coloured dividers (one per domain) to filter the index.
+// Projects as a ring binder, on two levels: the featured files (an index on the
+// left, the open file on the right), then the other projects as compact cards
+// that open in place. Coloured dividers (one per domain) filter both.
 // Without JavaScript every file is shown one after another.
-import { asset } from '../lib/asset';
-import { projects, categories, aiNote, type Category, type AiTool, type Tag } from '../data/projects';
+import { projects, categories, aiNote, type Category, type AiTool, type Project } from '../data/projects';
 import { ui, tr, type Lang } from '../i18n/ui';
-import Media from './Media.astro';
-import Diagram from './Diagram.astro';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-const hasFile = (rel: string) => existsSync(join(process.cwd(), 'public', rel));
+import ProjectSheet from './ProjectSheet.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const aiTool: Record<AiTool, string> = { claude: 'Claude', 'claude-code': 'Claude Code' };
 const aiLabel = (t: AiTool) => `${tr(ui.aiAssisted, lang)} · ${aiTool[t]}`;
-const tagLabel = (t: Tag) => (typeof t === 'string' ? t : tr(t, lang));
+// A French colon never starts a line
+const keep = (s: string) => s.replace(/ ([:;?!])/g, '\u00a0$1');
 const allLabel = { en: 'All', fr: 'Tout' };
 const filterLabel = { en: 'Filter projects by domain', fr: 'Filtrer les projets par domaine' };
 const indexLabel = { en: 'Index', fr: 'Sommaire' };
 const filesLabel = { en: 'files', fr: 'dossiers' };
+const featuredLabel = { en: 'Featured projects', fr: 'Projets phares' };
+const othersLabel = { en: 'Other projects', fr: 'Autres projets' };
+const detailsLabel = { en: 'See details', fr: 'Voir le détail' };
+const closeLabel = { en: 'Close', fr: 'Fermer' };
+const featured = projects.filter((p) => p.featured);
+const others = projects.filter((p) => !p.featured);
 const usedCategories = (Object.keys(categories) as Category[]).filter((c) => projects.some((p) => p.categories.includes(c)));
 const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).length;
-const num = (i: number) => String(i + 1).padStart(3, '0');
+// File numbers follow the reading order: featured first, then the others
+const num = (p: Project) => String([...featured, ...others].indexOf(p) + 1).padStart(3, '0');
 ---
 <section id="projects" class="projects">
   <div class="sec-head reveal">
@@ -40,159 +44,48 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     <div class="page">
       <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
 
-      <nav class="index" aria-label={tr(indexLabel, lang)}>
-        <p class="index-head">{tr(indexLabel, lang)} · {projects.length} {tr(filesLabel, lang)}</p>
-        <ol>
-          {projects.map((project, i) => (
-            <li data-categories={project.categories.join(' ')}>
-              <a href={`#${project.slug}`} class:list={['idx', { current: i === 0 }]} data-slug={project.slug} aria-current={i === 0 ? 'true' : undefined}>
-                <span class="idx-title">{tr(project.title, lang)}</span>
-                <span class="idx-num">[{num(i)}]</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <div class="featured">
+        <h3 class="level">{tr(featuredLabel, lang)}</h3>
+        <nav class="index" aria-label={tr(featuredLabel, lang)}>
+          <p class="index-head">{tr(indexLabel, lang)} · {featured.length} {tr(filesLabel, lang)}</p>
+          <ol>
+            {featured.map((project, i) => (
+              <li data-categories={project.categories.join(' ')}>
+                <a href={`#${project.slug}`} class:list={['idx', { current: i === 0 }]} data-slug={project.slug} aria-current={i === 0 ? 'true' : undefined}>
+                  <span class="idx-title">{tr(project.title, lang)}</span>
+                  <span class="idx-num">[{num(project)}]</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div class="sheets">
+          {featured.map((project, i) => <ProjectSheet project={project} num={num(project)} current={i === 0} lang={lang} />)}
+        </div>
+      </div>
 
-      <div class="sheets">
-        {projects.map((project, i) => {
-          const title = tr(project.title, lang);
-          return (
-            <article id={project.slug} class:list={['sheet', { current: i === 0, 'has-logo': project.logo }]} data-categories={project.categories.join(' ')}>
-              <div class="sheet-main">
-                <div class="sheet-body">
-                  <div class="sheet-meta">
-                    <span class="file-num">{num(i)}</span>
-                    <span class="tag">{tr(project.context, lang)}</span>
-                  </div>
-                  <h3>{title}</h3>
-                  <ul class="domains">
-                    {project.categories.map((c) => <li>{tr(categories[c], lang)}</li>)}
-                  </ul>
-                  {project.ai && <span class="ai-label">{aiLabel(project.ai)}</span>}
-                  {project.status && <span class="stamp-tag status">{tr(project.status, lang)}</span>}
-                  <p class="hook">{project.hookLead && <strong class="lead">{tr(project.hookLead, lang)} </strong>}{tr(project.hook, lang)}</p>
-                  {project.role && <p class="hook role"><strong class="lead">{tr(project.role.lead, lang)} </strong>{tr(project.role.text, lang)}</p>}
-                  {project.limits && <p class="hook role"><strong class="lead">{tr(project.limits.lead, lang)} </strong>{tr(project.limits.text, lang)}</p>}
-                  {project.stack && (
-                    <div class="tech-tags project-stack">
-                      {project.stack.map((tech) => <span>{tagLabel(tech)}</span>)}
-                    </div>
-                  )}
-                  {project.disclaimer && <p class="disclaimer">{tr(project.disclaimer, lang)}</p>}
-                  {project.summary && (
-                    <details>
-                      <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
-                      <p>{tr(project.summary, lang)}</p>
-                    </details>
-                  )}
-                  {project.more && (
-                    <Fragment>
-                      <h4 class="more-title">{tr(project.more.title, lang)}</h4>
-                      <ul class="more-list">
-                        {project.more.items.map((item) => <li>{tr(item, lang)}</li>)}
-                      </ul>
-                      <details class="more">
-                        <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
-                        <p><strong class="lead">{tr(project.more.lead, lang)} </strong>{tr(project.more.text, lang)}</p>
-                      </details>
-                    </Fragment>
-                  )}
-                  {project.download && hasFile(project.download.file) && (
-                    <a class="visit-link download" href={asset(project.download.file)} download hreflang={project.download.hreflang}>
-                      {tr(project.download.label, lang)} <span class="arrow" aria-hidden="true">↓</span>
-                    </a>
-                  )}
-                  {project.website?.url && (
-                    <a
-                      class="visit-link"
-                      href={project.website.url}
-                      target="_blank"
-                      rel="noopener"
-                      data-goatcounter-click={project.website.event}
-                      data-goatcounter-title={tr(ui.visitWebsite, 'en') + ': ' + tr(project.title, 'en')}
-                    >
-                      <span class="roll" data-text={tr(ui.visitWebsite, lang)}><span>{tr(ui.visitWebsite, lang)}</span></span> <span class="arrow" aria-hidden="true">↗</span>
-                    </a>
-                  )}
+      <div class="others">
+        <h3 class="level">{tr(othersLabel, lang)}</h3>
+        <div class="cards">
+          {others.map((project) => (
+            <div class="item" data-slug={project.slug} data-categories={project.categories.join(' ')}>
+              <div class="compact">
+                <div class="compact-top">
+                  <span class="file-num">{num(project)}</span>
+                  {project.ai && <span class="compact-ai">{aiLabel(project.ai)}</span>}
                 </div>
-                {project.logo && (
-                  <div class="sheet-logo">
-                    <span class="clip" aria-hidden="true"></span>
-                    {project.mascot && <img class="mascot" src={asset(project.mascot)} alt="" aria-hidden="true" loading="lazy" />}
-                    <img class="logo" src={asset(project.logo.file)} alt={tr(project.logo.alt, lang)} />
-                  </div>
-                )}
+                <h4>{keep(tr(project.title, lang))}</h4>
+                <p>{keep(tr(project.card ?? project.brief.context, lang))}</p>
+                <ul class="compact-tags">
+                  {project.categories.map((c) => <li>{tr(categories[c], lang)}</li>)}
+                </ul>
+                <button type="button" class="open-item" aria-expanded="false" aria-controls={project.slug} aria-label={`${tr(detailsLabel, lang)} : ${tr(project.title, lang)}`}>{tr(detailsLabel, lang)} <span aria-hidden="true">+</span></button>
               </div>
-
-              <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
-              {project.diagram && [project.diagram].flat().map((d) => <Diagram diagram={d} lang={lang} />)}
-              {project.gallery && project.gallery.items.some((it) => hasFile(it.file)) && (
-                <figure class="gallery">
-                  <div class="shots">
-                    {project.gallery.items.filter((it) => hasFile(it.file) && !it.wide).map((it, k) => (
-                      <div class:list={['shot', { wide: it.wide }]} style={`--k:${k % 3}`}>
-                        {it.ai && !project.ai && <span class="ai-label small shot-ai">{aiLabel(it.ai)}</span>}
-                        {it.href ? (
-                          <a class="shot-link" href={it.href} target="_blank" rel="noopener" aria-label={`${tr(it.alt, lang)} (Instagram)`}><img class="flat" src={asset(it.file)} alt="" loading="lazy" /></a>
-                        ) : it.kind === 'video' ? (
-                          <video src={asset(it.file)} poster={it.poster && asset(it.poster)} muted loop playsinline preload="none" aria-label={tr(it.alt, lang)} data-autoplay></video>
-                        ) : (
-                          it.file.endsWith('.svg') ? (
-                            <img src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" />
-                          ) : (
-                            <a class="shot-link" href={asset(it.file)} target="_blank" rel="noopener"><img class="flat" src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" /></a>
-                          )
-                        )}
-                        {it.note && <span class="shot-note">{tr(it.note, lang)}</span>}
-                      </div>
-                    ))}
-                  </div>
-                  {project.gallery.items.filter((it) => hasFile(it.file) && it.wide).map((it) => (
-                    <div class="wide-shot">
-                      {it.kind === 'video' ? (
-                        <video src={asset(it.file)} poster={it.poster && asset(it.poster)} muted loop playsinline preload="none" aria-label={tr(it.alt, lang)} data-autoplay></video>
-                      ) : (
-                        <a href={asset(it.file)} target="_blank" rel="noopener"><img src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" /></a>
-                      )}
-                      {it.note && <span class="shot-note">{tr(it.note, lang)}</span>}
-                    </div>
-                  ))}
-                  {project.gallery.caption && <figcaption><span class="stamp-tag">{tr(project.gallery.caption, lang)}</span></figcaption>}
-                </figure>
-              )}
-
-              {project.partsTitle && <p class="parts-title">{tr(project.partsTitle, lang)}</p>}
-              {project.parts.length > 0 && (
-                <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
-                  {project.parts.map((part, j) => (
-                    <div class="part" style={`--j:${j}`}>
-                      {part.mascot && <img class="part-mascot" src={asset(part.mascot)} alt="" aria-hidden="true" loading="lazy" />}
-                      <div class="part-top">
-                        <span class="part-index">0{j + 1}</span>
-                        {part.period && <span class="part-period">{tr(part.period, lang)}</span>}
-                      </div>
-                      <h4>{tr(part.title, lang)}</h4>
-                      {part.ai && !project.ai && <span class="ai-label small">{aiLabel(part.ai)}</span>}
-                      <p class="part-hook">{tr(part.hook, lang)}</p>
-                      {part.stack.length > 0 && (
-                        <div class="tech-tags">
-                          {part.stack.map((tech) => <span>{tagLabel(tech)}</span>)}
-                        </div>
-                      )}
-                      {part.summary && (
-                        <details>
-                          <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
-                          <p>{tr(part.summary, lang)}</p>
-                        </details>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </article>
-          );
-        })}
+              <button type="button" class="close-item" aria-controls={project.slug} aria-label={`${tr(closeLabel, lang)} : ${tr(project.title, lang)}`}>{tr(closeLabel, lang)} <span aria-hidden="true">×</span></button>
+              <ProjectSheet project={project} num={num(project)} lang={lang} />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </div>
@@ -211,12 +104,27 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
   const section = document.getElementById('projects');
   if (section) {
     const links = [...section.querySelectorAll<HTMLAnchorElement>('.idx')];
-    const sheets = [...section.querySelectorAll<HTMLElement>('.sheet')];
+    const sheets = [...section.querySelectorAll<HTMLElement>('.featured .sheet')];
+    const items = [...section.querySelectorAll<HTMLElement>('.item')];
+    const groups = [...section.querySelectorAll<HTMLElement>('.featured, .others')];
     const buttons = [...section.querySelectorAll<HTMLButtonElement>('.filter')];
     section.classList.add('binder-on');
 
+    // Open one of the other projects in place (one at a time), or close them all.
+    const openItem = (slug: string | null) =>
+      items.forEach((it) => {
+        const on = it.dataset.slug === slug;
+        it.classList.toggle('is-open', on);
+        it.querySelector('.sheet')?.classList.toggle('current', on);
+        it.querySelector('.open-item')?.setAttribute('aria-expanded', String(on));
+      });
+
     // Open one file of the binder.
     const open = (slug: string) => {
+      if (items.some((it) => it.dataset.slug === slug)) {
+        openItem(slug);
+        return true;
+      }
       if (!sheets.some((s) => s.id === slug)) return false;
       sheets.forEach((s) => s.classList.toggle('current', s.id === slug));
       links.forEach((a) => {
@@ -255,15 +163,33 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
       true
     );
     // Bring an opened file just under the fixed menu, so its title is visible.
-    const landOn = (slug: string, smooth = false) => {
+    // One frame later: closing another project above can move the page first.
+    const landOn = (slug: string, smooth = false) => requestAnimationFrame(() => {
       const el = document.getElementById(slug);
       if (!el) return;
       const navBottom = document.querySelector('nav')?.getBoundingClientRect().bottom ?? 70;
       const top = el.getBoundingClientRect().top + window.scrollY - navBottom - 16;
       const lenis = (window as any).lenis;
+      lenis?.resize(); // the page may just have grown
       if (lenis) lenis.scrollTo(top, { immediate: !smooth });
       else window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
-    };
+    });
+    items.forEach((it) => {
+      const slug = it.dataset.slug ?? '';
+      const openBtn = it.querySelector<HTMLButtonElement>('.open-item');
+      const closeBtn = it.querySelector<HTMLButtonElement>('.close-item');
+      openBtn?.addEventListener('click', () => {
+        openItem(slug);
+        closeBtn?.focus({ preventScroll: true });
+        landOn(slug, true);
+      });
+      closeBtn?.addEventListener('click', () => {
+        openItem(null);
+        openBtn?.focus({ preventScroll: true });
+        it.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      });
+    });
+
     // Opening /Portfolio/#rise in a new tab: the browser jumps before the binder
     // hides the other files, so land again once the page has settled.
     const fromHash = location.hash.slice(1);
@@ -291,7 +217,8 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
       clips.forEach((v) => (v.controls = true));
     }
 
-    // Dividers filter the index; the open file follows if it is filtered out.
+    // Dividers filter both levels; the open file follows if it is filtered out,
+    // and a level with no match is hidden.
     buttons.forEach((btn) =>
       btn.addEventListener('click', () => {
         const f = btn.dataset.filter ?? 'all';
@@ -300,15 +227,18 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
           b.classList.toggle('active', on);
           b.setAttribute('aria-pressed', String(on));
         });
+        const matches = (el: HTMLElement) => f === 'all' || (el.dataset.categories ?? '').split(' ').includes(f);
         const visible: string[] = [];
         links.forEach((a) => {
           const li = a.parentElement as HTMLElement;
-          const match = f === 'all' || (li.dataset.categories ?? '').split(' ').includes(f);
+          const match = matches(li);
           li.hidden = !match;
           if (match) visible.push(a.dataset.slug ?? '');
         });
         const current = links.find((a) => a.classList.contains('current'))?.dataset.slug;
-        if (!current || !visible.includes(current)) open(visible[0]);
+        if (visible.length && (!current || !visible.includes(current))) open(visible[0]);
+        items.forEach((it) => (it.hidden = !matches(it)));
+        groups.forEach((g) => (g.hidden = !g.querySelector('[data-categories]:not([hidden])')));
       })
     );
   }
@@ -353,15 +283,31 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     grid-column: 1;
     grid-row: 1;
     position: relative;
-    display: grid;
-    grid-template-columns: 250px minmax(0, 1fr);
+    min-width: 0;
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 6px;
     box-shadow: 0 30px 50px -38px rgba(26, 24, 20, 0.45);
     padding-top: 30px;
-    min-height: 560px;
   }
+  .featured {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+  .featured[hidden],
+  .others[hidden],
+  .item[hidden] { display: none; }
+  /* Title of each level */
+  .level {
+    grid-column: 1 / -1;
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--ink);
+    padding: 0.4rem 1.3rem 0.9rem;
+  }
+  .featured .level { border-bottom: 1px solid var(--line); }
   /* Metal rings along the top edge */
   .rings {
     position: absolute;
@@ -492,69 +438,81 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     padding: 1.6rem 2rem 2rem;
     min-width: 0;
   }
-  .sheet + .sheet {
+  .sheets :global(.sheet + .sheet) {
     margin-top: 3rem;
     padding-top: 3rem;
     border-top: 1px dashed var(--line);
   }
-  .binder-on .sheet:not(.current) {
-    display: none;
-  }
-  .binder-on .sheet + .sheet {
+  .binder-on .sheets :global(.sheet + .sheet) {
     margin-top: 0;
     padding-top: 0;
     border-top: none;
   }
-  .binder-on .sheet.current {
-    animation: sheetIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Other projects: compact cards that open in place */
+  .others {
+    border-top: 1px solid var(--line);
+    padding: 1rem 0 1.5rem;
   }
-  @keyframes sheetIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: none; }
-  }
-  .sheet-main {
+  .featured[hidden] + .others { border-top: none; }
+  .cards {
+    overflow-anchor: none; /* opening a card sets its own scroll position */
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-    align-items: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 0.8rem;
+    padding: 0 1.3rem;
   }
-  .sheet.has-logo .sheet-main {
-    grid-template-columns: minmax(0, 1fr) 140px;
+  .item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    transition: border-color 0.25s ease;
+    min-width: 0;
   }
-  .sheet-meta {
+  .item:hover { border-color: var(--accent); }
+  .compact,
+  .close-item { display: none; }
+  .binder-on .compact {
     display: flex;
-    align-items: baseline;
-    gap: 0.7rem;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+    padding: 0.95rem 1rem 1rem;
   }
-  .file-num {
+  .compact-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem 0.6rem;
+    width: 100%;
     font-family: 'DM Mono', monospace;
     font-size: 0.75rem;
     color: var(--accent);
   }
-  .tag {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  .sheet h3 {
+  .compact h4 {
     font-family: 'DM Serif Display', serif;
     font-weight: 400;
-    font-size: clamp(2rem, 3.4vw, 2.7rem);
-    line-height: 1.05;
+    font-size: 1.3rem;
+    line-height: 1.2;
     color: var(--ink);
-    margin: 0.4rem 0 0.6rem;
+    margin: 0.35rem 0 0.45rem;
   }
-  .domains {
+  .compact p {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 0.8rem;
+  }
+  .compact-tags {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-    margin-bottom: 0.8rem;
+    margin: auto 0 0.9rem;
   }
-  .domains li {
+  .compact-tags li {
     font-family: 'DM Mono', monospace;
     font-size: 0.75rem;
     color: var(--accent);
@@ -562,358 +520,46 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     border-radius: 999px;
     padding: 1px 8px;
   }
-  /* AI badge as a label stuck on the page */
-  .ai-label {
-    display: inline-block;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.03em;
-    color: var(--bg);
-    background: var(--accent);
-    padding: 0.2rem 0.55rem;
-    border-radius: 2px;
-    transform: rotate(-2deg);
-    box-shadow: 0 2px 4px -2px rgba(26, 24, 20, 0.35);
-    margin-bottom: 0.8rem;
-  }
-  .ai-label.small {
-    font-size: 0.75rem;
-    margin-bottom: 0.5rem;
-  }
-  .hook {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 1.02rem;
-    color: var(--ink);
-    line-height: 1.6;
-    max-width: 38rem;
-  }
-
-  .hook .lead,
-  details .lead {
-    font-weight: 500;
-    color: var(--accent);
-  }
-  .hook.role { margin-top: 0.8rem; }
-  .project-stack { margin-top: 1rem; }
-  .more-title {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin: 0.9rem 0 0.5rem;
-  }
-  .more-list {
-    margin: 0 0 0.9rem;
-    padding-left: 1.1rem;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9rem;
-    line-height: 1.6;
-    color: var(--ink);
-  }
-  .more-list li { margin-bottom: 0.3rem; }
-  .more-list li::marker { color: var(--accent); }
-  .parts-title {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin: 1.8rem 0 -0.4rem;
-  }
-  .disclaimer {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--muted);
-    margin-top: 0.6rem;
-  }
-
-  /* Logo clipped to the page, with Bidle's Wizy peeking over it */
-  .sheet-logo {
-    position: relative;
-    transform: rotate(2deg);
-    margin-top: 0.6rem;
-  }
-  .sheet-logo .logo {
-    display: block;
-    width: 100%;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--card);
-    box-shadow: 0 10px 18px -14px rgba(26, 24, 20, 0.5);
-  }
-  .clip {
-    position: absolute;
-    top: -14px;
-    left: 22px;
-    width: 16px;
-    height: 46px;
-    border: 2.5px solid #9fa3a2;
-    border-radius: 9px;
-    z-index: 2;
-  }
-  .clip::after {
-    content: '';
-    position: absolute;
-    left: 2px;
-    right: 2px;
-    top: 6px;
-    bottom: 9px;
-    border: 2.5px solid #9fa3a2;
-    border-top: none;
-    border-radius: 0 0 6px 6px;
-  }
-  .sheet-logo .mascot {
-    position: absolute;
-    width: 78px;
-    top: -34px;
-    right: -18px;
-    z-index: 1;
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .sheet:hover .sheet-logo .mascot {
-    transform: translateY(-4px) rotate(-4deg);
-  }
-
-  /* Screens strip (mockups, short clip) */
-  .gallery {
-    margin-top: 1.6rem;
-  }
-  .shots {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-end;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 1rem 0.2rem 0.6rem;
-  }
-  .shots::-webkit-scrollbar { display: none; }
-  .shot {
-    position: relative;
-    flex-shrink: 0;
-    transform: rotate(calc((var(--k) - 1) * 1.5deg));
-  }
-  .shot img,
-  .shot video {
-    display: block;
-    height: 300px;
-    width: auto;
-    border-radius: 12px;
-  }
-  .shot video {
-    border-radius: 14px;
-    box-shadow: 0 12px 22px -18px rgba(26, 24, 20, 0.5);
-  }
-  .shot-ai {
-    position: absolute;
-    top: -0.5rem;
-    left: 0;
-    white-space: nowrap;
-    z-index: 1;
-  }
-  .shot-link { display: block; border-radius: 12px; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
-  .shot-link:hover { transform: translateY(-3px); }
-  .shot-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .shot img.flat {
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: 0 12px 22px -18px rgba(26, 24, 20, 0.5);
-  }
-  /* A wide visual (dashboard) gets the full width, pinned like a printout */
-  .wide-shot {
-    position: relative;
-    margin-top: 1.4rem;
-    transform: rotate(-0.4deg);
-  }
-  .wide-shot img,
-  .wide-shot video {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: #fff;
-    box-shadow: 0 18px 30px -24px rgba(26, 24, 20, 0.5);
-  }
-  .wide-shot .shot-note { bottom: -0.6rem; }
-  .shot-note {
-    position: absolute;
-    left: 50%;
-    bottom: -0.4rem;
-    translate: -50% 0;
-    width: max-content;
-    max-width: 100%;
-    text-align: center;
-    line-height: 1.3;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--ink);
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    padding: 0.1rem 0.4rem;
-  }
-  .gallery figcaption {
-    margin-top: 0.7rem;
-    padding: 0.2rem 0.3rem;
-  }
-  .stamp-tag {
-    display: inline-block;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--accent);
-    border: 1.3px solid var(--accent);
-    border-radius: 3px;
-    padding: 0.15rem 0.5rem;
-    transform: rotate(-1.5deg);
-  }
-  .stamp-tag.status { margin-bottom: 0.7rem; vertical-align: middle; text-transform: none; }
-  .ai-label:has(+ .status) { margin-right: 0.6rem; }
-  @media (max-width: 720px) {
-    .shot img,
-    .shot video { height: 240px; }
-  }
-
-  .sheet :global(.media) {
-    margin: 1.5rem 0 0;
-  }
-
-  /* Read more */
-  details {
-    margin-top: 0.9rem;
-  }
-  summary {
-    cursor: pointer;
-    list-style: none;
-    display: inline-block;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--muted);
-    border-bottom: 1px solid var(--line);
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary:hover {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-  .close-label,
-  details[open] .open-label { display: none; }
-  details[open] .close-label { display: inline; }
-  details p {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9rem;
-    color: var(--muted);
-    line-height: 1.6;
-    margin: 0.8rem 0 0;
-    max-width: 40rem;
-  }
-
-  /* "Visit the website" button */
-  .visit-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: 1.1rem;
+  .open-item,
+  .close-item {
     font-family: 'DM Sans', sans-serif;
     font-size: 0.85rem;
     color: var(--accent);
-    text-decoration: none;
+    background: none;
     border: 1px solid var(--accent);
     border-radius: 6px;
-    padding: 0.45rem 0.95rem;
+    padding: 0.4rem 0.85rem;
+    cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease;
   }
-  .visit-link:hover {
+  .open-item:hover,
+  .close-item:hover {
     background: var(--accent);
     color: var(--bg);
   }
-  .visit-link .arrow { transition: transform 0.2s ease; }
-  .visit-link:hover .arrow { transform: translate(2px, -2px); }
-  .visit-link.download:hover .arrow { transform: translateY(2px); }
-
-  /* Sub-blocks: one per area of the work, with its period and tools */
-  .parts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.7rem;
-    margin-top: 1.6rem;
+  .open-item:focus-visible,
+  .close-item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
-  .parts-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .part {
+  .item.is-open {
+    grid-column: 1 / -1;
     position: relative;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 0.95rem 1rem 1rem;
-    transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .part:hover {
+    background: var(--paper);
     border-color: var(--accent);
-    transform: translateY(-2px);
+    padding: 1.6rem 1.8rem 1.8rem;
   }
-  .part-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.5rem;
+  .binder-on .item.is-open .compact { display: none; }
+  .item.is-open .close-item {
+    display: block;
+    margin: 0 0 0.8rem auto;
   }
-  .part-index {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--accent);
+  .projects:not(.binder-on) .item {
+    grid-column: 1 / -1;
+    padding: 1.6rem 1.8rem;
   }
-  .part-period {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--muted);
-    text-align: right;
-  }
-  .part h4 {
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 500;
-    font-size: 0.95rem;
-    color: var(--ink);
-    line-height: 1.3;
-    margin: 0.3rem 0 0.4rem;
-  }
-  .part-hook {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
-    color: var(--muted);
-    line-height: 1.5;
-    margin: 0 0 0.75rem;
-  }
-  .tech-tags {
-    display: flex;
-    gap: 0.35rem;
-    flex-wrap: wrap;
-  }
-  .tech-tags span {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.75rem;
-    background: var(--accent-light);
-    color: var(--ink);
-    padding: 2px 7px;
-    border-radius: 5px;
-  }
-  .part-mascot {
-    position: absolute;
-    width: 54px;
-    right: 6px;
-    bottom: 6px;
-    pointer-events: none;
-  }
-  .part:has(.part-mascot) {
-    padding-bottom: 3.2rem;
-  }
-  .binder-on .sheet.current .part {
-    animation: sheetIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(var(--j, 0) * 70ms + 120ms);
+  @media (max-width: 1100px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   /* ── Smaller screens: tabs on top, index as a strip ── */
@@ -944,10 +590,10 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     .filter.active { transform: translateY(1px); }
     .page {
       grid-row: 2;
-      grid-template-columns: minmax(0, 1fr);
       padding-top: 0;
-      min-height: 0;
     }
+    .featured { grid-template-columns: minmax(0, 1fr); }
+    .level { padding: 1rem 1.1rem 0.7rem; }
     .rings { display: none; }
     .index {
       border-right: none;
@@ -957,31 +603,23 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     .index-head { padding: 0 1rem 0.5rem; }
     .index ol {
       display: flex;
+      flex-wrap: wrap; /* the three titles stay in view */
       gap: 0.4rem;
-      overflow-x: auto;
-      scrollbar-width: none;
       padding: 0 1rem;
     }
-    .index ol::-webkit-scrollbar { display: none; }
     .idx {
       border: 1px solid var(--line);
       border-radius: 999px;
       padding: 0.35rem 0.8rem;
       font-size: 0.9rem;
-      white-space: nowrap;
     }
     .idx:hover { padding-left: 0.8rem; }
     .idx-num { display: none; }
     .sheets { padding: 1.3rem 1.1rem 1.5rem; }
+    .cards { padding: 0 1.1rem; }
   }
-  @media (max-width: 720px) {
-    .parts,
-    .parts-2 { grid-template-columns: minmax(0, 1fr); }
-    .sheet.has-logo .sheet-main { grid-template-columns: minmax(0, 1fr); }
-    .sheet-logo {
-      max-width: 110px;
-      order: -1;
-      margin: 0.6rem 0 0.2rem;
-    }
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    .item.is-open { padding: 1.1rem 1rem 1.3rem; }
   }
 </style>

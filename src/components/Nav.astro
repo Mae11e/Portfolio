@@ -109,9 +109,9 @@ const { lang } = Astro.props;
   }
   @media (max-width: 560px) {
     .nav-logo { display: none; }
-    nav { justify-content: center; }
-    .nav-right { gap: 0.75rem; }
-    .nav-links { gap: 0.75rem; }
+    nav { justify-content: flex-end; padding-right: 0.7rem; } /* the chat button sits on the left */
+    .nav-right { gap: 0.6rem; }
+    .nav-links { gap: 0.6rem; }
     .nav-links a { font-size: 0.75rem; letter-spacing: 0.04em; }
     .home-link { display: none; }
     .lang-switch { padding: 2px 8px; }

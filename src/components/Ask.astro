@@ -387,9 +387,16 @@ const candidates = ask.items.map((it) => ({
   @media (max-width: 560px) {
     .ask { right: 0.8rem; bottom: 0.8rem; left: 0.8rem; }
     .ask-panel { width: 100%; max-height: calc(100dvh - 7rem); }
-    /* Only her face when closed, so the button hides less of the page */
+    /* Only her face, in the free corner of the menu bar: it never covers the page */
     .ask-label { display: none; }
-    .ask-toggle { padding-right: 0.3rem; }
+    .ask-toggle {
+      position: fixed;
+      top: 0.4rem;
+      left: 0.7rem;
+      padding: 0.1rem;
+      box-shadow: none;
+    }
+    .ask-toggle .ask-face { width: 34px; height: 34px; }
     .ask-form input { font-size: 16px; } /* below 16px, iPhones zoom in on the field */
   }
   /* The chat needs JavaScript: without it, the Contact section does the job */

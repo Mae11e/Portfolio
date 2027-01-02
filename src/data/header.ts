@@ -10,14 +10,19 @@ export const header = {
     en: 'I like digging into data until I understand what it’s saying. During my last internship, I built a dashboard on real, not always tidy, data, and I loved it.',
     fr: 'J’aime fouiller dans les données jusqu’à comprendre ce qu’elles racontent. Pendant mon dernier stage, j’ai construit un dashboard sur des données bien réelles, pas toujours propres, et j’ai adoré ça.',
   } as L,
+  // One sentence under the bio: the business analysis side.
+  pitch: {
+    en: 'I like understanding a business need and turning it into something useful: an analysis, a dashboard or a better process.',
+    fr: 'J’aime comprendre un besoin métier et le transformer en quelque chose d’utile : une analyse, un dashboard ou un meilleur processus.',
+  } as L,
   // Small label under the bio, links to the Experience section.
   track: {
     en: '3 internships at BCE (Broadcasting Center Europe), Luxembourg (2024\u2060–\u20602026)',
     fr: '3 stages chez BCE (Broadcasting Center Europe), au Luxembourg (2024\u2060–\u20602026)',
   } as L,
   nextUp: {
-    en: 'Looking for a <strong><mark>part-time IT internship</mark>: data, BI, IT project management or development</strong>, ideally in Luxembourg. 3 days a week (Mon\u2060–\u2060Wed), <strong><mark>September 2027 – February 2028</mark></strong>, then a <strong>6-month internship from March 2028</strong>. Until then: exchange year at <strong>HoGent</strong>, Ghent, Belgium (2026–2027).',
-    fr: 'Je cherche un <strong><mark>stage IT à temps partiel</mark> : data, BI, gestion de projet IT ou développement</strong>, idéalement au Luxembourg. 3 jours par semaine (lundi\u2060–\u2060mercredi), de <strong><mark>septembre 2027 à février 2028</mark></strong>, puis un <strong>stage de 6 mois dès mars 2028</strong>. D’ici là : année d’échange à <strong>HoGent</strong>, Gand, Belgique (2026–2027).',
+    en: 'Looking for a <strong><mark>part-time IT internship</mark>: data, BI, business analysis, IT project management or development</strong>, ideally in Luxembourg. 3 days a week (Mon\u2060–\u2060Wed), <strong><mark>September 2027 – February 2028</mark></strong>, then a <strong>6-month internship from March 2028</strong>. Until then: exchange year at <strong>HoGent</strong>, Ghent, Belgium (2026–2027).',
+    fr: 'Je cherche un <strong><mark>stage IT à temps partiel</mark> : data, BI, business analysis, gestion de projet IT ou développement</strong>, idéalement au Luxembourg. 3 jours par semaine (lundi\u2060–\u2060mercredi), de <strong><mark>septembre 2027 à février 2028</mark></strong>, puis un <strong>stage de 6 mois dès mars 2028</strong>. D’ici là : année d’échange à <strong>HoGent</strong>, Gand, Belgique (2026–2027).',
   } as L,
 };
 

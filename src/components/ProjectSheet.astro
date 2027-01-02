@@ -1,0 +1,618 @@
+---
+// One project file. Context, role and result are always visible; the full text,
+// diagrams, screens and sub-blocks are under "Read more".
+import { asset } from '../lib/asset';
+import { categories, type Project, type AiTool, type Tag } from '../data/projects';
+import { ui, tr, type Lang } from '../i18n/ui';
+import Media from './Media.astro';
+import Diagram from './Diagram.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+const hasFile = (rel: string) => existsSync(join(process.cwd(), 'public', rel));
+
+interface Props { project: Project; num: string; current?: boolean; lang: Lang }
+const { project, num, current = false, lang } = Astro.props;
+const title = tr(project.title, lang);
+const aiTool: Record<AiTool, string> = { claude: 'Claude', 'claude-code': 'Claude Code' };
+const aiLabel = (t: AiTool) => `${tr(ui.aiAssisted, lang)} · ${aiTool[t]}`;
+const tagLabel = (t: Tag) => (typeof t === 'string' ? t : tr(t, lang));
+const brief = [
+  { label: { en: 'Context', fr: 'Contexte' }, text: project.brief.context },
+  { label: { en: 'My role', fr: 'Mon rôle' }, text: project.brief.role },
+  { label: { en: 'Result', fr: 'Résultat' }, text: project.brief.result },
+];
+---
+<article id={project.slug} class:list={['sheet', { current, 'has-logo': project.logo }]}>
+  <div class="sheet-main">
+    <div class="sheet-body">
+      <div class="sheet-meta">
+        <span class="file-num">{num}</span>
+        <span class="tag">{tr(project.context, lang)}</span>
+      </div>
+      <h4 class="sheet-title">{title}</h4>
+      <ul class="domains">
+        {project.categories.map((c) => <li>{tr(categories[c], lang)}</li>)}
+      </ul>
+      {project.ai && <span class="ai-label">{aiLabel(project.ai)}</span>}
+      {project.status && <span class="stamp-tag status">{tr(project.status, lang)}</span>}
+      <dl class="brief">
+        {brief.map((b) => <div><dt>{tr(b.label, lang)}</dt><dd>{tr(b.text, lang)}</dd></div>)}
+      </dl>
+      {project.disclaimer && <p class="disclaimer">{tr(project.disclaimer, lang)}</p>}
+      {project.download && hasFile(project.download.file) && (
+        <a class="visit-link download" href={asset(project.download.file)} download hreflang={project.download.hreflang}>
+          {tr(project.download.label, lang)} <span class="arrow" aria-hidden="true">↓</span>
+        </a>
+      )}
+      {project.website?.url && (
+        <a
+          class="visit-link"
+          href={project.website.url}
+          target="_blank"
+          rel="noopener"
+          data-goatcounter-click={project.website.event}
+          data-goatcounter-title={tr(ui.visitWebsite, 'en') + ': ' + tr(project.title, 'en')}
+        >
+          <span class="roll" data-text={tr(ui.visitWebsite, lang)}><span>{tr(ui.visitWebsite, lang)}</span></span> <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+    {project.logo && (
+      <div class="sheet-logo">
+        <span class="clip" aria-hidden="true"></span>
+        {project.mascot && <img class="mascot" src={asset(project.mascot)} alt="" aria-hidden="true" loading="lazy" />}
+        <img class="logo" src={asset(project.logo.file)} alt={tr(project.logo.alt, lang)} />
+      </div>
+    )}
+  </div>
+
+  <details class="full">
+    <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+    <p class="hook">{project.hookLead && <strong class="lead">{tr(project.hookLead, lang)} </strong>}{tr(project.hook, lang)}</p>
+    {project.role && <p class="hook role"><strong class="lead">{tr(project.role.lead, lang)} </strong>{tr(project.role.text, lang)}</p>}
+    {project.limits && <p class="hook role"><strong class="lead">{tr(project.limits.lead, lang)} </strong>{tr(project.limits.text, lang)}</p>}
+    {project.summary && <p class="hook role">{tr(project.summary, lang)}</p>}
+    {project.stack && (
+      <div class="tech-tags project-stack">
+        {project.stack.map((tech) => <span>{tagLabel(tech)}</span>)}
+      </div>
+    )}
+    {project.more && (
+      <Fragment>
+        <h5 class="more-title">{tr(project.more.title, lang)}</h5>
+        <ul class="more-list">
+          {project.more.items.map((item) => <li>{tr(item, lang)}</li>)}
+        </ul>
+        <p class="hook"><strong class="lead">{tr(project.more.lead, lang)} </strong>{tr(project.more.text, lang)}</p>
+      </Fragment>
+    )}
+
+    <Media slug={project.slug} file={project.media?.file} alt={project.media ? tr(project.media.alt, lang) : title} />
+    {project.diagram && [project.diagram].flat().map((d) => <Diagram diagram={d} lang={lang} />)}
+    {project.gallery && project.gallery.items.some((it) => hasFile(it.file)) && (
+      <figure class="gallery">
+        <div class="shots">
+          {project.gallery.items.filter((it) => hasFile(it.file) && !it.wide).map((it, k) => (
+            <div class:list={['shot', { wide: it.wide }]} style={`--k:${k % 3}`}>
+              {it.ai && !project.ai && <span class="ai-label small shot-ai">{aiLabel(it.ai)}</span>}
+              {it.href ? (
+                <a class="shot-link" href={it.href} target="_blank" rel="noopener" aria-label={`${tr(it.alt, lang)} (Instagram)`}><img class="flat" src={asset(it.file)} alt="" loading="lazy" /></a>
+              ) : it.kind === 'video' ? (
+                <video src={asset(it.file)} poster={it.poster && asset(it.poster)} muted loop playsinline preload="none" aria-label={tr(it.alt, lang)} data-autoplay></video>
+              ) : (
+                it.file.endsWith('.svg') ? (
+                  <img src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" />
+                ) : (
+                  <a class="shot-link" href={asset(it.file)} target="_blank" rel="noopener"><img class="flat" src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" /></a>
+                )
+              )}
+              {it.note && <span class="shot-note">{tr(it.note, lang)}</span>}
+            </div>
+          ))}
+        </div>
+        {project.gallery.items.filter((it) => hasFile(it.file) && it.wide).map((it) => (
+          <div class="wide-shot">
+            {it.kind === 'video' ? (
+              <video src={asset(it.file)} poster={it.poster && asset(it.poster)} muted loop playsinline preload="none" aria-label={tr(it.alt, lang)} data-autoplay></video>
+            ) : (
+              <a href={asset(it.file)} target="_blank" rel="noopener"><img src={asset(it.file)} alt={tr(it.alt, lang)} loading="lazy" /></a>
+            )}
+            {it.note && <span class="shot-note">{tr(it.note, lang)}</span>}
+          </div>
+        ))}
+        {project.gallery.caption && <figcaption><span class="stamp-tag">{tr(project.gallery.caption, lang)}</span></figcaption>}
+      </figure>
+    )}
+
+    {project.partsTitle && <p class="parts-title">{tr(project.partsTitle, lang)}</p>}
+    {project.parts.length > 0 && (
+      <div class:list={['parts', { 'parts-2': project.parts.length % 2 === 0 }]}>
+        {project.parts.map((part, j) => (
+          <div class="part" style={`--j:${j}`}>
+            {part.mascot && <img class="part-mascot" src={asset(part.mascot)} alt="" aria-hidden="true" loading="lazy" />}
+            <div class="part-top">
+              <span class="part-index">0{j + 1}</span>
+              {part.period && <span class="part-period">{tr(part.period, lang)}</span>}
+            </div>
+            <h5>{tr(part.title, lang)}</h5>
+            {part.ai && !project.ai && <span class="ai-label small">{aiLabel(part.ai)}</span>}
+            <p class="part-hook">{tr(part.hook, lang)}</p>
+            {part.stack.length > 0 && (
+              <div class="tech-tags">
+                {part.stack.map((tech) => <span>{tagLabel(tech)}</span>)}
+              </div>
+            )}
+            {part.summary && (
+              <details>
+                <summary><span class="open-label">{tr(ui.readMore, lang)}</span><span class="close-label">{tr(ui.showLess, lang)}</span></summary>
+                <p>{tr(part.summary, lang)}</p>
+              </details>
+            )}
+          </div>
+        ))}
+      </div>
+    )}
+  </details>
+</article>
+
+<style>
+  /* The open file */
+  .sheet {
+    min-width: 0;
+  }
+  :global(.binder-on) .sheet:not(.current) {
+    display: none;
+  }
+  :global(.binder-on) .sheet.current {
+    animation: sheetIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes sheetIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .sheet-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .sheet.has-logo .sheet-main {
+    grid-template-columns: minmax(0, 1fr) 140px;
+  }
+  .sheet-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+  }
+  .file-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .sheet-title {
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 3.4vw, 2.7rem);
+    line-height: 1.05;
+    color: var(--ink);
+    margin: 0.4rem 0 0.6rem;
+  }
+  .domains {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.8rem;
+  }
+  .domains li {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    border: 1px solid var(--accent-light);
+    border-radius: 999px;
+    padding: 1px 8px;
+  }
+  /* AI badge as a label stuck on the page */
+  .ai-label {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    color: var(--bg);
+    background: var(--accent);
+    padding: 0.2rem 0.55rem;
+    border-radius: 2px;
+    transform: rotate(-2deg);
+    box-shadow: 0 2px 4px -2px rgba(26, 24, 20, 0.35);
+    margin-bottom: 0.8rem;
+  }
+  .ai-label.small {
+    font-size: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  /* Context, role, result */
+  .brief {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.02rem;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 54rem;
+  }
+  .brief div {
+    display: grid;
+    grid-template-columns: 5.6rem minmax(0, 1fr);
+  }
+  .brief div + div { margin-top: 0.35rem; }
+  .brief dt {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    line-height: 2.04; /* same baseline as the text beside it */
+    color: var(--accent);
+  }
+  .hook {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.02rem;
+    color: var(--ink);
+    line-height: 1.6;
+    max-width: 38rem;
+  }
+
+  .hook .lead {
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .hook.role { margin-top: 0.8rem; }
+  .project-stack { margin-top: 1rem; }
+  .more-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0.9rem 0 0.5rem;
+  }
+  .more-list {
+    margin: 0 0 0.9rem;
+    padding-left: 1.1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .more-list li { margin-bottom: 0.3rem; }
+  .more-list li::marker { color: var(--accent); }
+  .parts-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 1.8rem 0 -0.4rem;
+  }
+  .disclaimer {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+  }
+
+  /* Logo clipped to the page, with Bidle's Wizy peeking over it */
+  .sheet-logo {
+    position: relative;
+    transform: rotate(2deg);
+    margin-top: 0.6rem;
+  }
+  .sheet-logo .logo {
+    display: block;
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: 0 10px 18px -14px rgba(26, 24, 20, 0.5);
+  }
+  .clip {
+    position: absolute;
+    top: -14px;
+    left: 22px;
+    width: 16px;
+    height: 46px;
+    border: 2.5px solid #9fa3a2;
+    border-radius: 9px;
+    z-index: 2;
+  }
+  .clip::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 6px;
+    bottom: 9px;
+    border: 2.5px solid #9fa3a2;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+  }
+  .sheet-logo .mascot {
+    position: absolute;
+    width: 78px;
+    top: -34px;
+    right: -18px;
+    z-index: 1;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sheet:hover .sheet-logo .mascot {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+
+  /* Screens strip (mockups, short clip) */
+  .gallery {
+    margin-top: 1.6rem;
+  }
+  .shots {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 1rem 0.2rem 0.6rem;
+  }
+  .shots::-webkit-scrollbar { display: none; }
+  .shot {
+    position: relative;
+    flex-shrink: 0;
+    transform: rotate(calc((var(--k) - 1) * 1.5deg));
+  }
+  .shot img,
+  .shot video {
+    display: block;
+    height: 300px;
+    width: auto;
+    border-radius: 12px;
+  }
+  .shot video {
+    border-radius: 14px;
+    box-shadow: 0 12px 22px -18px rgba(26, 24, 20, 0.5);
+  }
+  .shot-ai {
+    position: absolute;
+    top: -0.5rem;
+    left: 0;
+    white-space: nowrap;
+    z-index: 1;
+  }
+  .shot-link { display: block; border-radius: 12px; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .shot-link:hover { transform: translateY(-3px); }
+  .shot-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .shot img.flat {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 12px 22px -18px rgba(26, 24, 20, 0.5);
+  }
+  /* A wide visual (dashboard) gets the full width, pinned like a printout */
+  .wide-shot {
+    position: relative;
+    margin-top: 1.4rem;
+    transform: rotate(-0.4deg);
+  }
+  .wide-shot img,
+  .wide-shot video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 18px 30px -24px rgba(26, 24, 20, 0.5);
+  }
+  .wide-shot .shot-note { bottom: -0.6rem; }
+  .shot-note {
+    position: absolute;
+    left: 50%;
+    bottom: -0.4rem;
+    translate: -50% 0;
+    width: max-content;
+    max-width: 100%;
+    text-align: center;
+    line-height: 1.3;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.1rem 0.4rem;
+  }
+  .gallery figcaption {
+    margin-top: 0.7rem;
+    padding: 0.2rem 0.3rem;
+  }
+  .stamp-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1.3px solid var(--accent);
+    border-radius: 3px;
+    padding: 0.15rem 0.5rem;
+    transform: rotate(-1.5deg);
+  }
+  .stamp-tag.status { margin-bottom: 0.7rem; vertical-align: middle; text-transform: none; }
+  .ai-label:has(+ .status) { margin-right: 0.6rem; }
+  @media (max-width: 720px) {
+    .shot img,
+    .shot video { height: 240px; }
+  }
+
+  .sheet :global(.media) {
+    margin: 1.5rem 0 0;
+  }
+
+  /* Read more */
+  details {
+    margin-top: 0.9rem;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .close-label,
+  details[open] > summary .open-label { display: none; }
+  details[open] > summary .close-label { display: inline; }
+  .full > summary {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.45rem 0.95rem;
+  }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .full[open] > summary { margin-bottom: 1.2rem; }
+  .part details p {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0.8rem 0 0;
+    max-width: 40rem;
+  }
+
+  /* "Visit the website" button */
+  .visit-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1.1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 0.45rem 0.95rem;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .visit-link:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .visit-link .arrow { transition: transform 0.2s ease; }
+  .visit-link:hover .arrow { transform: translate(2px, -2px); }
+  .visit-link.download:hover .arrow { transform: translateY(2px); }
+
+  /* Sub-blocks: one per area of the work, with its period and tools */
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin-top: 1.6rem;
+  }
+  .parts-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .part {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.95rem 1rem 1rem;
+    transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .part:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .part-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .part-index {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+  .part-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: right;
+  }
+  .part h5 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--ink);
+    line-height: 1.3;
+    margin: 0.3rem 0 0.4rem;
+  }
+  .part-hook {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0 0 0.75rem;
+  }
+  .tech-tags {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .tech-tags span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    background: var(--accent-light);
+    color: var(--ink);
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .part-mascot {
+    position: absolute;
+    width: 54px;
+    right: 6px;
+    bottom: 6px;
+    pointer-events: none;
+  }
+  .part:has(.part-mascot) {
+    padding-bottom: 3.2rem;
+  }
+  :global(.binder-on) .sheet.current .part {
+    animation: sheetIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--j, 0) * 70ms + 120ms);
+  }
+
+  @media (max-width: 720px) {
+    .parts,
+    .parts-2 { grid-template-columns: minmax(0, 1fr); }
+    .brief div { grid-template-columns: minmax(0, 1fr); }
+    .brief dt { line-height: 1.6; }
+    .brief div + div { margin-top: 0.6rem; }
+    .sheet.has-logo .sheet-main { grid-template-columns: minmax(0, 1fr); }
+    .sheet-logo {
+      max-width: 110px;
+      order: -1;
+      margin: 0.6rem 0 0.2rem;
+    }
+  }
+</style>

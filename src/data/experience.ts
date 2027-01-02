@@ -132,7 +132,7 @@ export const nextStep = {
   period: { en: 'Sep 2027 – Feb 2028', fr: 'sept. 2027 – févr. 2028' } as L,
   title: { en: 'Part-time IT internship', fr: 'Stage IT à temps partiel' } as L,
   text: {
-    en: 'Looking for a part-time IT internship: data, BI, IT project management or development, ideally in Luxembourg. 3 days a week (Mon\u2060–\u2060Wed), September 2027 – February 2028, then a 6-month internship from March 2028.',
-    fr: 'Je cherche un stage IT à temps partiel : data, BI, gestion de projet IT ou développement, idéalement au Luxembourg. 3 jours par semaine (lundi\u2060–\u2060mercredi), de septembre 2027 à février 2028, puis un stage de 6 mois dès mars 2028.',
+    en: 'Looking for a part-time IT internship: data, BI, business analysis, IT project management or development, ideally in Luxembourg. 3 days a week (Mon\u2060–\u2060Wed), September 2027 – February 2028, then a 6-month internship from March 2028.',
+    fr: 'Je cherche un stage IT à temps partiel : data, BI, business analysis, gestion de projet IT ou développement, idéalement au Luxembourg. 3 jours par semaine (lundi\u2060–\u2060mercredi), de septembre 2027 à février 2028, puis un stage de 6 mois dès mars 2028.',
   } as L,
 };
