@@ -12,12 +12,12 @@ export const header = {
   } as L,
   // Small label under the bio, links to the Experience section.
   track: {
-    en: '3 internships at BCE, Luxembourg (2024–2026)',
-    fr: '3 stages chez BCE, au Luxembourg (2024–2026)',
+    en: '3 internships at BCE (Broadcasting Center Europe), Luxembourg (2024\u2060–\u20602026)',
+    fr: '3 stages chez BCE (Broadcasting Center Europe), au Luxembourg (2024\u2060–\u20602026)',
   } as L,
   nextUp: {
-    en: 'Looking for a <strong><mark>part-time IT internship</mark>: data, BI, IT project management or development</strong>, <strong><mark>September 2027 – February 2028</mark></strong>, ideally in Luxembourg. Until then: exchange year at <strong>HoGent</strong>, Ghent, Belgium (2026–2027).',
-    fr: 'Je cherche un <strong><mark>stage IT à temps partiel</mark> : data, BI, gestion de projet IT ou développement</strong>, de <strong><mark>septembre 2027 à février 2028</mark></strong>, idéalement au Luxembourg. D’ici là : année d’échange à <strong>HoGent</strong>, Gand, Belgique (2026–2027).',
+    en: 'Looking for a <strong><mark>part-time IT internship</mark>: data, BI, IT project management or development</strong>, ideally in Luxembourg. 3 days a week (Mon\u2060–\u2060Wed), <strong><mark>September 2027 – February 2028</mark></strong>, then a <strong>6-month internship from March 2028</strong>. Until then: exchange year at <strong>HoGent</strong>, Ghent, Belgium (2026–2027).',
+    fr: 'Je cherche un <strong><mark>stage IT à temps partiel</mark> : data, BI, gestion de projet IT ou développement</strong>, idéalement au Luxembourg. 3 jours par semaine (lundi\u2060–\u2060mercredi), de <strong><mark>septembre 2027 à février 2028</mark></strong>, puis un <strong>stage de 6 mois dès mars 2028</strong>. D’ici là : année d’échange à <strong>HoGent</strong>, Gand, Belgique (2026–2027).',
   } as L,
 };
 
@@ -39,8 +39,8 @@ export const chart = {
   points: [
     {
       month: '2024-10',
-      title: { en: 'Audit reporting', fr: 'Rapports d’audit' },
-      detail: { en: 'automation · SQL · Python · 2024', fr: 'automatisation · SQL · Python · 2024' },
+      title: { en: 'Billing report pipelines', fr: 'Pipelines de rapports de facturation' },
+      detail: { en: 'Python · SQL · Airflow · 2024', fr: 'Python · SQL · Airflow · 2024' },
       href: '#experience',
       side: 'below',
       align: 'start',
@@ -84,7 +84,7 @@ export const chart = {
   // The curve is decorative: its height measures nothing.
   caveat: { en: 'My path so far, not a metric', fr: 'Mon parcours, pas un indicateur' } as L,
   label: {
-    en: 'Chart of my path from 2024 to 2027: audit reporting automation in 2024, Python plugins for NetBox in 2025, a semantic model and DAX in 2026, KPIs defined for Addee and a process mapped in BPMN at the end of 2026, then an internship from September 2027.',
-    fr: 'Graphique de mon parcours de 2024 à 2027 : automatisation des rapports d’audit en 2024, plugins Python pour NetBox en 2025, un modèle sémantique et du DAX en 2026, des KPI définis pour Addee et un processus modélisé en BPMN fin 2026, puis un stage à partir de septembre 2027.',
+    en: 'Chart of my path from 2024 to 2027: billing report pipelines in 2024, Python plugins for NetBox in 2025, a semantic model and DAX in 2026, KPIs defined for Addee and a process mapped in BPMN at the end of 2026, then an internship from September 2027.',
+    fr: 'Graphique de mon parcours de 2024 à 2027 : pipelines de rapports de facturation en 2024, plugins Python pour NetBox en 2025, un modèle sémantique et du DAX en 2026, des KPI définis pour Addee et un processus modélisé en BPMN fin 2026, puis un stage à partir de septembre 2027.',
   } as L,
 };

@@ -44,19 +44,19 @@ export const experience: ExperienceItem[] = [
     start: '2026-04',
     period: { en: 'Apr – Jul 2026', fr: 'avr. – juil. 2026' },
     role: { en: 'Data Engineer Intern', fr: 'Stagiaire Data Engineer' },
-    organisation: 'BCE · Luxembourg',
+    organisation: 'BCE (Broadcasting Center Europe) · Luxembourg',
     hook: {
       en: 'Enterprise reporting and analytics with Microsoft Fabric, Power BI and Azure: KPIs, data modelling and dashboards.',
       fr: 'Reporting et analytics d’entreprise avec Microsoft Fabric, Power BI et Azure : KPI, modélisation de données et dashboards.',
     },
     summary: {
-      en: 'I participated in KPI definition and data modelling for enterprise reporting with Microsoft Fabric, Power BI and Azure. As a team, we mapped business KPIs to their source systems to spot data gaps before integration, and I took part in source integration, report migration and technical documentation. I built analytical dashboards and supported business teams in turning their needs into reliable reports.',
-      fr: 'J’ai participé à la définition des KPI et à la modélisation des données pour le reporting d’entreprise, avec Microsoft Fabric, Power BI et Azure. En équipe, on a rattaché les KPI métier à leurs systèmes sources pour repérer les manques avant l’intégration, et j’ai participé à l’intégration des sources, à la migration de rapports et à la documentation technique. J’ai construit des dashboards d’analyse et accompagné les équipes métier pour transformer leurs besoins en rapports fiables.',
+      en: 'I participated in KPI definition and data modelling for enterprise reporting with Microsoft Fabric, Power BI and Azure. I explored the source tables myself to find the data behind each KPI, and kept adjusting the measures until they matched what the manager needed. I took part in source integration, report migration and technical documentation. I built analytical dashboards and supported business teams in turning their needs into reliable reports.',
+      fr: 'J’ai participé à la définition des KPI et à la modélisation des données pour le reporting d’entreprise, avec Microsoft Fabric, Power BI et Azure. J’ai exploré moi-même les tables sources pour retrouver les données de chaque KPI, puis ajusté les mesures jusqu’à ce qu’elles correspondent au besoin du manager. J’ai participé à l’intégration des sources, à la migration de rapports et à la documentation technique. J’ai construit des dashboards d’analyse et accompagné les équipes métier pour transformer leurs besoins en rapports fiables.',
     },
     parts: [
       { title: { en: 'KPIs & data modelling', fr: 'KPI et modélisation' }, period: { en: 'Apr – Jul 2026', fr: 'avr. – juil. 2026' }, stack: ['Microsoft Fabric', 'Power BI', 'DAX'] },
       { title: { en: 'Source integration & migration', fr: 'Intégration des sources et migration' }, period: { en: 'Apr – Jul 2026', fr: 'avr. – juil. 2026' }, stack: ['Microsoft Fabric', 'Azure', 'GitHub Actions'] },
-      { title: { en: 'Data readiness & documentation', fr: 'Maturité des données et documentation' }, period: { en: 'Apr – Jul 2026', fr: 'avr. – juil. 2026' }, stack: ['Excel'] },
+      { title: { en: 'Documentation', fr: 'Documentation' }, period: { en: 'Apr – Jul 2026', fr: 'avr. – juil. 2026' }, stack: ['Confluence', 'draw.io'] },
     ],
   },
   {
@@ -84,16 +84,16 @@ export const experience: ExperienceItem[] = [
     role: { en: 'IT Service Management Intern', fr: 'Stagiaire IT Service Management' },
     organisation: 'BCE · Luxembourg',
     hook: {
-      en: 'SQL, Python ETL and automated audit reporting.',
-      fr: 'SQL, ETL en Python et automatisation des rapports d’audit.',
+      en: 'SQL, Python ETL and automated monthly reports.',
+      fr: 'SQL, ETL en Python et automatisation de rapports mensuels.',
     },
     summary: {
-      en: 'I supported the development of data and reporting tools, working with SQL databases, Python ETL processes and reporting in a web application. I also took part in automating audit reporting workflows.',
-      fr: 'J’ai participé au développement d’outils de données et de reporting, avec des bases SQL, des traitements ETL en Python et du reporting dans une application web. J’ai aussi contribué à automatiser les rapports d’audit.',
+      en: 'I built Python and SQL pipelines (PostgreSQL, SQL Server, pandas) that fed billing reports on the internal IT portal, replaced a shared Excel tracker with an editable database page, and automated monthly reports with Apache Airflow.',
+      fr: 'J’ai construit des pipelines Python et SQL (PostgreSQL, SQL Server, pandas) qui alimentaient des rapports de facturation sur le portail IT interne, remplacé un fichier Excel partagé par une page de base de données modifiable, et automatisé des rapports mensuels avec Apache Airflow.',
     },
     parts: [
       { title: { en: 'Databases & ETL', fr: 'Bases de données et ETL' }, period: { en: 'Jul – Dec 2024', fr: 'juil. – déc. 2024' }, stack: ['SQL', 'Python (ETL)'] },
-      { title: { en: 'Audit reporting automation', fr: 'Automatisation des rapports d’audit' }, period: { en: 'Jul – Dec 2024', fr: 'juil. – déc. 2024' }, stack: ['Web reporting'] },
+      { title: { en: 'Billing report pipelines', fr: 'Pipelines de rapports de facturation' }, period: { en: 'Jul – Dec 2024', fr: 'juil. – déc. 2024' }, stack: ['Python', 'SQL', 'Airflow'] },
     ],
   },
 ];
@@ -120,7 +120,7 @@ export const education: EducationItem[] = [
   {
     start: '2023-10',
     period: { en: 'Oct 2023 – Jul 2028', fr: 'oct. 2023 – juil. 2028' },
-    school: { en: 'EPITECH · Nancy – Paris', fr: 'EPITECH · Nancy – Paris' },
+    school: { en: 'EPITECH · Nancy', fr: 'EPITECH · Nancy' },
     programme: { en: 'Programme Grande École', fr: 'Programme Grande École' },
     spansTimeline: true,
   },
@@ -132,7 +132,7 @@ export const nextStep = {
   period: { en: 'Sep 2027 – Feb 2028', fr: 'sept. 2027 – févr. 2028' } as L,
   title: { en: 'Part-time IT internship', fr: 'Stage IT à temps partiel' } as L,
   text: {
-    en: 'Looking for a part-time IT internship: data, BI, IT project management or development, ideally in Luxembourg.',
-    fr: 'Je cherche un stage IT à temps partiel : data, BI, gestion de projet IT ou développement, idéalement au Luxembourg.',
+    en: 'Looking for a part-time IT internship: data, BI, IT project management or development, ideally in Luxembourg. 3 days a week (Mon\u2060–\u2060Wed), September 2027 – February 2028, then a 6-month internship from March 2028.',
+    fr: 'Je cherche un stage IT à temps partiel : data, BI, gestion de projet IT ou développement, idéalement au Luxembourg. 3 jours par semaine (lundi\u2060–\u2060mercredi), de septembre 2027 à février 2028, puis un stage de 6 mois dès mars 2028.',
   } as L,
 };

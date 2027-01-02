@@ -17,6 +17,10 @@ const stops: Stop[] = [
   { kind: 'next' as const, start: nextStep.start, period: tr(nextStep.period, lang), title: tr(nextStep.title, lang), text: tr(nextStep.text, lang) },
 ].sort((a, b) => b.start.localeCompare(a.start));
 
+// On mobile only one card fits: the internships come first, then studies, then what's next.
+const rank = { work: 0, education: 1, next: 2 };
+const mobileOrder = [...stops].sort((a, b) => rank[a.kind] - rank[b.kind]);
+
 // Long programmes run under the whole timeline instead of being a single stop.
 const bands = education.filter((e) => e.spansTimeline);
 
@@ -47,7 +51,7 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
     <div class="rail">
     <ol class="track">
       {stops.map((stop, i) => (
-        <li class:list={['stop', `kind-${stop.kind}`]} style={`--i:${i}`}>
+        <li class:list={['stop', `kind-${stop.kind}`]} style={`--d:${i};--m:${mobileOrder.indexOf(stop)}`}>
           <div class="stop-date">{stop.period}</div>
           {stop.kind === 'next' && (
             <svg class="matcha" viewBox="0 0 300 300" aria-hidden="true">
@@ -428,6 +432,7 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
   }
 
   .stop {
+    --i: var(--d);
     width: 300px;
     flex-shrink: 0;
     scroll-snap-align: start;
@@ -741,6 +746,6 @@ const kindLabel = { work: tr(ui.experience.kinds.work, lang), education: tr(ui.e
 
   @media (max-width: 640px) {
     .controls { display: none; }
-    .stop { width: 82vw; }
+    .stop { --i: var(--m); order: var(--m); width: 82vw; }
   }
 </style>

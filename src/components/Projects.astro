@@ -3,7 +3,7 @@
 // the right, and coloured dividers (one per domain) to filter the index.
 // Without JavaScript every file is shown one after another.
 import { asset } from '../lib/asset';
-import { projects, categories, aiNote, type Category, type AiTool } from '../data/projects';
+import { projects, categories, aiNote, type Category, type AiTool, type Tag } from '../data/projects';
 import { ui, tr, type Lang } from '../i18n/ui';
 import Media from './Media.astro';
 import Diagram from './Diagram.astro';
@@ -15,6 +15,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const aiTool: Record<AiTool, string> = { claude: 'Claude', 'claude-code': 'Claude Code' };
 const aiLabel = (t: AiTool) => `${tr(ui.aiAssisted, lang)} · ${aiTool[t]}`;
+const tagLabel = (t: Tag) => (typeof t === 'string' ? t : tr(t, lang));
 const allLabel = { en: 'All', fr: 'Tout' };
 const filterLabel = { en: 'Filter projects by domain', fr: 'Filtrer les projets par domaine' };
 const indexLabel = { en: 'Index', fr: 'Sommaire' };
@@ -75,7 +76,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                   {project.limits && <p class="hook role"><strong class="lead">{tr(project.limits.lead, lang)} </strong>{tr(project.limits.text, lang)}</p>}
                   {project.stack && (
                     <div class="tech-tags project-stack">
-                      {project.stack.map((tech) => <span>{tech}</span>)}
+                      {project.stack.map((tech) => <span>{tagLabel(tech)}</span>)}
                     </div>
                   )}
                   {project.disclaimer && <p class="disclaimer">{tr(project.disclaimer, lang)}</p>}
@@ -119,7 +120,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                   <div class="sheet-logo">
                     <span class="clip" aria-hidden="true"></span>
                     {project.mascot && <img class="mascot" src={asset(project.mascot)} alt="" aria-hidden="true" loading="lazy" />}
-                    <img class="logo" src={asset(project.logo.file)} alt={project.logo.alt} />
+                    <img class="logo" src={asset(project.logo.file)} alt={tr(project.logo.alt, lang)} />
                   </div>
                 )}
               </div>
@@ -176,7 +177,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
                       <p class="part-hook">{tr(part.hook, lang)}</p>
                       {part.stack.length > 0 && (
                         <div class="tech-tags">
-                          {part.stack.map((tech) => <span>{tech}</span>)}
+                          {part.stack.map((tech) => <span>{tagLabel(tech)}</span>)}
                         </div>
                       )}
                       {part.summary && (
@@ -197,6 +198,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
   </div>
   <div id="how-i-work-with-ai" class="ai-note reveal">
     <h3>{tr(aiNote.title, lang)}</h3>
+    <p class="start">{tr(aiNote.start, lang)}</p>
     <p>{tr(aiNote.intro, lang)}</p>
     <ul>
       {aiNote.items.map((item) => <li><strong>{tr(item.lead, lang)}</strong> {tr(item.text, lang)}</li>)}
@@ -334,6 +336,7 @@ const num = (i: number) => String(i + 1).padStart(3, '0');
     margin: 0 0 0.6rem;
   }
   .ai-note p { margin: 0; }
+  .ai-note .start { margin-bottom: 0.7rem; }
   .ai-note ul { margin: 0.7rem 0; padding-left: 1.1rem; }
   .ai-note li { margin-bottom: 0.3rem; }
   .ai-note li::marker { color: var(--accent); }

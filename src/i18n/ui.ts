@@ -64,7 +64,13 @@ export const ui = {
     studying: { en: 'Studying', fr: 'Études' },
     studyingValue: { en: 'EPITECH, exchange year at HoGent (Ghent, Belgium)', fr: 'EPITECH, année d’échange à HoGent (Gand, Belgique)' },
     lookingFor: { en: 'Looking for', fr: 'Je cherche' },
-    lookingForValue: { en: 'Part-time IT internship: data, BI, IT project management or development', fr: 'Stage IT à temps partiel : data, BI, gestion de projet IT ou développement' },
+    lookingForValue: {
+      en: 'Part-time IT internship: data, BI, IT project management or development. 3 days a week (Mon\u2060–\u2060Wed), ',
+      fr: 'Stage IT à temps partiel : data, BI, gestion de projet IT ou développement. 3 jours par semaine (lundi\u2060–\u2060mercredi), de ',
+    },
+    // Underlined by hand, between the two parts of the sentence.
+    lookingForDates: { en: 'September 2027 – February 2028', fr: 'septembre 2027 à février 2028' },
+    lookingForThen: { en: ', then a 6-month internship from March 2028.', fr: ', puis un stage de 6 mois dès mars 2028.' },
     ideallyIn: { en: 'Ideally in', fr: 'Idéalement au' },
     interests: { en: 'Interests', fr: 'Domaines' },
     interestsValue: { en: 'Data & BI · IT project management · development', fr: 'Data & BI · gestion de projet IT · développement' },

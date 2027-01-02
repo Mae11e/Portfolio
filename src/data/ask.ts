@@ -47,8 +47,8 @@ export const ask = {
         fr: ['cherche', 'stage', 'stagiaire', 'poste', 'offre', 'recrute', 'temps partiel', 'disponible', 'disponibilite', 'quand', 'debut', 'dates'],
       },
       answer: {
-        en: 'A part-time IT internship: data, BI, IT project management or development, from September 2027 to February 2028, ideally in Luxembourg.',
-        fr: 'Un stage IT à temps partiel : data, BI, gestion de projet IT ou développement, de septembre 2027 à février 2028, idéalement au Luxembourg.',
+        en: 'A part-time IT internship: data, BI, IT project management or development, ideally in Luxembourg. 3 days a week (Mon\u2060–\u2060Wed), September 2027 – February 2028, then a 6-month internship from March 2028.',
+        fr: 'Un stage IT à temps partiel : data, BI, gestion de projet IT ou développement, idéalement au Luxembourg. 3 jours par semaine (lundi\u2060–\u2060mercredi), de septembre 2027 à février 2028, puis un stage de 6 mois dès mars 2028.',
       },
       links: [
         { label: { en: 'Contact', fr: 'Contact' }, href: '#contact' },

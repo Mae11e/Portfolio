@@ -34,7 +34,7 @@ export interface ProjectPart {
   period?: L;
   hook: L;
   summary?: L;
-  stack: string[];
+  stack: Tag[];
   ai?: AiTool;
   mascot?: string; // small decorative illustration in /public (Bidle's Wizy)
 }
@@ -84,12 +84,12 @@ export interface Project {
   // (`more`: title and items are always shown, lead and text stay under "Read more").
   hookLead?: L;
   role?: { lead: L; text: L };
-  stack?: string[];
+  stack?: Tag[];
   partsTitle?: L;
   more?: { title: L; items: L[]; lead: L; text: L };
   parts: ProjectPart[];
   ai?: AiTool;
-  logo?: { file: string; alt: string };
+  logo?: { file: string; alt: L };
   mascot?: string; // decorative illustration peeking over the card
   website?: { url: string; event: string };
   media?: { file?: string; alt: L };
@@ -117,9 +117,16 @@ export const categories = {
 } satisfies Record<string, L>;
 export type Category = keyof typeof categories;
 
+// A tool name stays the same in both languages; other tags are translated.
+export type Tag = string | L;
+
 // "How I work with AI" block, shown at the end of the Projects section.
-export const aiNote: { title: L; intro: L; items: { lead: L; text: L }[]; outro: L } = {
+export const aiNote: { title: L; start: L; intro: L; items: { lead: L; text: L }[]; outro: L } = {
   title: { en: 'How I work with AI', fr: 'Ma façon de travailler avec l’IA' },
+  start: {
+    en: 'At first, I was afraid AI would take my job. Today I see everything around pure coding, and AI gives me time to think about more of it.',
+    fr: 'Au début, j’avais peur que l’IA prenne mon travail. Aujourd’hui, je vois tout ce qu’il y a autour du développement pur, et l’IA me laisse du temps pour penser à plus de choses.',
+  },
   intro: {
     en: 'I use Claude (Anthropic) every day, with a few reusable workflows (“skills”) I wrote so the work stays consistent and checkable:',
     fr: 'J’utilise Claude (Anthropic) au quotidien, avec quelques méthodes réutilisables (« skills ») que j’ai écrites pour que le travail reste cohérent et vérifiable :',
@@ -150,91 +157,17 @@ export const aiNote: { title: L; intro: L; items: { lead: L; text: L }[]; outro:
 
 export const projects: Project[] = [
   {
-    slug: 'cross-border-commute',
-    categories: ['data-bi'],
-    title: { en: 'Cross-Border Commute: Lorraine to Luxembourg', fr: 'Frontaliers : de la Lorraine au Luxembourg' },
-    context: { en: 'Personal data project · January 2027', fr: 'Projet data personnel · janvier 2027' },
-    status: { en: 'Work in progress (v1)', fr: 'En cours (v1)' },
-    hook: {
-      en: 'An Excel dashboard for someone in Lorraine weighing a job in Luxembourg or in France: how long they would spend in the car depending on where they live, what is really left of a higher salary once the commute is paid, and what studies say about commuting and well-being. Built on INSEE 2022 data covering about 106,000 Lorraine residents who work in Luxembourg.',
-      fr: 'Un dashboard Excel pour un habitant de Lorraine qui hésite entre un poste au Luxembourg et un poste en France : combien de temps il passerait en voiture selon sa commune, ce qui reste vraiment d’un meilleur salaire une fois le trajet payé, et ce que disent les études sur les trajets et le bien-être. Construit sur les données INSEE 2022, qui couvrent environ 106 000 Lorrains travaillant au Luxembourg.',
-    },
-    role: {
-      lead: { en: 'The brief I wrote.', fr: 'Le brief que j’ai écrit.' },
-      text: {
-        en: 'Before building anything, I wrote a short brief: who the dashboard is for, the three questions it must answer, the scope, and strict rules: no invented numbers, assumptions kept separate and editable, and a clear line between what is measured, estimated or only cited. Claude (Anthropic) helped check which questions the open data could really answer, then built the file from the brief.',
-        fr: 'Avant de construire quoi que ce soit, j’ai écrit un court brief : pour qui est le dashboard, les trois questions auxquelles il doit répondre, le périmètre, et des règles strictes : aucun chiffre inventé, des hypothèses séparées et modifiables, et une distinction claire entre ce qui est mesuré, estimé ou seulement cité. Claude (Anthropic) m’a aidée à vérifier à quelles questions les données ouvertes pouvaient vraiment répondre, puis a construit le fichier à partir du brief.',
-      },
-    },
-    limits: {
-      lead: { en: 'Limits.', fr: 'Limites.' },
-      text: {
-        en: 'v1. My commute times (about 45 min on average) are lower than published surveys (58 to 65 min), because traffic delays are only sourced on the A31. Next step: calibrate the delays on those surveys.',
-        fr: 'v1. Mes temps de trajet (environ 45 min en moyenne) sont plus bas que les enquêtes publiées (58 à 65 min), car les bouchons ne sont sourcés que sur l’A31. Prochaine étape : caler les retards sur ces enquêtes.',
-      },
-    },
-    ai: 'claude',
-    download: {
-      file: 'media/frontaliers/dashboard-frontaliers-lorrains.xlsx',
-      hreflang: 'fr',
-      label: { en: 'Download the Excel file (v1)', fr: 'Télécharger le fichier Excel (v1)' },
-    },
-    gallery: {
-      caption: { en: 'Screenshots of the Excel file, v1.', fr: 'Captures du fichier Excel, v1.' },
-      items: [
-        { file: 'media/frontaliers/frontaliers-trajets.webp', kind: 'image', alt: { en: 'Excel dashboard tab showing estimated car commute times to Luxembourg for the 15 Lorraine towns with the most cross-border workers.', fr: 'Excel dashboard tab showing estimated car commute times to Luxembourg for the 15 Lorraine towns with the most cross-border workers.' } },
-        { file: 'media/frontaliers/frontaliers-simulateur.webp', kind: 'image', alt: { en: 'Simulator tab comparing a job in Luxembourg and in France: net pay, car cost and hours spent commuting per year.', fr: 'Simulator tab comparing a job in Luxembourg and in France: net pay, car cost and hours spent commuting per year.' } },
-        { file: 'media/frontaliers/frontaliers-moral-sante.webp', kind: 'image', alt: { en: 'Well-being tab listing published studies on commuting and job satisfaction, each labelled as correlation or causation.', fr: 'Well-being tab listing published studies on commuting and job satisfaction, each labelled as correlation or causation.' } },
-        { file: 'media/frontaliers/frontaliers-methode.webp', kind: 'image', alt: { en: 'Method tab with automatic data checks and a list of sources, each tagged measured, estimated or cited.', fr: 'Method tab with automatic data checks and a list of sources, each tagged measured, estimated or cited.' } },
-      ],
-    },
-    parts: [
-      {
-        title: { en: 'Commute by town', fr: 'Trajets par commune' },
-        hook: {
-          en: 'Commute flows by town from INSEE, with distance and traffic delay estimated from visible assumptions. Filters by town, day and month.',
-          fr: 'Les flux domicile-travail par commune de l’INSEE, avec la distance et le retard dû aux bouchons estimés à partir d’hypothèses visibles. Filtres par commune, jour et mois.',
-        },
-        stack: ['Python', 'Excel', 'INSEE open data'],
-      },
-      {
-        title: { en: 'Job simulator', fr: 'Simulateur de poste' },
-        hook: {
-          en: 'Luxembourg or France: net pay, car cost, time in the car and what is left per hour of work and commute.',
-          fr: 'Luxembourg ou France : salaire net, coût de la voiture, temps en voiture et ce qui reste par heure de travail et de trajet.',
-        },
-        stack: ['Excel'],
-      },
-      {
-        title: { en: 'Well-being', fr: 'Bien-être' },
-        hook: {
-          en: 'Published studies only, cited and not recalculated, each labelled as correlation or causation.',
-          fr: 'Uniquement des études publiées, citées sans recalcul, chacune classée en corrélation ou causalité.',
-        },
-        stack: ['Literature review'],
-      },
-      {
-        title: { en: 'Method & checks', fr: 'Méthode et contrôles' },
-        hook: {
-          en: 'Every figure is tagged measured, estimated or cited. Automatic checks: no commute flow lost, and an average distance of 41 km against 42 km published by INSEE.',
-          fr: 'Chaque chiffre est marqué mesuré, estimé ou cité. Contrôles automatiques : aucun flux perdu, et une distance moyenne de 41 km contre 42 km publiés par l’INSEE.',
-        },
-        stack: ['Data quality'],
-      },
-    ],
-  },
-  {
     slug: 'it-ops-dashboard',
     categories: ['data-bi'],
     title: { en: 'IT Operations Dashboard', fr: 'Dashboard des opérations IT' },
     context: { en: 'Internship · 2026', fr: 'Stage · 2026' },
     hook: {
-      en: 'I delivered a Power BI dashboard in Microsoft Fabric, used at the end of my internship by the service delivery manager to monitor IT operations and service levels.',
-      fr: 'J’ai livré un dashboard Power BI dans Microsoft Fabric, utilisé à la fin de mon stage par le service delivery manager pour suivre les opérations IT et les niveaux de service.',
+      en: 'I delivered a Power BI dashboard in Microsoft Fabric, used at the end of my internship by the service delivery manager to monitor IT operations and service levels. I followed the whole migration to Microsoft Fabric alongside external consultants.',
+      fr: 'J’ai livré un dashboard Power BI dans Microsoft Fabric, utilisé à la fin de mon stage par le service delivery manager pour suivre les opérations IT et les niveaux de service. J’ai suivi toute la migration vers Microsoft Fabric avec des consultants externes.',
     },
     summary: {
-      en: 'During my last internship, I delivered a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I built some semantic models from scratch and reworked others, wrote the DAX measures, checked the results with the people I was delivering to and documented the limits of the data.',
-      fr: 'Pendant mon dernier stage, j’ai livré un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai construit certains modèles sémantiques de zéro et retravaillé d’autres, écrit les mesures DAX, vérifié les résultats avec les personnes à qui je livrais le dashboard et documenté les limites des données.',
+      en: 'During my last internship, I delivered a multi-page Power BI dashboard in Microsoft Fabric to monitor IT operations and service levels. I built some semantic models from scratch and reworked others, wrote the DAX measures and checked the results with the people I was delivering to.',
+      fr: 'Pendant mon dernier stage, j’ai livré un dashboard Power BI de plusieurs pages dans Microsoft Fabric pour suivre les opérations IT et les niveaux de service. J’ai construit certains modèles sémantiques de zéro et retravaillé d’autres, écrit les mesures DAX et vérifié les résultats avec les personnes à qui je livrais le dashboard.',
     },
     diagram: {
       kind: 'flow',
@@ -282,161 +215,10 @@ export const projects: Project[] = [
         title: { en: 'Checks & limits', fr: 'Vérifications et limites' },
         period: { en: '2026', fr: '2026' },
         hook: {
-          en: 'I checked the results with those same people and documented the limits: incomplete data, heavy calculations, and some data that can’t easily be combined.',
-          fr: 'J’ai vérifié les résultats avec ces mêmes personnes et documenté les limites : données incomplètes, calculs lourds, et certaines données difficiles à croiser.',
+          en: 'I checked the results with those same people. I explored the source tables myself to find the data behind each KPI, and kept adjusting the measures until they matched what the manager needed.',
+          fr: 'J’ai vérifié les résultats avec ces mêmes personnes. J’ai exploré moi-même les tables sources pour retrouver les données de chaque KPI, puis ajusté les mesures jusqu’à ce qu’elles correspondent au besoin du manager.',
         },
         stack: [],
-      },
-    ],
-  },
-  {
-    slug: 'addee',
-    categories: ['data-bi', 'marketing', 'product', 'software'],
-    title: { en: 'Addee', fr: 'Addee' },
-    context: { en: 'School project (EPITECH EIP) · Mar 2026 – present', fr: 'Projet d’école (EPITECH EIP) · mars 2026 – aujourd’hui' },
-    hook: {
-      en: 'A smoking cessation app built by a 5-person student venture spread across four countries. I coordinate the team and lead data and marketing.',
-      fr: 'Une app d’aide à l’arrêt du tabac, créée par une mini-entreprise de 5 étudiants répartis dans quatre pays. Je coordonne l’équipe et je pilote la data et le marketing.',
-    },
-    logo: { file: 'logo_addee.png', alt: 'Addee logo' },
-    website: { url: site.websites.addee, event: 'visit-addee' },
-    gallery: {
-      caption: { en: 'App in development, not yet released · dashboard with demo data', fr: 'App en développement, pas encore sortie · dashboard avec des données de démo' },
-      items: [
-        { file: 'media/addee/addee_app_compteur_journal.webp', kind: 'image', alt: { en: 'Addee app mockup with a demo user: smoke-free counter and journal', fr: 'Écran de l’app Addee avec un utilisateur de démo : compteur sans tabac et journal' }, note: { en: 'Counter & journal', fr: 'Compteur et journal' } },
-        { file: 'media/addee/addee_app_plante.webp', kind: 'image', alt: { en: 'Addee app with a demo user: the plant screen', fr: 'App Addee avec un utilisateur de démo : l’écran de la plante' }, note: { en: 'Plant screen', fr: 'Écran de la plante' } },
-        { file: 'media/addee/addee_gazette1_couverture.webp', kind: 'image', alt: { en: 'Cover of Addee’s Gazette no. 1, an Instagram carousel', fr: 'Couverture de la Gazette n°1 d’Addee, un carrousel Instagram' }, note: { en: 'Gazette no. 1 · cover', fr: 'Gazette n°1 · couverture' }, ai: 'claude', href: 'https://www.instagram.com/p/DfPlEHDiEVF/' },
-        { file: 'media/addee/addee_gazette1_sources.webp', kind: 'image', alt: { en: 'Sources slide of Addee’s Gazette no. 1', fr: 'Slide des sources de la Gazette n°1 d’Addee' }, note: { en: 'Gazette no. 1 · sources', fr: 'Gazette n°1 · sources' }, ai: 'claude', href: 'https://www.instagram.com/p/DfPlEHDiEVF/' },
-        { file: 'media/addee/addee_dashboard_demo.webp', kind: 'image', wide: true, alt: { en: 'Addee social media dashboard in Excel, filled with demo data', fr: 'Dashboard réseaux sociaux d’Addee dans Excel, rempli avec des données de démo' }, note: { en: 'Dashboard · demo data', fr: 'Dashboard · données de démo' } },
-      ],
-    },
-    parts: [
-      {
-        title: { en: 'Team coordination', fr: 'Coordination de l’équipe' },
-        period: { en: '2026 – present', fr: '2026 – aujourd’hui' },
-        hook: {
-          en: 'Five students in four countries, one shared plan.',
-          fr: 'Cinq étudiants dans quatre pays, un plan commun.',
-        },
-        summary: {
-          en: 'I coordinate the team, and I built the Lean Canvas and a pitch deck with sourced figures.',
-          fr: 'Je coordonne l’équipe, et j’ai construit le Lean Canvas et un pitch deck aux chiffres sourcés.',
-        },
-        stack: ['Lean Canvas', 'Canva'],
-      },
-      {
-        title: { en: 'App screens', fr: 'Écrans de l’app' },
-        period: { en: '2026 – present', fr: '2026 – aujourd’hui' },
-        hook: {
-          en: 'Team project of 5. I worked on the screen mockups and the front-end (React Native, TypeScript): smoke-free counter, journal and plant screen. In development, not yet released.',
-          fr: 'Projet d’équipe de 5. J’ai travaillé sur les maquettes des écrans et le front-end (React Native, TypeScript) : compteur sans tabac, journal et écran de la plante. En développement, pas encore sortie.',
-        },
-        stack: ['React Native', 'TypeScript'],
-      },
-      {
-        title: { en: 'Measurement & data', fr: 'Mesure et data' },
-        period: { en: '2026', fr: '2026' },
-        hook: {
-          en: 'A GDPR-aware way to measure the beta, built around D7 and D30 retention.',
-          fr: 'Une façon de mesurer la bêta en respectant le RGPD, construite autour de la rétention à J7 et J30.',
-        },
-        summary: {
-          en: 'I designed the beta measurement framework around D7 and D30 retention, using first-party events and separate consent, because mood and smoking data are sensitive under GDPR.',
-          fr: 'J’ai conçu le cadre de mesure de la bêta autour de la rétention à J7 et J30, avec des événements stockés dans notre propre base et un consentement séparé, parce que les données d’humeur et de tabac sont sensibles au sens du RGPD.',
-        },
-        stack: ['Superhuman Docs', 'GDPR (Art. 9)'],
-      },
-      {
-        title: { en: 'Social media dashboard', fr: 'Dashboard réseaux sociaux' },
-        period: { en: 'Oct 2026 – present', fr: 'oct. 2026 – aujourd’hui' },
-        hook: {
-          en: 'The KPIs and self-updating Excel dashboard behind Addee’s Instagram and TikTok content.',
-          fr: 'Les KPI et le dashboard Excel automatique derrière les contenus Instagram et TikTok d’Addee.',
-        },
-        summary: {
-          en: 'I own the social media KPIs for Addee. I defined a share-based reach rate as the main metric and built a self-updating Excel dashboard across Instagram and TikTok. Monthly reports explain each post’s goal and results, so the next month’s content is based on data. The dashboard follows each network by month and by theme (Progress, Behind the scenes, News, Health, Struggles, Community). My monthly reports changed how we post: they showed that most people left our videos within the first seconds and that our long interview was far too long, so we moved to short reels with the hook right at the start and much shorter interviews, and I added early retention to the dashboard.',
-          fr: 'Je suis responsable des KPI réseaux sociaux d’Addee. J’ai défini un taux de diffusion basé sur les partages comme indicateur principal et construit un dashboard Excel qui se met à jour tout seul, pour Instagram et TikTok. Chaque mois, un bilan explique l’objectif et les résultats de chaque publication, pour que le contenu du mois suivant s’appuie sur les données. Le dashboard suit chaque réseau par mois et par thème (Progress, Behind the scenes, News, Health, Struggles, Community). Mes bilans mensuels ont changé notre façon de publier : ils montraient que la plupart des gens quittaient nos vidéos dès les premières secondes et que notre longue interview était bien trop longue. On est donc passés à des reels courts avec l’accroche dès le début et à des interviews bien plus courtes, et j’ai ajouté le suivi de la rétention au démarrage dans le dashboard.',
-        },
-        stack: ['Excel', 'CSV', 'Instagram Insights', 'TikTok Analytics'],
-      },
-      {
-        title: { en: 'Security & GDPR code audit', fr: 'Audit sécurité et RGPD du code' },
-        period: { en: 'Sep 2026', fr: 'sept. 2026' },
-        hook: {
-          en: 'A security and GDPR audit of our MVP codebase, with fixes ranked by urgency.',
-          fr: 'Un audit sécurité et RGPD du code de notre MVP, avec des corrections classées par urgence.',
-        },
-        summary: {
-          en: 'I audited the security and GDPR compliance of our MVP codebase before the rebuild. The report ranked fixes by urgency and showed where the code did not yet match our documented privacy commitments.',
-          fr: 'J’ai audité la sécurité et la conformité RGPD du code de notre MVP avant sa refonte. Le rapport classait les corrections par urgence et montrait où le code ne respectait pas encore nos engagements de confidentialité.',
-        },
-        stack: ['NestJS', 'Prisma', 'PostgreSQL', 'JWT', 'Expo'],
-      },
-    ],
-  },
-  {
-    slug: 'bidle',
-    categories: ['product', 'software'],
-    title: { en: 'Bidle', fr: 'Bidle' },
-    context: { en: 'Personal project · 2026 – ongoing', fr: 'Projet perso · 2026 – en cours' },
-    hook: {
-      en: 'A wellness app I’m building solo to help people with digestive issues find meals that suit them, without restrictive diets. The app already runs as a development build on my phone, with account creation and email verification, onboarding, a journal for meals and how you feel, and recipes filtered by diet and allergies, and its backend is tested automatically on every push. A free private beta is planned for summer 2027.',
-      fr: 'Une app bien-être que je construis seule pour aider les personnes qui ont des troubles digestifs à trouver les repas qui leur conviennent, sans régime restrictif. L’appli tourne déjà en version de développement sur mon téléphone, avec la création de compte et la vérification par e-mail, l’onboarding, un journal des repas et des ressentis et des recettes filtrées selon le régime et les allergies, et son backend est testé automatiquement à chaque push. Une bêta privée gratuite est prévue pour l’été 2027.',
-    },
-    ai: 'claude-code',
-    logo: { file: 'logo_bidle.png', alt: 'Bidle logo' },
-    mascot: 'media/bidle/wizy/wizy-coucou.svg',
-    website: { url: site.websites.bidle, event: 'visit-bidle' },
-    gallery: {
-      caption: { en: 'Design mockups · beta planned for summer 2027', fr: 'Maquettes · bêta prévue pour l’été 2027' },
-      items: [
-        { file: 'media/bidle/mockup-home.svg', kind: 'image', alt: { en: 'Bidle home screen mockup: how you feel today and today’s meals', fr: 'Maquette de l’accueil de Bidle : comment on se sent aujourd’hui et les repas du jour' } },
-        { file: 'media/bidle/mockup-after-meal.svg', kind: 'image', alt: { en: 'Bidle mockup: how you feel after a meal, on a scale and with a few notes', fr: 'Maquette de Bidle : comment on se sent après un repas, sur une échelle et avec quelques notes' } },
-        { file: 'media/bidle/how-it-works-fr.mp4', kind: 'video', poster: 'media/bidle/how-it-works-fr.jpg', alt: { en: 'Short video showing how Bidle works (in French)', fr: 'Courte vidéo qui montre comment fonctionne Bidle' }, note: { en: 'How it works · video in French', fr: 'Comment ça marche · vidéo' } },
-      ],
-    },
-    parts: [
-      {
-        mascot: 'media/bidle/wizy/wizy-je-note.svg',
-        title: { en: 'Product scoping', fr: 'Cadrage produit' },
-        period: { en: '2026', fr: '2026' },
-        hook: {
-          en: 'From the problem to the backlog: PRD, epics and user stories.',
-          fr: 'Du problème au backlog : PRD, epics et user stories.',
-        },
-        summary: {
-          en: 'I wrote the PRD, then broke it down into epics and user stories to plan the first version and the private beta.',
-          fr: 'J’ai rédigé le PRD, puis je l’ai découpé en epics et en user stories pour planifier la première version et la bêta privée.',
-        },
-        stack: ['GitHub Issues', 'GitHub Projects'],
-      },
-      {
-        mascot: 'media/bidle/wizy/wizy-curieuse.svg',
-        title: { en: 'Data model & architecture', fr: 'Modèle de données et architecture' },
-        period: { en: '2026', fr: '2026' },
-        hook: {
-          en: 'ERD, architecture diagram and stack choices I can justify.',
-          fr: 'ERD, schéma d’architecture et choix de stack justifiés.',
-        },
-        summary: {
-          en: 'I designed the data model (ERD) and the technical architecture, and documented each stack choice: FastAPI rather than Supabase, hosting in France, and an EU-based email provider to keep data in the EU.',
-          fr: 'J’ai conçu le modèle de données (ERD) et l’architecture technique, et documenté chaque choix de stack : FastAPI plutôt que Supabase, un hébergement en France et un service d’e-mail européen pour garder les données dans l’UE.',
-        },
-        stack: ['React Native', 'Expo', 'FastAPI', 'PostgreSQL', 'Docker', 'draw.io'],
-      },
-      {
-        mascot: 'media/bidle/wizy/wizy-contente.svg',
-        title: { en: 'Privacy by design', fr: 'RGPD dès la conception' },
-        period: { en: '2026', fr: '2026' },
-        hook: {
-          en: 'Health data, profiling consent and a DPIA, built in from the start.',
-          fr: 'Données de santé, consentement au profilage et AIPD, pensés dès le départ.',
-        },
-        summary: {
-          en: 'Because Bidle handles health data, I worked through the GDPR requirements before writing code: special-category data (Art. 9), consent for profiling (Art. 22) and a data protection impact assessment with the CNIL PIA tool.',
-          fr: 'Comme Bidle traite des données de santé, j’ai travaillé les exigences du RGPD avant d’écrire du code : données sensibles (art. 9), consentement au profilage (art. 22) et une analyse d’impact (AIPD) avec l’outil PIA de la CNIL.',
-        },
-        stack: ['GDPR (Art. 9, 22)', 'CNIL PIA tool'],
       },
     ],
   },
@@ -521,12 +303,12 @@ export const projects: Project[] = [
         title: { en: 'Quality & releases', fr: 'Qualité et mises en production' },
         period: { en: 'Oct – Dec 2026', fr: 'oct. – déc. 2026' },
         hook: {
-          en: 'Structured logs, integration tests that caught a real bug, code reviews and production releases.',
-          fr: 'Logs structurés, tests d’intégration qui ont révélé un vrai bug, revues de code et mises en production.',
+          en: 'We were asked to build with AI, so we focused on what still needs a person: tests, business rules and GDPR.',
+          fr: 'On nous a demandé d’utiliser l’IA sur ce projet, donc nous nous sommes concentrés sur ce qui demande encore une personne : les tests, les règles métier et le RGPD.',
         },
         summary: {
-          en: 'I set up structured logging (Serilog to Loki) and wrote integration tests with Testcontainers, which revealed a real bug that we then fixed. I also did code reviews and handled production releases.',
-          fr: 'J’ai mis en place des logs structurés (Serilog vers Loki) et écrit des tests d’intégration avec Testcontainers, qui ont révélé un vrai bug que nous avons corrigé. J’ai aussi fait des revues de code et géré des mises en production.',
+          en: 'I set up structured logging (Serilog to Loki) and wrote integration tests with Testcontainers. I also did code reviews and handled production releases.',
+          fr: 'J’ai mis en place des logs structurés (Serilog vers Loki) et écrit des tests d’intégration avec Testcontainers. J’ai aussi fait des revues de code et géré des mises en production.',
         },
         stack: ['Serilog', 'Loki', 'xUnit', 'Testcontainers', 'GitHub Actions'],
         ai: 'claude-code',
@@ -543,6 +325,231 @@ export const projects: Project[] = [
           fr: 'Project Lead pendant un sprint dans une équipe Scrum de six développeurs : j’ai confronté le backlog au code réel, priorisé selon la valeur pour le client et découpé le travail par domaine pour limiter les conflits. J’ai aussi préparé et présenté la review de fin de sprint au client, avec une démo en direct.',
         },
         stack: ['Scrum', 'Jira', 'Confluence'],
+      },
+    ],
+  },
+  {
+    slug: 'cross-border-commute',
+    categories: ['data-bi'],
+    title: { en: 'Cross-Border Commute: Lorraine to Luxembourg', fr: 'Frontaliers : de la Lorraine au Luxembourg' },
+    context: { en: 'Personal data project · January 2027', fr: 'Projet data personnel · janvier 2027' },
+    status: { en: 'Work in progress (v1)', fr: 'En cours (v1)' },
+    hook: {
+      en: 'An Excel dashboard for someone in Lorraine weighing a job in Luxembourg or in France: how long they would spend in the car depending on where they live, what is really left of a higher salary once the commute is paid, and what studies say about commuting and well-being. Built on INSEE 2022 data covering about 106,000 Lorraine residents who work in Luxembourg.',
+      fr: 'Un dashboard Excel pour un habitant de Lorraine qui hésite entre un poste au Luxembourg et un poste en France : combien de temps il passerait en voiture selon sa commune, ce qui reste vraiment d’un meilleur salaire une fois le trajet payé, et ce que disent les études sur les trajets et le bien-être. Construit sur les données INSEE 2022, qui couvrent environ 106 000 Lorrains travaillant au Luxembourg.',
+    },
+    role: {
+      lead: { en: 'The brief I wrote.', fr: 'Le brief que j’ai écrit.' },
+      text: {
+        en: 'Before building anything, I wrote a short brief: who the dashboard is for, the three questions it must answer, the scope, and strict rules: no invented numbers, assumptions kept separate and editable, and a clear line between what is measured, estimated or only cited. Claude (Anthropic) helped check which questions the open data could really answer, then built the file from the brief.',
+        fr: 'Avant de construire quoi que ce soit, j’ai écrit un court brief : pour qui est le dashboard, les trois questions auxquelles il doit répondre, le périmètre, et des règles strictes : aucun chiffre inventé, des hypothèses séparées et modifiables, et une distinction claire entre ce qui est mesuré, estimé ou seulement cité. Claude (Anthropic) m’a aidée à vérifier à quelles questions les données ouvertes pouvaient vraiment répondre, puis a construit le fichier à partir du brief.',
+      },
+    },
+    limits: {
+      lead: { en: 'Limits.', fr: 'Limites.' },
+      text: {
+        en: 'v1. My commute times (about 45 min on average) are lower than published surveys (58 to 65 min), because traffic delays are only sourced on the A31. Next step: calibrate the delays on those surveys.',
+        fr: 'v1. Mes temps de trajet (environ 45 min en moyenne) sont plus bas que les enquêtes publiées (58 à 65 min), car les bouchons ne sont sourcés que sur l’A31. Prochaine étape : caler les retards sur ces enquêtes.',
+      },
+    },
+    ai: 'claude',
+    download: {
+      file: 'media/frontaliers/dashboard-frontaliers-lorrains.xlsx',
+      hreflang: 'fr',
+      label: { en: 'Download the Excel file (v1, in French)', fr: 'Télécharger le fichier Excel (v1)' },
+    },
+    gallery: {
+      caption: { en: 'Screenshots of the Excel file, v1.', fr: 'Captures du fichier Excel, v1.' },
+      items: [
+        { file: 'media/frontaliers/frontaliers-trajets.webp', kind: 'image', alt: { en: 'Excel dashboard tab showing estimated car commute times to Luxembourg for the 15 Lorraine towns with the most cross-border workers.', fr: 'Onglet du dashboard Excel montrant les temps de trajet estimés en voiture vers le Luxembourg pour les 15 communes de Lorraine qui comptent le plus de frontaliers.' } },
+        { file: 'media/frontaliers/frontaliers-simulateur.webp', kind: 'image', alt: { en: 'Simulator tab comparing a job in Luxembourg and in France: net pay, car cost and hours spent commuting per year.', fr: 'Onglet simulateur comparant un poste au Luxembourg et en France : salaire net, coût de la voiture et heures de trajet par an.' } },
+        { file: 'media/frontaliers/frontaliers-moral-sante.webp', kind: 'image', alt: { en: 'Well-being tab listing published studies on commuting and job satisfaction, each labelled as correlation or causation.', fr: 'Onglet bien-être listant des études publiées sur les trajets et la satisfaction au travail, chacune classée en corrélation ou causalité.' } },
+        { file: 'media/frontaliers/frontaliers-methode.webp', kind: 'image', alt: { en: 'Method tab with automatic data checks and a list of sources, each tagged measured, estimated or cited.', fr: 'Onglet méthode avec des contrôles automatiques des données et une liste de sources, chacune marquée mesurée, estimée ou citée.' } },
+      ],
+    },
+    parts: [
+      {
+        title: { en: 'Commute by town', fr: 'Trajets par commune' },
+        hook: {
+          en: 'Commute flows by town from INSEE, with distance and traffic delay estimated from visible assumptions. Filters by town, day and month.',
+          fr: 'Les flux domicile-travail par commune de l’INSEE, avec la distance et le retard dû aux bouchons estimés à partir d’hypothèses visibles. Filtres par commune, jour et mois.',
+        },
+        stack: ['Python', 'Excel', { en: 'INSEE open data', fr: 'Open data INSEE' }],
+      },
+      {
+        title: { en: 'Job simulator', fr: 'Simulateur de poste' },
+        hook: {
+          en: 'Luxembourg or France: net pay, car cost, time in the car and what is left per hour of work and commute.',
+          fr: 'Luxembourg ou France : salaire net, coût de la voiture, temps en voiture et ce qui reste par heure de travail et de trajet.',
+        },
+        stack: ['Excel'],
+      },
+      {
+        title: { en: 'Well-being', fr: 'Bien-être' },
+        hook: {
+          en: 'Published studies only, cited and not recalculated, each labelled as correlation or causation.',
+          fr: 'Uniquement des études publiées, citées sans recalcul, chacune classée en corrélation ou causalité.',
+        },
+        stack: [{ en: 'Literature review', fr: 'Revue d’études' }],
+      },
+      {
+        title: { en: 'Method & checks', fr: 'Méthode et contrôles' },
+        hook: {
+          en: 'Every figure is tagged measured, estimated or cited. Automatic check: no commute flow is lost between the two data tables. The average distance (41 km) was used to calibrate the route factor on INSEE’s 42 km, so it is not an independent check.',
+          fr: 'Chaque chiffre est marqué mesuré, estimé ou cité. Contrôle automatique : aucun flux n’est perdu entre les deux tables. La distance moyenne (41 km) a servi à caler le coefficient de route sur les 42 km de l’INSEE : ce n’est donc pas un contrôle indépendant.',
+        },
+        stack: [{ en: 'Data quality', fr: 'Qualité des données' }],
+      },
+    ],
+  },
+  {
+    slug: 'addee',
+    categories: ['data-bi', 'marketing', 'product', 'software'],
+    title: { en: 'Addee', fr: 'Addee' },
+    context: { en: 'School project (EPITECH EIP) · Mar 2026 – present', fr: 'Projet d’école (EPITECH EIP) · mars 2026 – aujourd’hui' },
+    hook: {
+      en: 'A smoking cessation app built by a 5-person student venture spread across four countries. I help coordinate the team and run data analyses for marketing.',
+      fr: 'Une app d’aide à l’arrêt du tabac, créée par une mini-entreprise de 5 étudiants répartis dans quatre pays. J’aide à coordonner l’équipe et je fais les analyses de données pour le marketing.',
+    },
+    logo: { file: 'logo_addee.png', alt: { en: 'Addee logo', fr: 'Logo d’Addee' } },
+    website: { url: site.websites.addee, event: 'visit-addee' },
+    gallery: {
+      caption: { en: 'App in development, not yet released · dashboard with demo data', fr: 'App en développement, pas encore sortie · dashboard avec des données de démo' },
+      items: [
+        { file: 'media/addee/addee_app_compteur_journal.webp', kind: 'image', alt: { en: 'Addee app mockup with a demo user: smoke-free counter and journal', fr: 'Écran de l’app Addee avec un utilisateur de démo : compteur sans tabac et journal' }, note: { en: 'Counter & journal', fr: 'Compteur et journal' } },
+        { file: 'media/addee/addee_app_plante.webp', kind: 'image', alt: { en: 'Addee app with a demo user: the plant screen', fr: 'App Addee avec un utilisateur de démo : l’écran de la plante' }, note: { en: 'Plant screen', fr: 'Écran de la plante' } },
+        { file: 'media/addee/addee_gazette1_couverture.webp', kind: 'image', alt: { en: 'Cover of Addee’s Gazette no. 1, an Instagram carousel', fr: 'Couverture de la Gazette n°1 d’Addee, un carrousel Instagram' }, note: { en: 'Gazette no. 1 · cover', fr: 'Gazette n°1 · couverture' }, ai: 'claude', href: 'https://www.instagram.com/p/DfPlEHDiEVF/' },
+        { file: 'media/addee/addee_gazette1_sources.webp', kind: 'image', alt: { en: 'Sources slide of Addee’s Gazette no. 1', fr: 'Slide des sources de la Gazette n°1 d’Addee' }, note: { en: 'Gazette no. 1 · sources', fr: 'Gazette n°1 · sources' }, ai: 'claude', href: 'https://www.instagram.com/p/DfPlEHDiEVF/' },
+        { file: 'media/addee/addee_dashboard_demo.webp', kind: 'image', wide: true, alt: { en: 'Addee social media dashboard in Excel, filled with demo data', fr: 'Dashboard réseaux sociaux d’Addee dans Excel, rempli avec des données de démo' }, note: { en: 'Dashboard · demo data', fr: 'Dashboard · données de démo' } },
+      ],
+    },
+    parts: [
+      {
+        title: { en: 'Team coordination', fr: 'Coordination de l’équipe' },
+        period: { en: '2026 – present', fr: '2026 – aujourd’hui' },
+        hook: {
+          en: 'Five students in four countries, one shared plan.',
+          fr: 'Cinq étudiants dans quatre pays, un plan commun.',
+        },
+        summary: {
+          en: 'I help coordinate the team, and I built the Lean Canvas and a pitch deck with sourced figures.',
+          fr: 'J’aide à coordonner l’équipe, et j’ai construit le Lean Canvas et un pitch deck aux chiffres sourcés.',
+        },
+        stack: ['Lean Canvas', 'Canva'],
+      },
+      {
+        title: { en: 'App screens', fr: 'Écrans de l’app' },
+        period: { en: '2026 – present', fr: '2026 – aujourd’hui' },
+        hook: {
+          en: 'Team project of 5. I worked on the screen mockups and the front-end (React Native, TypeScript): smoke-free counter, journal and plant screen. In development, not yet released.',
+          fr: 'Projet d’équipe de 5. J’ai travaillé sur les maquettes des écrans et le front-end (React Native, TypeScript) : compteur sans tabac, journal et écran de la plante. En développement, pas encore sortie.',
+        },
+        stack: ['React Native', 'TypeScript'],
+      },
+      {
+        title: { en: 'Measurement & data', fr: 'Mesure et data' },
+        period: { en: '2026', fr: '2026' },
+        hook: {
+          en: 'A GDPR-aware way to measure the beta, built around D7 and D30 retention.',
+          fr: 'Une façon de mesurer la bêta en respectant le RGPD, construite autour de la rétention à J7 et J30.',
+        },
+        summary: {
+          en: 'I designed the beta measurement framework around D7 and D30 retention, using first-party events and separate consent, because mood and smoking data are sensitive under GDPR.',
+          fr: 'J’ai conçu le cadre de mesure de la bêta autour de la rétention à J7 et J30, avec des événements stockés dans notre propre base et un consentement séparé, parce que les données d’humeur et de tabac sont sensibles au sens du RGPD.',
+        },
+        stack: ['Superhuman Docs', { en: 'GDPR (Art. 9)', fr: 'RGPD (art. 9)' }],
+      },
+      {
+        title: { en: 'Social media dashboard', fr: 'Dashboard réseaux sociaux' },
+        period: { en: 'Oct 2026 – present', fr: 'oct. 2026 – aujourd’hui' },
+        hook: {
+          en: 'The KPIs and self-updating Excel dashboard behind Addee’s Instagram and TikTok content.',
+          fr: 'Les KPI et le dashboard Excel automatique derrière les contenus Instagram et TikTok d’Addee.',
+        },
+        summary: {
+          en: 'I built a self-updating Excel dashboard to track social media KPIs. I defined a share-based reach rate as the main metric. Monthly reports explain each post’s goal and results, so the next month’s content is based on data. The dashboard follows each network by month and by theme (Progress, Behind the scenes, News, Health, Struggles, Community). My monthly reports changed how we post: they showed that most people left our videos within the first seconds and that our long interview was far too long, so we moved to short reels with the hook right at the start and much shorter interviews, and I added early retention to the dashboard.',
+          fr: 'J’ai construit un dashboard Excel qui se met à jour seul pour suivre les KPI des réseaux sociaux. J’ai défini un taux de diffusion basé sur les partages comme indicateur principal. Chaque mois, un bilan explique l’objectif et les résultats de chaque publication, pour que le contenu du mois suivant s’appuie sur les données. Le dashboard suit chaque réseau par mois et par thème (Progress, Behind the scenes, News, Health, Struggles, Community). Mes bilans mensuels ont changé notre façon de publier : ils montraient que la plupart des gens quittaient nos vidéos dès les premières secondes et que notre longue interview était bien trop longue. On est donc passés à des reels courts avec l’accroche dès le début et à des interviews bien plus courtes, et j’ai ajouté le suivi de la rétention au démarrage dans le dashboard.',
+        },
+        stack: ['Excel', 'CSV', 'Instagram Insights', 'TikTok Analytics'],
+      },
+      {
+        title: { en: 'Security & GDPR code audit', fr: 'Audit sécurité et RGPD du code' },
+        period: { en: 'Sep 2026', fr: 'sept. 2026' },
+        hook: {
+          en: 'A security and GDPR audit of our MVP codebase, with fixes ranked by urgency.',
+          fr: 'Un audit sécurité et RGPD du code de notre MVP, avec des corrections classées par urgence.',
+        },
+        summary: {
+          en: 'I audited the security and GDPR compliance of our MVP codebase before the rebuild. The report ranked fixes by urgency and showed where the code did not yet match our documented privacy commitments.',
+          fr: 'J’ai audité la sécurité et la conformité RGPD du code de notre MVP avant sa refonte. Le rapport classait les corrections par urgence et montrait où le code ne respectait pas encore nos engagements de confidentialité.',
+        },
+        stack: ['NestJS', 'Prisma', 'PostgreSQL', 'JWT', 'Expo'],
+      },
+    ],
+  },
+  {
+    slug: 'bidle',
+    categories: ['product', 'software'],
+    title: { en: 'Bidle', fr: 'Bidle' },
+    context: { en: 'Personal project · 2026 – ongoing', fr: 'Projet perso · 2026 – en cours' },
+    hook: {
+      en: 'A wellness app I’m building solo to help people with digestive issues find meals that suit them, without restrictive diets. The app already runs as a development build on my phone, with account creation and email verification, onboarding, a journal for meals and how you feel, and recipes filtered by diet and allergies, and its backend is tested automatically on every push. A free private beta is planned for summer 2027.',
+      fr: 'Une app bien-être que je construis seule pour aider les personnes qui ont des troubles digestifs à trouver les repas qui leur conviennent, sans régime restrictif. L’appli tourne déjà en version de développement sur mon téléphone, avec la création de compte et la vérification par e-mail, l’onboarding, un journal des repas et des ressentis et des recettes filtrées selon le régime et les allergies, et son backend est testé automatiquement à chaque push. Une bêta privée gratuite est prévue pour l’été 2027.',
+    },
+    ai: 'claude-code',
+    logo: { file: 'logo_bidle.png', alt: { en: 'Bidle logo', fr: 'Logo de Bidle' } },
+    mascot: 'media/bidle/wizy/wizy-coucou.svg',
+    website: { url: site.websites.bidle, event: 'visit-bidle' },
+    gallery: {
+      caption: { en: 'Design mockups · beta planned for summer 2027', fr: 'Maquettes · bêta prévue pour l’été 2027' },
+      items: [
+        { file: 'media/bidle/mockup-home.svg', kind: 'image', alt: { en: 'Bidle home screen mockup: how you feel today and today’s meals', fr: 'Maquette de l’accueil de Bidle : comment on se sent aujourd’hui et les repas du jour' } },
+        { file: 'media/bidle/mockup-after-meal.svg', kind: 'image', alt: { en: 'Bidle mockup: how you feel after a meal, on a scale and with a few notes', fr: 'Maquette de Bidle : comment on se sent après un repas, sur une échelle et avec quelques notes' } },
+        { file: 'media/bidle/how-it-works-fr.mp4', kind: 'video', poster: 'media/bidle/how-it-works-fr.jpg', alt: { en: 'Short video showing how Bidle works (in French)', fr: 'Courte vidéo qui montre comment fonctionne Bidle' }, note: { en: 'How it works · video in French', fr: 'Comment ça marche · vidéo' } },
+      ],
+    },
+    parts: [
+      {
+        mascot: 'media/bidle/wizy/wizy-je-note.svg',
+        title: { en: 'Product scoping', fr: 'Cadrage produit' },
+        period: { en: '2026', fr: '2026' },
+        hook: {
+          en: 'From the problem to the backlog: PRD, epics and user stories.',
+          fr: 'Du problème au backlog : PRD, epics et user stories.',
+        },
+        summary: {
+          en: 'I wrote the PRD, then broke it down into epics and user stories to plan the first version and the private beta.',
+          fr: 'J’ai rédigé le PRD, puis je l’ai découpé en epics et en user stories pour planifier la première version et la bêta privée.',
+        },
+        stack: ['GitHub Issues', 'GitHub Projects'],
+      },
+      {
+        mascot: 'media/bidle/wizy/wizy-curieuse.svg',
+        title: { en: 'Data model & architecture', fr: 'Modèle de données et architecture' },
+        period: { en: '2026', fr: '2026' },
+        hook: {
+          en: 'ERD, architecture diagram and stack choices I can justify.',
+          fr: 'ERD, schéma d’architecture et choix de stack justifiés.',
+        },
+        summary: {
+          en: 'I designed the data model (ERD) and the technical architecture, and documented each stack choice: FastAPI rather than Supabase, hosting in France, and an EU-based email provider to keep data in the EU.',
+          fr: 'J’ai conçu le modèle de données (ERD) et l’architecture technique, et documenté chaque choix de stack : FastAPI plutôt que Supabase, un hébergement en France et un service d’e-mail européen pour garder les données dans l’UE.',
+        },
+        stack: ['React Native', 'Expo', 'FastAPI', 'PostgreSQL', 'Docker', 'draw.io'],
+      },
+      {
+        mascot: 'media/bidle/wizy/wizy-contente.svg',
+        title: { en: 'Privacy by design', fr: 'RGPD dès la conception' },
+        period: { en: '2026', fr: '2026' },
+        hook: {
+          en: 'Health data, profiling consent and a DPIA, built in from the start.',
+          fr: 'Données de santé, consentement au profilage et AIPD, pensés dès le départ.',
+        },
+        summary: {
+          en: 'Because Bidle handles health data, I worked through the GDPR requirements before writing code: special-category data (Art. 9), consent for profiling (Art. 22) and a data protection impact assessment with the CNIL PIA tool.',
+          fr: 'Comme Bidle traite des données de santé, j’ai travaillé les exigences du RGPD avant d’écrire du code : données sensibles (art. 9), consentement au profilage (art. 22) et une analyse d’impact (AIPD) avec l’outil PIA de la CNIL.',
+        },
+        stack: [{ en: 'GDPR (Art. 9, 22)', fr: 'RGPD (art. 9, 22)' }, { en: 'CNIL PIA tool', fr: 'Outil PIA de la CNIL' }],
       },
     ],
   },
@@ -621,7 +628,7 @@ export const projects: Project[] = [
           en: 'I planned the rollout with a WBS, a Gantt chart and a risk log, and delivered a full report plus a two-to-three-page brief for management. I redid the visuals and rewrote the report with my own views. I used Claude (Anthropic) as a writing assistant and declared it in the report’s AI usage section.',
           fr: 'J’ai planifié le déploiement avec un WBS, un diagramme de Gantt et un registre des risques, et livré un rapport complet ainsi qu’une note de deux à trois pages pour la direction. J’ai refait les visuels et réécrit le rapport avec mes propres avis. J’ai utilisé Claude (Anthropic) comme assistant de rédaction, et je l’ai déclaré dans la section « AI usage » du rapport.',
         },
-        stack: ['WBS', 'Gantt', 'Risk log'],
+        stack: ['WBS', 'Gantt', { en: 'Risk log', fr: 'Registre des risques' }],
         ai: 'claude',
       },
     ],
@@ -733,11 +740,11 @@ export const projects: Project[] = [
     gallery: {
       caption: { en: 'Demo content: neutral topic, interface translated for this page.', fr: 'Contenu de démo : sujet neutre, interface traduite pour cette page.' },
       items: [
-        { file: 'media/revision-tools/revision-teaser.mp4', kind: 'video', poster: 'media/revision-tools/revision-teaser-cover.webp', wide: true, alt: { en: '25-second overview of the learning system, from a course topic to the feed, a quiz and daily training.', fr: '25-second overview of the learning system, from a course topic to the feed, a quiz and daily training.' } },
-        { file: 'media/revision-tools/revision-feed.webp', kind: 'image', alt: { en: 'Phone screen of a swipeable study feed where a cartoon fox and owl explain what a database index is.', fr: 'Phone screen of a swipeable study feed where a cartoon fox and owl explain what a database index is.' } },
-        { file: 'media/revision-tools/revision-quiz.webp', kind: 'image', alt: { en: 'Quiz question about database indexes, with the correct answer in green and an explanation under every option.', fr: 'Quiz question about database indexes, with the correct answer in green and an explanation under every option.' } },
-        { file: 'media/revision-tools/revision-boss.webp', kind: 'image', alt: { en: 'Pixel-art boss fight where a fox battles a red kraken by answering database questions.', fr: 'Pixel-art boss fight where a fox battles a red kraken by answering database questions.' } },
-        { file: 'media/revision-tools/revision-daily.webp', kind: 'image', alt: { en: 'Daily training screen asking the player to put the steps of opening a web page in the right order.', fr: 'Daily training screen asking the player to put the steps of opening a web page in the right order.' } },
+        { file: 'media/revision-tools/revision-teaser.mp4', kind: 'video', poster: 'media/revision-tools/revision-teaser-cover.webp', wide: true, alt: { en: '25-second overview of the learning system, from a course topic to the feed, a quiz and daily training.', fr: 'Aperçu de 25 secondes du système d’apprentissage, d’un sujet de cours au fil, à un quiz et à l’entraînement quotidien.' } },
+        { file: 'media/revision-tools/revision-feed.webp', kind: 'image', alt: { en: 'Phone screen of a swipeable study feed where a cartoon fox and owl explain what a database index is.', fr: 'Écran de téléphone d’un fil de révision à faire défiler, où un renard et un hibou de dessin animé expliquent ce qu’est un index de base de données.' } },
+        { file: 'media/revision-tools/revision-quiz.webp', kind: 'image', alt: { en: 'Quiz question about database indexes, with the correct answer in green and an explanation under every option.', fr: 'Question de quiz sur les index de base de données, avec la bonne réponse en vert et une explication sous chaque option.' } },
+        { file: 'media/revision-tools/revision-boss.webp', kind: 'image', alt: { en: 'Pixel-art boss fight where a fox battles a red kraken by answering database questions.', fr: 'Combat de boss en pixel art où un renard affronte un kraken rouge en répondant à des questions sur les bases de données.' } },
+        { file: 'media/revision-tools/revision-daily.webp', kind: 'image', alt: { en: 'Daily training screen asking the player to put the steps of opening a web page in the right order.', fr: 'Écran d’entraînement quotidien qui demande de remettre dans l’ordre les étapes de l’ouverture d’une page web.' } },
       ],
     },
     partsTitle: { en: 'What I built, with AI.', fr: 'Ce que j’ai construit, avec l’IA.' },
