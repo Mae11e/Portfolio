@@ -212,7 +212,7 @@ export const projects: Project[] = [
         stack: ['Power BI'],
       },
       {
-        title: { en: 'Checks & limits', fr: 'Vérifications et limites' },
+        title: { en: 'Checks', fr: 'Vérifications' },
         period: { en: '2026', fr: '2026' },
         hook: {
           en: 'I checked the results with those same people. I explored the source tables myself to find the data behind each KPI, and kept adjusting the measures until they matched what the manager needed.',
