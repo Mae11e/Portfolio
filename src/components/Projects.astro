@@ -3,7 +3,7 @@
 // left, the open file on the right), then the other projects as compact cards
 // that open in place. Coloured dividers (one per domain) filter both.
 // Without JavaScript every file is shown one after another.
-import { projects, categories, aiNote, type Category, type AiTool, type Project } from '../data/projects';
+import { projects, upcoming, categories, aiNote, type Category, type AiTool, type Project, type Tag } from '../data/projects';
 import { ui, tr, type Lang } from '../i18n/ui';
 import ProjectSheet from './ProjectSheet.astro';
 
@@ -24,7 +24,8 @@ const closeLabel = { en: 'Close', fr: 'Fermer' };
 const featured = projects.filter((p) => p.featured);
 const others = projects.filter((p) => !p.featured);
 const usedCategories = (Object.keys(categories) as Category[]).filter((c) => projects.some((p) => p.categories.includes(c)));
-const count = (c: Category) => projects.filter((p) => p.categories.includes(c)).length;
+const tagLabel = (t: Tag) => (typeof t === 'string' ? t : tr(t, lang));
+const count = (c: Category) => [...projects, ...upcoming].filter((p) => p.categories.includes(c)).length;
 // File numbers follow the reading order: featured first, then the others
 const num = (p: Project) => String([...featured, ...others].indexOf(p) + 1).padStart(3, '0');
 ---
@@ -35,7 +36,7 @@ const num = (p: Project) => String([...featured, ...others].indexOf(p) + 1).padS
   </div>
   <div class="binder reveal">
     <div class="dividers" role="group" aria-label={tr(filterLabel, lang)}>
-      <button type="button" class="filter active" data-filter="all" aria-pressed="true">{tr(allLabel, lang)} <span>{projects.length}</span></button>
+      <button type="button" class="filter active" data-filter="all" aria-pressed="true">{tr(allLabel, lang)} <span>{projects.length + upcoming.length}</span></button>
       {usedCategories.map((c) => (
         <button type="button" class="filter" data-filter={c} aria-pressed="false">{tr(categories[c], lang)} <span>{count(c)}</span></button>
       ))}
@@ -85,18 +86,37 @@ const num = (p: Project) => String([...featured, ...others].indexOf(p) + 1).padS
               <ProjectSheet project={project} num={num(project)} lang={lang} />
             </div>
           ))}
+          {upcoming.map((item, i) => (
+            <div class="item soon" data-categories={item.categories.join(' ')}>
+              <div class="compact">
+                <div class="compact-top">
+                  <span class="file-num">{String(projects.length + i + 1).padStart(3, '0')}</span>
+                  <span class="soon-stamp">{tr(item.status, lang)}</span>
+                </div>
+                <h4>{tr(item.title, lang)}</h4>
+                <p>{keep(tr(item.text, lang))}</p>
+                <ul class="compact-tags">
+                  {item.tags.map((t) => <li>{tagLabel(t)}</li>)}
+                </ul>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
   </div>
   <div id="how-i-work-with-ai" class="ai-note reveal">
-    <h3>{tr(aiNote.title, lang)}</h3>
-    <p class="start">{tr(aiNote.start, lang)}</p>
-    <p>{tr(aiNote.intro, lang)}</p>
-    <ul>
-      {aiNote.items.map((item) => <li><strong>{tr(item.lead, lang)}</strong> {tr(item.text, lang)}</li>)}
-    </ul>
-    <p>{tr(aiNote.outro, lang)}</p>
+    <div>
+      <h3>{tr(aiNote.title, lang)}</h3>
+      <p class="start">{tr(aiNote.start, lang)}</p>
+      <p>{tr(aiNote.intro, lang)}</p>
+    </div>
+    <div class="ai-card">
+      <ul>
+        {aiNote.items.map((item) => <li><strong>{tr(item.lead, lang)}</strong> {tr(item.text, lang)}</li>)}
+      </ul>
+      <p class="outro">{tr(aiNote.outro, lang)}</p>
+    </div>
   </div>
 </section>
 
@@ -256,7 +276,16 @@ const num = (p: Project) => String([...featured, ...others].indexOf(p) + 1).padS
     color: var(--ink);
     line-height: 1.6;
     margin: 2.5rem 0 0;
-    max-width: 720px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.2rem 2.5rem;
+    align-items: start;
+  }
+  .ai-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
   }
   .ai-note h3 {
     font-family: 'DM Serif Display', serif;
@@ -267,8 +296,16 @@ const num = (p: Project) => String([...featured, ...others].indexOf(p) + 1).padS
   }
   .ai-note p { margin: 0; }
   .ai-note .start { margin-bottom: 0.7rem; }
-  .ai-note ul { margin: 0.7rem 0; padding-left: 1.1rem; }
-  .ai-note li { margin-bottom: 0.3rem; }
+  .ai-note ul { margin: 0; padding-left: 1.1rem; }
+  .ai-note li { margin-bottom: 0.5rem; }
+  .ai-note .outro {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 900px) {
+    .ai-note { grid-template-columns: minmax(0, 1fr); }
+  }
   .ai-note li::marker { color: var(--accent); }
   .ai-note strong { font-weight: 500; color: var(--accent); }
 
@@ -470,9 +507,10 @@ const num = (p: Project) => String([...featured, ...others].indexOf(p) + 1).padS
     transition: border-color 0.25s ease;
     min-width: 0;
   }
-  .item:hover { border-color: var(--accent); }
+  .item:not(.soon):hover { border-color: var(--accent); }
   .compact,
   .close-item { display: none; }
+  .soon .compact,
   .binder-on .compact {
     display: flex;
     flex-direction: column;
@@ -490,6 +528,14 @@ const num = (p: Project) => String([...featured, ...others].indexOf(p) + 1).padS
     font-size: 0.75rem;
     color: var(--accent);
   }
+  /* Same stamp as on the project files */
+  .soon-stamp {
+    border: 1.3px solid var(--accent);
+    border-radius: 3px;
+    padding: 0 0.45rem;
+    transform: rotate(-1.5deg);
+  }
+  .soon .compact-tags { margin-bottom: 0; }
   .compact h4 {
     font-family: 'DM Serif Display', serif;
     font-weight: 400;
@@ -554,7 +600,7 @@ const num = (p: Project) => String([...featured, ...others].indexOf(p) + 1).padS
     display: block;
     margin: 0 0 0.8rem auto;
   }
-  .projects:not(.binder-on) .item {
+  .projects:not(.binder-on) .item:not(.soon) {
     grid-column: 1 / -1;
     padding: 1.6rem 1.8rem;
   }

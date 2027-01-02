@@ -159,6 +159,21 @@ export const aiNote: { title: L; start: L; intro: L; items: { lead: L; text: L }
   },
 };
 
+// Started but with nothing to open yet: a compact card with no details button.
+// `categories` only feeds the filters; `tags` are the labels shown.
+export const upcoming: { categories: Category[]; title: L; text: L; status: L; tags: Tag[] }[] = [
+  {
+    categories: ['business'],
+    title: { en: 'Analysis of an administrative process', fr: 'Analyse d’une démarche administrative' },
+    text: {
+      en: 'From the current journey to a simpler one (BPMN As-Is/To-Be, user stories, KPIs). Due early February 2027.',
+      fr: 'Du parcours actuel à un processus simplifié (BPMN As-Is/To-Be, user stories, indicateurs). Fin prévue début février 2027.',
+    },
+    status: { en: 'Ongoing', fr: 'En cours' },
+    tags: ['Business analysis', 'BPMN'],
+  },
+];
+
 export const projects: Project[] = [
   {
     slug: 'it-ops-dashboard',
